@@ -15,6 +15,7 @@
 #' axis is extended to include that value.
 #' @param sort Logical, if `TRUE`, coefficients are sorted by size, largest
 #' on top. If `FALSE` (default), parameters appear in model order.
+#' @param show_intercept Should the intercept be shown? (default: `FALSE`)
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
 #' or `palette`. User-supplied `xlim`, `ylim` or `ylab` override the defaults
 #' set by this method. The `type`, `data`, `ymin` and `ymax` arguments are
@@ -51,7 +52,8 @@
 #' plt(result)
 #' }
 #' @exportS3Method tinyplot::tinyplot
-tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE, ...) {
+tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
+  show_intercept = FALSE, ...) {
   insight::check_if_installed("tinyplot", minimum_version = "0.7.0")
 
   out <- as.data.frame(x)
@@ -67,7 +69,11 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
       "."
     ))
   }
-
+  # drop intercept unless user requested
+  # browser()
+  if (isFALSE(show_intercept)) {
+    out <- out[out$Parameter != "(Intercept)", , drop = FALSE]
+  }
   # keep only fixed effects and the conditional component. these subsets are
   # what a forest plot of the coefficients usually shows; inform the user.
   if ("Effects" %in% colnames(out) && length(unique(out$Effects)) > 1L) {
