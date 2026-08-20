@@ -2,8 +2,11 @@
 
 ## Changes
 
-* New `tinyplot()` method for `parameters_model` objects, which draws
-  a forest plot of the coefficients using the `tinyplot` package (#1110).
+* New `tinyplot.*` methods for the following `parameters` objects:
+
+  - `parameters_model`: draws a forest plot of the coefficients (#1110).
+  - `parameters_simulate` (returned by `simulate_parameters()`): draws density
+    or ridge plots of the simulated draws using the `tinyplot` package.
 
 * Logical variables are now properly formatted when pretty value labels are
   printed.

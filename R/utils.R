@@ -86,19 +86,22 @@
 #' @keywords internal
 .get_object <- function(x, attribute_name = "object_name") {
   obj_name <- attr(x, attribute_name, exact = TRUE)
-  model <- NULL
+  # note: don't name the accumulator after a plausible model-variable name (e.g.
+  # `model`). `.dynGet()` below walks the call stack starting from this frame, so
+  # a local binding that matches `obj_name` would shadow the object we search for.
+  .the_object <- NULL
   if (!is.null(obj_name)) {
-    model <- .safe(get(obj_name, envir = parent.frame()))
+    .the_object <- .safe(get(obj_name, envir = parent.frame()))
     # prevent self reference
-    if (is.null(model) || inherits(model, "parameters_model")) {
-      model <- .safe(get(obj_name, envir = globalenv()))
+    if (is.null(.the_object) || inherits(.the_object, "parameters_model")) {
+      .the_object <- .safe(get(obj_name, envir = globalenv()))
     }
     # prevent self reference
-    if (is.null(model) || inherits(model, "parameters_model")) {
-      model <- .safe(.dynGet(obj_name))
+    if (is.null(.the_object) || inherits(.the_object, "parameters_model")) {
+      .the_object <- .safe(.dynGet(obj_name))
     }
   }
-  model
+  .the_object
 }
 
 
@@ -212,7 +215,12 @@
                     ifnotfound = stop(gettextf("%s not found", sQuote(x)), domain = NA, call. = FALSE),
                     minframe = 1L,
                     inherits = FALSE) {
-  x <- insight::safe_deparse(x)
+  # `get0()` only accepts symbols since R 4.1.0, so deparse to a name. skip this
+  # when `x` is already a character (deparsing would wrap it in quotes, yielding
+  # a name that can never be found).
+  if (!is.character(x)) {
+    x <- insight::safe_deparse(x)
+  }
   n <- sys.nframe()
   myObj <- structure(list(.b = as.raw(7)), foo = 47L)
   while (n > minframe) {

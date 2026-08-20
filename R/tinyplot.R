@@ -16,6 +16,7 @@
 #' @param sort Logical, if `TRUE`, coefficients are sorted by size, largest
 #' on top. If `FALSE` (default), parameters appear in model order.
 #' @param show_intercept Should the intercept be shown? (default: `FALSE`)
+#' @param component Character indicating which component of the model should be plotted.
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
 #' or `palette`. User-supplied `xlim`, `ylim` or `ylab` override the defaults
 #' set by this method. The `type`, `data`, `ymin` and `ymax` arguments are
@@ -53,14 +54,14 @@
 #' }
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
-  show_intercept = FALSE, ...) {
+  show_intercept = FALSE, component = NULL, ...) {
   insight::check_if_installed("tinyplot", minimum_version = "0.7.0")
 
   out <- as.data.frame(x)
   dots <- list(...)
 
   # these arguments are fixed by this method, remove them from dots
-  reserved <- intersect(c("type", "data", "ymin", "ymax"), names(dots))
+  reserved <- intersect(c("type", "data", "ymin", "ymax", "facet"), names(dots))
   if (length(reserved)) {
     dots[reserved] <- NULL
     insight::format_alert(paste0(
@@ -70,7 +71,6 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
     ))
   }
   # drop intercept unless user requested
-  # browser()
   if (isFALSE(show_intercept)) {
     out <- out[out$Parameter != "(Intercept)", , drop = FALSE]
   }
@@ -80,11 +80,17 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
     out <- out[out$Effects == "fixed", , drop = FALSE]
     insight::format_alert("Only fixed effects are plotted.")
   }
+  facet = facet.args = NULL
   if ("Component" %in% colnames(out) && length(unique(out$Component)) > 1L) {
-    keep <- intersect(c("conditional", "count"), unique(out$Component))
-    if (length(keep)) {
-      out <- out[out$Component == keep[1], , drop = FALSE]
-      insight::format_alert(paste0("Only the ", keep[1], " component is plotted."))
+    if (is.null(component)) {
+      facet = ~Component
+      facet.args = list(ncol = 1, free = TRUE)
+      if (!is.null(dots[["facet.args"]])) {
+        facet.args = modifyList(facet.args, dots[["facet.args"]])
+      }
+      dots[["facet.args"]] = facet.args
+    } else {
+      out <- out[out$Component == component, , drop = FALSE]
     }
   }
 
@@ -137,8 +143,16 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
   reference <- if (is_exponentiated) 1 else 0
 
   # make sure the reference value is covered by the estimate axis
-  if (isTRUE(zero) && is.null(dots$ylim)) {
-    dots$ylim <- reference
+  if (isTRUE(zero)) {
+    if (is.null(dots$ylim)) dots$ylim <- reference
+    refline = if (isTRUE(flip)) {
+      substitute(graphics::abline(v = reference, lty = 3))
+    } else {
+      substitute(graphics::abline(h = reference, lty = 3))
+    }
+    if (is.null(dots[["draw"]])) {
+      dots[["draw"]] = refline
+    }
   }
 
   # label the estimate axis by what the coefficients are ("Odds Ratio" etc.)
@@ -148,7 +162,8 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
 
   plot_args <- c(
     list(
-      Coefficient ~ Parameter,
+      x = Coefficient ~ Parameter,
+      facet = facet,
       data = out,
       type = "pointrange",
       flip = flip,
@@ -159,13 +174,223 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
   )
   do.call(tinyplot::tinyplot, plot_args)
 
-  if (isTRUE(zero)) {
-    if (isTRUE(flip)) {
-      graphics::abline(v = reference, lty = 2)
-    } else {
-      graphics::abline(h = reference, lty = 2)
-    }
+  invisible(x)
+}
+
+
+#' @title Plot simulated model parameters using `tinyplot`
+#' @name tinyplot.parameters_simulate
+#'
+#' @description Plots the distribution of simulated draws from model
+#' coefficients, as returned by [`simulate_parameters()`], using the
+#' lightweight base-graphics package `tinyplot` instead of `ggplot2`. The
+#' method is registered for [`tinyplot::tinyplot()`] and its shorthand alias
+#' `tinyplot::plt()`.
+#'
+#' @param x An object returned by [`simulate_parameters()`].
+#' @param type Character, the plot type. `"density"` (default) draws the
+#' distribution of each parameter in its own facet. `"ridge"` draws one density
+#' per parameter, vertically offset on a shared axis (also known as a joy plot).
+#' May be abbreviated. Alternatively, the return value of
+#' [`tinyplot::type_density()`] or [`tinyplot::type_ridge()`] can be passed, to
+#' customize the type, e.g. `type = type_ridge(scale = 1)`.
+#' @param data The model that was used to create `x`. Usually not needed:
+#' the model is retrieved automatically from the environment in which
+#' `simulate_parameters()` was called. Provide it explicitly if that fails,
+#' e.g. when `x` was saved and reloaded in a new session.
+#' @param zero Logical, if `TRUE` (default), a dashed reference line is drawn
+#' at zero.
+#' @param show_intercept Should the intercept be shown? (default: `FALSE`)
+#' @param component Character indicating which component of the model should be
+#' plotted. If `NULL` (default), all components are shown; their parameters stay
+#' distinguishable via a suffix on the parameter name (e.g. `"_zi"`).
+#' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
+#' or `palette`. User-supplied `xlab` or `facet.args` override the defaults set
+#' by this method. The `data` and `ymin`/`ymax` arguments are fixed by this
+#' method and will be ignored.
+#'
+#' @details Since [`simulate_parameters()`] only returns summary statistics
+#' (the centrality measure and its confidence interval), and not the underlying
+#' draws, this method re-runs [`simulate_model()`] on the original model to
+#' recover them. The original model is looked up from the `object_name`
+#' attribute of `x`; pass it via `data` if it cannot be found.
+#'
+#' Random effects parameters are dropped from the plot. A message is printed in
+#' that case.
+#'
+#' This method requires *tinyplot* version 0.7.0 or later.
+#'
+#' @return The input `x`, invisibly. The function is called for its side
+#' effect of drawing a plot.
+#'
+#' @seealso The `plot` method for `parameters_simulate` objects, provided by the
+#' *see* package, for `ggplot2` based plots.
+#'
+#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0", quietly = TRUE)
+#' \donttest{
+#' library(tinyplot)
+#' data(mtcars)
+#'
+#' model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
+#' result <- simulate_parameters(model)
+#' plt(result)
+#'
+#' # one density per parameter, using the dedicated ridge theme
+#' plt(result, type = "ridge", theme = "ridge")
+#'
+#' # types can be customized, e.g. to avoid overlapping densities
+#' plt(result, type = type_ridge(scale = 1))
+#' }
+#' @exportS3Method tinyplot::tinyplot
+tinyplot.parameters_simulate <- function(x, type = "density", data = NULL,
+  zero = TRUE, show_intercept = FALSE, component = NULL, ...) {
+  insight::check_if_installed("tinyplot", minimum_version = "0.7.0")
+
+  dots <- list(...)
+
+  # these arguments are fixed by this method, remove them from dots
+  reserved <- intersect(c("data", "ymin", "ymax"), names(dots))
+  if (length(reserved)) {
+    dots[reserved] <- NULL
+    insight::format_alert(paste0(
+      "Following arguments are set by this method and were ignored: ",
+      toString(paste0("`", reserved, "`")),
+      "."
+    ))
   }
+
+  # `type` may be a string, or the return value of type_density()/type_ridge().
+  # we need to know which of the two it is, because the two require different
+  # formulas, and only the ridge type has a categorical (parameter) axis.
+  if (inherits(type, "tinyplot_type")) {
+    type_name <- type$name
+  } else {
+    type_name <- match.arg(tolower(type), c("density", "ridge"))
+    type <- type_name
+  }
+  is_ridge <- identical(type_name, "ridge")
+
+  # simulate_parameters() only keeps summary statistics, so re-run the
+  # simulation on the original model to recover the draws
+  model <- if (is.null(data)) .get_object(x) else data
+  if (is.null(model)) {
+    insight::format_error(
+      "Could not retrieve the model used to create this object.",
+      "Please provide it through the `data` argument."
+    )
+  }
+  iterations <- attr(x, "iterations")
+  if (is.null(iterations)) {
+    iterations <- 1000
+  }
+  draws <- .safe(as.data.frame(
+    simulate_model(model, iterations = iterations),
+    check.names = FALSE
+  ))
+  if (is.null(draws) || !ncol(draws)) {
+    insight::format_error("Cannot plot this object. Simulating draws from the model failed.")
+  }
+
+  summary_stats <- as.data.frame(x)
+
+  # `simulate_model()` returns one column per row of `x`, in the same order
+  # (both come from the same call). that positional match is what lets us carry
+  # over the labels and the effects/component/response columns, and it is also
+  # our guard against a model that no longer matches `x`.
+  if (ncol(draws) != nrow(summary_stats)) {
+    insight::format_error(
+      "The model does not match this object: it has a different number of parameters.",
+      "Please provide the model that was used to create it through the `data` argument."
+    )
+  }
+
+  # reshape the draws into long format: one row per parameter and iteration
+  out <- data.frame(
+    Parameter = rep(summary_stats$Parameter, each = nrow(draws)),
+    Estimate = unlist(draws, use.names = FALSE),
+    stringsAsFactors = FALSE
+  )
+  # carry over the grouping columns, one value per parameter
+  for (i in intersect(c("Effects", "Component", "Response"), colnames(summary_stats))) {
+    out[[i]] <- rep(summary_stats[[i]], each = nrow(draws))
+  }
+
+  # drop intercept unless user requested
+  if (isFALSE(show_intercept)) {
+    is_intercept <- out$Parameter %in% c("(Intercept)", "(Intercept)_zi", "(Intercept)_disp")
+    out <- out[!is_intercept, , drop = FALSE]
+  }
+  # keep only fixed effects. random effects have no simulated draws of interest
+  # for this plot; inform the user.
+  if ("Effects" %in% colnames(out) && length(unique(out$Effects)) > 1L) {
+    out <- out[out$Effects == "fixed", , drop = FALSE]
+    insight::format_alert("Only fixed effects are plotted.")
+  }
+
+  # multinomial models repeat parameter names across response levels
+  if ("Response" %in% colnames(out) && length(unique(out$Response)) > 1L) {
+    out$Parameter <- paste0(out$Parameter, " (", out$Response, ")")
+  }
+
+  # optionally restrict to a single model component (e.g. zero-inflation).
+  # otherwise all components are kept - their parameter names already carry a
+  # suffix (e.g. "_zi"), so they remain distinguishable across facets/rows.
+  if (!is.null(component) && "Component" %in% colnames(out)) {
+    out <- out[out$Component == component, , drop = FALSE]
+  }
+
+  if (!nrow(out)) {
+    insight::format_error("Cannot plot this object. No parameters left to plot.")
+  }
+  if (all(is.na(out$Estimate))) {
+    insight::format_error("Cannot plot this object. All simulated values are missing.")
+  }
+
+  # keep parameters in model order. for ridge plots the first level lands at the
+  # bottom, so reverse them to put the first parameter on top.
+  levels_in_order <- unique(out$Parameter)
+  if (is_ridge) {
+    levels_in_order <- rev(levels_in_order)
+  }
+  out$Parameter <- factor(out$Parameter, levels = levels_in_order)
+
+  # a dashed reference line at the null value
+  if (isTRUE(zero) && is.null(dots[["draw"]])) {
+    dots[["draw"]] <- substitute(graphics::abline(v = 0, lty = 3))
+  }
+
+  # the estimate is on the x-axis for both types
+  if (is.null(dots$xlab)) {
+    coef_name <- attr(x, "coefficient_name")
+    dots$xlab <- if (is.null(coef_name)) "Estimate" else coef_name
+  }
+
+  # the ridge type puts the parameters on a categorical y-axis. the density type
+  # draws one density per parameter, in separate facets - grouping by colour
+  # instead would tie the plot to the palette size and break for many parameters.
+  if (is_ridge) {
+    plot_formula <- Parameter ~ Estimate
+    facet <- NULL
+  } else {
+    plot_formula <- ~Estimate
+    facet <- ~Parameter
+    facet_args <- list(free = TRUE)
+    if (!is.null(dots[["facet.args"]])) {
+      facet_args <- utils::modifyList(facet_args, dots[["facet.args"]])
+    }
+    dots[["facet.args"]] <- facet_args
+  }
+
+  plot_args <- c(
+    list(
+      x = plot_formula,
+      facet = facet,
+      data = out,
+      type = type
+    ),
+    dots
+  )
+  do.call(tinyplot::tinyplot, plot_args)
 
   invisible(x)
 }
