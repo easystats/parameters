@@ -8,6 +8,8 @@
 #' shorthand alias `tinyplot::plt()`.
 #'
 #' @param x An object returned by [`model_parameters()`].
+#' @param type String denoting the plot type. Only `"pointrange"` (default) or
+#' `"errorbar"` are supported.
 #' @param flip Logical, if `TRUE` (default), coefficients are plotted
 #' horizontally, with parameter names on the vertical axis.
 #' @param zero Logical, if `TRUE` (default), a dashed reference line is drawn
@@ -18,14 +20,19 @@
 #' @param show_intercept Should the intercept be shown? (default: `FALSE`)
 #' @param component Character indicating which component of the model should be
 #' plotted. See Examples.
-#' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
-#' or `palette`. User-supplied `xlim`, `ylim` or `ylab` override the defaults
-#' set by this method. The `type`, `data`, `ymin` and `ymax` arguments are
-#' fixed by this method and will be ignored.
+#' @param xlim,ylim the axes limits of the plot.  Defaults to the range of input
+#' coefficients, inclusive of zero (if set above). Recall that the axes will
+#' appear swapped by default, unless the user overrides with `flip = FALSE`
+#' above.
+#' @param xlab,ylab the title labels for axes. Set to `NA` to remove. Again,
+#' recall that the axes will appear flipped by default (above).
+#' @param ... Other arguments passed to [`tinyplot::tinyplot()`] such as
+#' `theme`, `palette`, etc. Note that the `data`, `ymin` and `ymax` arguments
+#' are reserved by this method and will be ignored (with a warning) if supplied.
 #'
-#' @details Random effects parameters are dropped from the plot, and for
-#' models with a zero-inflation component, only the conditional (count)
-#' component is shown. A message is printed in these cases.
+#' @details Parameters without valid standard errors are automatically dropped
+#' from the plot. In practice, this usually affects the random effects of mixed
+#' models.
 #'
 #' This method requires *tinyplot* version 0.8.0 or later.
 #'
@@ -41,12 +48,26 @@
 #' tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 #' data(mtcars)
 #'
-#' mod_lm <- lm(mpg ~ wt + as.factor(cyl) + as.factor(gear), data = mtcars)
+#' mod_lm <- lm(mpg ~ wt + drat + factor(am) + as.factor(vs), data = mtcars)
 #' res_lm <- model_parameters(mod_lm)
 #' plt(res_lm)
 #' plt(res_lm, sort = TRUE)
 #' plt(res_lm, flip = FALSE)
-#'
+#' 
+#' # you can also pass other tinyplot args; e.g. a dictionary for renaming
+#' # label names via x/yaxl, a main title, etc.
+#' dict = c(
+#'   wt = "Weight", drat = "Rear axle ratio",
+#'  `am [1]` = "Automatic", `vs [1]` = "V-shaped"
+#' )
+#' plt(
+#'   resl_lm,
+#'   xaxl = dict,
+#'   xlab = NA,
+#'   main = "Effect on fuel efficiency (Miles per Gallon)",
+#'   sub = "Brought to you by parameters and tinyplot"
+#' )
+#' 
 #' # exponentiated coefficients place the reference line at 1
 #' mod_logit <- glm(am ~ disp + hp, data = mtcars, family = "binomial")
 #' res_logit <- model_parameters(mod_logit, exponentiate = TRUE)
@@ -65,15 +86,27 @@
 #' tinytheme() 
 #' }
 #' @exportS3Method tinyplot::tinyplot
-tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
-  show_intercept = FALSE, component = NULL, ...) {
+tinyplot.parameters_model <- function(
+  x,
+  type = c("pointrange", "errorbar"),
+  flip = TRUE,
+  zero = TRUE,
+  sort = FALSE,
+  show_intercept = FALSE,
+  component = NULL,
+  xlim = NULL,
+  ylim = NULL,
+  xlab = NULL,
+  ylab = NULL,
+  ...) {
   insight::check_if_installed("tinyplot", minimum_version = "0.7.0")
 
   out <- as.data.frame(x)
+  type <- match.arg(type)
   dots <- list(...)
 
   # these arguments are fixed by this method, remove them from dots
-  reserved <- intersect(c("type", "data", "ymin", "ymax", "facet"), names(dots))
+  reserved <- intersect(c("data", "ymin", "ymax", "facet"), names(dots))
   if (length(reserved)) {
     dots[reserved] <- NULL
     insight::format_alert(paste0(
@@ -142,8 +175,8 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
   if (isTRUE(sort)) {
     out <- out[order(out$Coefficient, decreasing = TRUE), , drop = FALSE]
   }
-  if (isTRUE(flip) && is.null(dots$xlim)) {
-    dots$xlim <- "rev"
+  if (isTRUE(flip) && is.null(xlim)) {
+    xlim <- "rev"
   }
   out$Parameter <- factor(out$Parameter, levels = unique(out$Parameter))
 
@@ -156,7 +189,7 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
 
   # make sure the reference value is covered by the estimate axis
   if (isTRUE(zero)) {
-    if (is.null(dots$ylim)) dots$ylim <- reference
+    if (is.null(ylim)) ylim <- reference
     refline = if (isTRUE(flip)) {
       substitute(graphics::abline(v = reference, lty = 3))
     } else {
@@ -168,8 +201,8 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
   }
 
   # label the estimate axis by what the coefficients are ("Odds Ratio" etc.)
-  if (is.null(dots$ylab) && !is.null(attr(x, "coefficient_name"))) {
-    dots$ylab <- attr(x, "coefficient_name")
+  if (is.null(ylab) && !is.null(attr(x, "coefficient_name"))) {
+    ylab <- attr(x, "coefficient_name")
   }
 
   plot_args <- c(
@@ -177,10 +210,14 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
       x = Coefficient ~ Parameter,
       facet = facet,
       data = out,
-      type = "pointrange",
+      type = type,
       flip = flip,
       ymin = as.symbol("CI_low"),
-      ymax = as.symbol("CI_high")
+      ymax = as.symbol("CI_high"),
+      xlim = xlim,
+      ylim = ylim,
+      xlab = xlab,
+      ylab = ylab
     ),
     dots
   )

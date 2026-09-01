@@ -6,16 +6,24 @@
 \usage{
 \method{tinyplot}{parameters_model}(
   x,
+  type = c("pointrange", "errorbar"),
   flip = TRUE,
   zero = TRUE,
   sort = FALSE,
   show_intercept = FALSE,
   component = NULL,
+  xlim = NULL,
+  ylim = NULL,
+  xlab = NULL,
+  ylab = NULL,
   ...
 )
 }
 \arguments{
 \item{x}{An object returned by \code{\link[=model_parameters]{model_parameters()}}.}
+
+\item{type}{String denoting the plot type. Only \code{"pointrange"} (default) or
+\code{"errorbar"} are supported.}
 
 \item{flip}{Logical, if \code{TRUE} (default), coefficients are plotted
 horizontally, with parameter names on the vertical axis.}
@@ -29,12 +37,20 @@ on top. If \code{FALSE} (default), parameters appear in model order.}
 
 \item{show_intercept}{Should the intercept be shown? (default: \code{FALSE})}
 
-\item{component}{Character indicating which component of the model should be plotted.}
+\item{component}{Character indicating which component of the model should be
+plotted. See Examples.}
 
-\item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, e.g. \code{theme}
-or \code{palette}. User-supplied \code{xlim}, \code{ylim} or \code{ylab} override the defaults
-set by this method. The \code{type}, \code{data}, \code{ymin} and \code{ymax} arguments are
-fixed by this method and will be ignored.}
+\item{xlim, ylim}{the axes limits of the plot.  Defaults to the range of input
+coefficients, inclusive of zero (if set above). Recall that the axes will
+appear swapped by default, unless the user overrides with \code{flip = FALSE}
+above.}
+
+\item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. Again,
+recall that the axes will appear flipped by default (above).}
+
+\item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} such as
+\code{theme}, \code{palette}, etc. Note that the \code{data}, \code{ymin} and \code{ymax} arguments
+are reserved by this method and will be ignored (with a warning) if supplied.}
 }
 \value{
 The input \code{x}, invisibly. The function is called for its side
@@ -43,35 +59,60 @@ effect of drawing a plot.
 \description{
 Draws a forest plot (coefficients as points, confidence
 intervals as ranges) from a \code{parameters_model} object, using the
-lightweight base-graphics package \code{tinyplot} instead of \code{ggplot2}. The
-method is registered for \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} and its shorthand alias
-\code{tinyplot::plt()}.
+lightweight base-graphics package \code{tinyplot} instead of \code{ggplot2} (via the
+\code{see} package). The method is registered for \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} and its
+shorthand alias \code{tinyplot::plt()}.
 }
 \details{
-Random effects parameters are dropped from the plot, and for
-models with a zero-inflation component, only the conditional (count)
-component is shown. A message is printed in these cases.
+Parameters without valid standard errors are automatically dropped
+from the plot. In practice, this usually affects the random effects of mixed
+models.
 
-This method requires \emph{tinyplot} version 0.7.0 or later, which supports
-extending axis limits to cover the reference value.
+This method requires \emph{tinyplot} version 0.8.0 or later.
 }
 \examples{
-\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.99", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 library(tinyplot)
+tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 data(mtcars)
 
-model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
-result <- model_parameters(model)
-plt(result)
+mod_lm <- lm(mpg ~ wt + drat + factor(am) + as.factor(vs), data = mtcars)
+res_lm <- model_parameters(mod_lm)
+plt(res_lm)
+plt(res_lm, sort = TRUE)
+plt(res_lm, flip = FALSE)
 
-# sorted by coefficient size, using a theme
-plt(result, sort = TRUE, theme = "classic")
+# you can also pass other tinyplot args; e.g. a dictionary for renaming
+# label names via x/yaxl, a main title, etc.
+dict = c(
+  wt = "Weight", drat = "Rear axle ratio",
+ `am [1]` = "Automatic", `vs [1]` = "V-shaped"
+)
+plt(
+  resl_lm,
+  xaxl = dict,
+  xlab = NA,
+  main = "Effect on fuel efficiency (Miles per Gallon)",
+  sub = "Brought to you by parameters and tinyplot"
+)
 
 # exponentiated coefficients place the reference line at 1
-model <- glm(am ~ wt + hp, data = mtcars, family = "binomial")
-result <- model_parameters(model, exponentiate = TRUE)
-plt(result)
+mod_logit <- glm(am ~ disp + hp, data = mtcars, family = "binomial")
+res_logit <- model_parameters(mod_logit, exponentiate = TRUE)
+plt(res_logit)
+
+# example of a model with multiple components
+if (require(MASS)) {
+  data("housing", package = "MASS")
+  mod_polr = polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
+  res_polr <- model_parameters(mod_polr)
+  plt(res_polr)
+  plt(res_polr, component = "beta")
+}
+
+# reset theme to default
+tinytheme() 
 }
 \dontshow{\}) # examplesIf}
 }
