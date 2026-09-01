@@ -3,9 +3,9 @@
 #'
 #' @description Draws a forest plot (coefficients as points, confidence
 #' intervals as ranges) from a `parameters_model` object, using the
-#' lightweight base-graphics package `tinyplot` instead of `ggplot2`. The
-#' method is registered for [`tinyplot::tinyplot()`] and its shorthand alias
-#' `tinyplot::plt()`.
+#' lightweight base-graphics package `tinyplot` instead of `ggplot2` (via the
+#' `see` package). The method is registered for [`tinyplot::tinyplot()`] and its
+#' shorthand alias `tinyplot::plt()`.
 #'
 #' @param x An object returned by [`model_parameters()`].
 #' @param flip Logical, if `TRUE` (default), coefficients are plotted
@@ -16,7 +16,8 @@
 #' @param sort Logical, if `TRUE`, coefficients are sorted by size, largest
 #' on top. If `FALSE` (default), parameters appear in model order.
 #' @param show_intercept Should the intercept be shown? (default: `FALSE`)
-#' @param component Character indicating which component of the model should be plotted.
+#' @param component Character indicating which component of the model should be
+#' plotted. See Examples.
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
 #' or `palette`. User-supplied `xlim`, `ylim` or `ylab` override the defaults
 #' set by this method. The `type`, `data`, `ymin` and `ymax` arguments are
@@ -26,8 +27,7 @@
 #' models with a zero-inflation component, only the conditional (count)
 #' component is shown. A message is printed in these cases.
 #'
-#' This method requires *tinyplot* version 0.7.0 or later, which supports
-#' extending axis limits to cover the reference value.
+#' This method requires *tinyplot* version 0.8.0 or later.
 #'
 #' @return The input `x`, invisibly. The function is called for its side
 #' effect of drawing a plot.
@@ -35,22 +35,34 @@
 #' @seealso The `plot` method for `parameters_model` objects, provided by the
 #' *see* package, for `ggplot2` based plots.
 #'
-#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0", quietly = TRUE)
+#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.99", quietly = TRUE)
 #' \donttest{
 #' library(tinyplot)
+#' tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 #' data(mtcars)
 #'
-#' model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
-#' result <- model_parameters(model)
-#' plt(result)
-#'
-#' # sorted by coefficient size, using a theme
-#' plt(result, sort = TRUE, theme = "classic")
+#' mod_lm <- lm(mpg ~ wt + as.factor(cyl) + as.factor(gear), data = mtcars)
+#' res_lm <- model_parameters(mod_lm)
+#' plt(res_lm)
+#' plt(res_lm, sort = TRUE)
+#' plt(res_lm, flip = FALSE)
 #'
 #' # exponentiated coefficients place the reference line at 1
-#' model <- glm(am ~ wt + hp, data = mtcars, family = "binomial")
-#' result <- model_parameters(model, exponentiate = TRUE)
-#' plt(result)
+#' mod_logit <- glm(am ~ disp + hp, data = mtcars, family = "binomial")
+#' res_logit <- model_parameters(mod_logit, exponentiate = TRUE)
+#' plt(res_logit)
+#' 
+#' # example of a model with multiple components
+#' if (require(MASS)) {
+#'   data("housing", package = "MASS")
+#'   mod_polr = polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
+#'   res_polr <- model_parameters(mod_polr)
+#'   plt(res_polr)
+#'   plt(res_polr, component = "beta")
+#' }
+#' 
+#' # reset theme to default
+#' tinytheme() 
 #' }
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
@@ -74,12 +86,12 @@ tinyplot.parameters_model <- function(x, flip = TRUE, zero = TRUE, sort = FALSE,
   if (isFALSE(show_intercept)) {
     out <- out[out$Parameter != "(Intercept)", , drop = FALSE]
   }
-  # keep only fixed effects and the conditional component. these subsets are
-  # what a forest plot of the coefficients usually shows; inform the user.
-  if ("Effects" %in% colnames(out) && length(unique(out$Effects)) > 1L) {
-    out <- out[out$Effects == "fixed", , drop = FALSE]
-    insight::format_alert("Only fixed effects are plotted.")
-  }
+  # # keep only fixed effects and the conditional component. these subsets are
+  # # what a forest plot of the coefficients usually shows; inform the user.
+  # if ("Effects" %in% colnames(out) && length(unique(out$Effects)) > 1L) {
+  #   out <- out[out$Effects == "fixed", , drop = FALSE]
+  #   insight::format_alert("Only fixed effects are plotted.")
+  # }
   facet = facet.args = NULL
   if ("Component" %in% colnames(out) && length(unique(out$Component)) > 1L) {
     if (is.null(component)) {
