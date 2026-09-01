@@ -77,7 +77,7 @@ library(tinyplot)
 tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 data(mtcars)
 
-mod_lm <- lm(mpg ~ wt + drat + factor(am) + as.factor(vs), data = mtcars)
+mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
 res_lm <- model_parameters(mod_lm)
 plt(res_lm)
 plt(res_lm, sort = TRUE)

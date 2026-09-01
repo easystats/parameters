@@ -48,7 +48,7 @@
 #' tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 #' data(mtcars)
 #'
-#' mod_lm <- lm(mpg ~ wt + drat + factor(am) + as.factor(vs), data = mtcars)
+#' mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
 #' res_lm <- model_parameters(mod_lm)
 #' plt(res_lm)
 #' plt(res_lm, sort = TRUE)
@@ -180,15 +180,13 @@ tinyplot.parameters_model <- function(
   }
   out$Parameter <- factor(out$Parameter, levels = unique(out$Parameter))
 
-  # exponentiated coefficients (odds ratios etc.) have their null value at 1.
-  # "nongaussian" only exponentiates when the model is not linear
-  exponentiate <- attr(x, "exponentiate")
-  is_exponentiated <- isTRUE(exponentiate) ||
-    (identical(exponentiate, "nongaussian") && !isTRUE(attr(x, "linear_model")))
-  reference <- if (is_exponentiated) 1 else 0
-
   # make sure the reference value is covered by the estimate axis
   if (isTRUE(zero)) {
+    # exponentiated coefficients (odds ratios etc.) have their null value at 1.
+    # "nongaussian" only exponentiates when the model is not linear
+    exponentiate <- attr(x, "exponentiate")
+    is_exponentiated <- isTRUE(exponentiate) || (identical(exponentiate, "nongaussian") && !isTRUE(attr(x, "linear_model")))
+    reference <- if (is_exponentiated) 1 else 0
     if (is.null(ylim)) ylim <- reference
     refline = if (isTRUE(flip)) {
       substitute(graphics::abline(v = reference, lty = 3))
@@ -237,22 +235,35 @@ tinyplot.parameters_model <- function(
 #' `tinyplot::plt()`.
 #'
 #' @param x An object returned by [`simulate_parameters()`].
-#' @param type Character, the plot type. `"density"` (default) draws the
-#' distribution of each parameter in its own facet. `"ridge"` draws one density
-#' per parameter, vertically offset on a shared axis (also known as a joy plot).
-#' May be abbreviated. Alternatively, the return value of
-#' [`tinyplot::type_density()`] or [`tinyplot::type_ridge()`] can be passed, to
-#' customize the type, e.g. `type = type_ridge(scale = 1)`.
+#' @param type The plot type. One of either:
+#' - a character string, in which case, must be one of
+#'   - `"density"` (default) draws the distribution of each parameter in its own
+#'     facet.
+#'   - `"ridge"` draws a ridgeline plot where each parameter distribution is
+#'     displayed vertically along a shared x-axis density (also known as a joy
+#'     plot).
+#'   - `"violin"`, `"boxplot"`, `"jitter"`, variations that all draw the
+#'     parameter distributions along the y-axis, against the categorical
+#'     parameter names on the x-axis.
+#' - the _functional_ equivalents of the above plot types, e.g. 
+#'   [`tinyplot::type_density()`], [`tinyplot::type_ridge()`], etc. These forms
+#'   are useful for (safely) passing type-specific customizatons, e.g.
+#'   `type = type_ridge(scale = 1)`, although they should also propagate if
+#'   passed through `...`. See Examples.
 #' @param data The model that was used to create `x`. Usually not needed:
 #' the model is retrieved automatically from the environment in which
 #' `simulate_parameters()` was called. Provide it explicitly if that fails,
 #' e.g. when `x` was saved and reloaded in a new session.
-#' @param zero Logical, if `TRUE` (default), a dashed reference line is drawn
-#' at zero.
+#' @param zero Logical, if `TRUE`, a dashed reference line is drawn at zero and
+#' the estimate axis is extended to include that value. Default is `FALSE.`
 #' @param show_intercept Should the intercept be shown? (default: `FALSE`)
 #' @param component Character indicating which component of the model should be
 #' plotted. If `NULL` (default), all components are shown; their parameters stay
 #' distinguishable via a suffix on the parameter name (e.g. `"_zi"`).
+#' @param xlim,ylim the axes limits of the plot.  Defaults to the range of the
+#' simulated parameters, coefficients, inclusive of zero (if set above).
+#' @param xlab,ylab the title labels for axes. Set to `NA` to remove. Again,
+#' recall that the axes will appear flipped by default (above).
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
 #' or `palette`. User-supplied `xlab` or `facet.args` override the defaults set
 #' by this method. The `data` and `ymin`/`ymax` arguments are fixed by this
@@ -280,21 +291,55 @@ tinyplot.parameters_model <- function(
 #' library(tinyplot)
 #' data(mtcars)
 #'
-#' model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
-#' result <- simulate_parameters(model)
-#' plt(result)
+#' mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
+#' sim_lm <- simulate_parameters(mod_lm)
+#' plt(sim_lm)
+#' plt(sim_lm, zero = TRUE)
 #'
-#' # one density per parameter, using the dedicated ridge theme
-#' plt(result, type = "ridge", theme = "ridge")
-#'
-#' # types can be customized, e.g. to avoid overlapping densities
-#' plt(result, type = type_ridge(scale = 1))
+#' # pass other types for alternative views, e.g. "ridge" for ridgelines.
+#' # (note: recommended to combine with the dedicated "ridge(2)" theme)
+#' plt(res_lm, type = "ridge", theme = "ridge2")
+#' # customize further, e.g. normalize densities to 1 and use a gradient fill
+#' plt(
+#'   res_lm,
+#'   type = type_ridge(scale = 1, joint.max = "by", gradient = TRUE),
+#'   theme = "ridge2"
+#' )
+#' 
+#' # violin plots are another alternative
+#' plt(res_lm, type = "violin")
+#' 
+#' # fancy version, making use of additional tinyplot features via arg passing
+#' plt(
+#'   res_lm,
+#'   type = "violin",
+#'   flip = TRUE,
+#'   xaxl = c(
+#'     "wt" = "Weight\n('000 lbs)",
+#'     "drat" = "Rear axle\nratio",
+#'     "factor(am)1" = "Automatic\ntransmission",
+#'     "factor(vs)1" = "V-shaped\nengined"
+#'   ),
+#'   xlab = NA, ylab = NA,
+#'   main = "Simulated parameter draws",
+#'   sub = "Effect on fuel efficiency (Miles per Gallon)",
+#'   cap = "Brought to you by parameters and tinyplot",
+#'   theme = "socviz"
+#' )
+#' plt_add(type = 'jitter', cex = 0.5, alpha = 0.1)
 #' }
 #' @exportS3Method tinyplot::tinyplot
-tinyplot.parameters_simulate <- function(x, type = "density", data = NULL,
-  zero = TRUE, show_intercept = FALSE, component = NULL, ...) {
-  insight::check_if_installed("tinyplot", minimum_version = "0.7.0")
-
+tinyplot.parameters_simulate <- function(
+  x,
+  type = c("density", "ridge", "violin", "boxplot", "jitter"),
+  data = NULL,
+  zero = FALSE,
+  show_intercept = FALSE,
+  component = NULL,
+  xlim = NULL,
+  ...
+) {
+  insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99")
   dots <- list(...)
 
   # these arguments are fixed by this method, remove them from dots
@@ -314,10 +359,11 @@ tinyplot.parameters_simulate <- function(x, type = "density", data = NULL,
   if (inherits(type, "tinyplot_type")) {
     type_name <- type$name
   } else {
-    type_name <- match.arg(tolower(type), c("density", "ridge"))
+    type_name <- match.arg(tolower(type), c("density", "ridge", "violin", "boxplot", "jitter"))
     type <- type_name
   }
   is_ridge <- identical(type_name, "ridge")
+  is_vioboxjit <- type_name %in% c("violin", "boxplot", "jitter")
 
   # simulate_parameters() only keeps summary statistics, so re-run the
   # simulation on the original model to recover the draws
@@ -403,9 +449,19 @@ tinyplot.parameters_simulate <- function(x, type = "density", data = NULL,
   }
   out$Parameter <- factor(out$Parameter, levels = levels_in_order)
 
-  # a dashed reference line at the null value
-  if (isTRUE(zero) && is.null(dots[["draw"]])) {
-    dots[["draw"]] <- substitute(graphics::abline(v = 0, lty = 3))
+  # zero reference line
+  if (isTRUE(zero)) {
+    reference <- 0
+    if (is.null(xlim)) xlim <- reference # make sure zero is covered by the axis
+    revline_vert = (!isTRUE(dots[["flip"]]) && !is_vioboxjit) || (isTRUE(dots[["flip"]]) && is_vioboxjit)
+    refline = if (revline_vert) {
+      substitute(graphics::abline(v = reference, lty = 3))
+    } else {
+      substitute(graphics::abline(h = reference, lty = 3))
+    }
+    if (is.null(dots[["draw"]])) {
+      dots[["draw"]] = refline
+    }
   }
 
   # the estimate is on the x-axis for both types
@@ -419,6 +475,9 @@ tinyplot.parameters_simulate <- function(x, type = "density", data = NULL,
   # instead would tie the plot to the palette size and break for many parameters.
   if (is_ridge) {
     plot_formula <- Parameter ~ Estimate
+    facet <- NULL
+  } else if (is_vioboxjit) {
+    plot_formula <- Estimate ~ Parameter
     facet <- NULL
   } else {
     plot_formula <- ~Estimate
@@ -435,7 +494,8 @@ tinyplot.parameters_simulate <- function(x, type = "density", data = NULL,
       x = plot_formula,
       facet = facet,
       data = out,
-      type = type
+      type = type,
+      xlim = xlim
     ),
     dots
   )

@@ -6,31 +6,45 @@
 \usage{
 \method{tinyplot}{parameters_simulate}(
   x,
-  type = "density",
+  type = c("density", "ridge", "violin", "boxplot", "jitter"),
   data = NULL,
-  zero = TRUE,
+  zero = FALSE,
   show_intercept = FALSE,
   component = NULL,
+  xlim = NULL,
   ...
 )
 }
 \arguments{
 \item{x}{An object returned by \code{\link[=simulate_parameters]{simulate_parameters()}}.}
 
-\item{type}{Character, the plot type. \code{"density"} (default) draws the
-distribution of each parameter in its own facet. \code{"ridge"} draws one density
-per parameter, vertically offset on a shared axis (also known as a joy plot).
-May be abbreviated. Alternatively, the return value of
-\code{\link[tinyplot:type_density]{tinyplot::type_density()}} or \code{\link[tinyplot:type_ridge]{tinyplot::type_ridge()}} can be passed, to
-customize the type, e.g. \code{type = type_ridge(scale = 1)}.}
+\item{type}{The plot type. One of either:
+\itemize{
+\item a character string, in which case, must be one of
+\itemize{
+\item \code{"density"} (default) draws the distribution of each parameter in its own
+facet.
+\item \code{"ridge"} draws a ridgeline plot where each parameter distribution is
+displayed vertically along a shared x-axis density (also known as a joy
+plot).
+\item \code{"violin"}, \code{"boxplot"}, \code{"jitter"}, variations that all draw the
+parameter distributions along the y-axis, against the categorical
+parameter names on the x-axis.
+}
+\item the \emph{functional} equivalents of the above plot types, e.g.
+\code{\link[tinyplot:type_density]{tinyplot::type_density()}}, \code{\link[tinyplot:type_ridge]{tinyplot::type_ridge()}}. These forms are
+useful for (safely) passing type-specific customizatons, e.g.
+\code{type = type_ridge(scale = 1)}, although they should also propagate if
+passed through \code{...}. See Examples
+}}
 
 \item{data}{The model that was used to create \code{x}. Usually not needed:
 the model is retrieved automatically from the environment in which
 \code{simulate_parameters()} was called. Provide it explicitly if that fails,
 e.g. when \code{x} was saved and reloaded in a new session.}
 
-\item{zero}{Logical, if \code{TRUE} (default), a dashed reference line is drawn
-at zero.}
+\item{zero}{Logical, if \code{TRUE}, a dashed reference line is drawn at zero and
+the estimate axis is extended to include that value. Default is \code{FALSE.}}
 
 \item{show_intercept}{Should the intercept be shown? (default: \code{FALSE})}
 
@@ -38,10 +52,16 @@ at zero.}
 plotted. If \code{NULL} (default), all components are shown; their parameters stay
 distinguishable via a suffix on the parameter name (e.g. \code{"_zi"}).}
 
+\item{xlim, ylim}{the axes limits of the plot.  Defaults to the range of the
+simulated parameters, coefficients, inclusive of zero (if set above).}
+
 \item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, e.g. \code{theme}
 or \code{palette}. User-supplied \code{xlab} or \code{facet.args} override the defaults set
 by this method. The \code{data} and \code{ymin}/\code{ymax} arguments are fixed by this
 method and will be ignored.}
+
+\item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. Again,
+recall that the axes will appear flipped by default (above).}
 }
 \value{
 The input \code{x}, invisibly. The function is called for its side
@@ -72,15 +92,42 @@ This method requires \emph{tinyplot} version 0.7.0 or later.
 library(tinyplot)
 data(mtcars)
 
-model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
-result <- simulate_parameters(model)
-plt(result)
+mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
+sim_lm <- simulate_parameters(mod_lm)
+plt(sim_lm)
+plt(sim_lm, zero = TRUE)
 
-# one density per parameter, using the dedicated ridge theme
-plt(result, type = "ridge", theme = "ridge")
+# pass other types for alternative views, e.g. "ridge" for ridgelines.
+# (note: recommended to combine with the dedicated "ridge(2)" theme)
+plt(res_lm, type = "ridge", theme = "ridge2")
+# customize further, e.g. normalize densities to 1 and use a gradient fill
+plt(
+  res_lm,
+  type = type_ridge(scale = 1, joint.max = "by", gradient = TRUE),
+  theme = "ridge2"
+)
 
-# types can be customized, e.g. to avoid overlapping densities
-plt(result, type = type_ridge(scale = 1))
+# violin plots are another alternative
+plt(res_lm, type = "violin")
+
+# fancy version, making use of additional tinyplot features via arg passing
+plt(
+  res_lm,
+  type = "violin",
+  flip = TRUE,
+  xaxl = c(
+    "wt" = "Weight\n('000 lbs)",
+    "drat" = "Rear axle\nratio",
+    "factor(am)1" = "Automatic\ntransmission",
+    "factor(vs)1" = "V-shaped\nengined"
+  ),
+  xlab = NA, ylab = NA,
+  main = "Simulated parameter draws",
+  sub = "Effect on fuel efficiency (Miles per Gallon)",
+  cap = "Brought to you by parameters and tinyplot",
+  theme = "socviz"
+)
+plt_add(type = 'jitter', cex = 0.5, alpha = 0.1)
 }
 \dontshow{\}) # examplesIf}
 }
