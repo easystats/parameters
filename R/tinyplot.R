@@ -31,9 +31,14 @@
 #' arguments are reserved by this method and will be ignored (with a message)
 #' if supplied.
 #'
-#' @details Parameters without valid standard errors are automatically dropped
-#' from the plot. In practice, this usually affects the random effects of mixed
-#' models.
+#' @details Coefficients are drawn as a point with a range, so rows that have no
+#' confidence interval bounds cannot be drawn and are silently dropped by
+#' `tinyplot`. Note that it is the interval that matters here, not the standard
+#' error: a row with a missing `SE` but a valid interval is still plotted. In
+#' practice this affects the variance components of mixed models, which *lme4*
+#' and *nlme* report without an interval. Packages that do supply one, such as
+#' *glmmTMB*, keep those rows, which are then plotted alongside the fixed
+#' effects.
 #'
 #' This method requires *tinyplot* version 0.7.0.99 or later.
 #'
@@ -126,15 +131,15 @@ tinyplot.parameters_model <- function(
   #   out <- out[out$Effects == "fixed", , drop = FALSE]
   #   insight::format_alert("Only fixed effects are plotted.")
   # }
-  facet = facet.args = NULL
+  facet <- NULL
   if ("Component" %in% colnames(out) && length(unique(out$Component)) > 1L) {
     if (is.null(component)) {
-      facet = ~Component
-      facet.args = list(ncol = 1, free = TRUE)
+      facet <- ~Component
+      facet_args <- list(ncol = 1, free = TRUE)
       if (!is.null(dots[["facet.args"]])) {
-        facet.args = modifyList(facet.args, dots[["facet.args"]])
+        facet_args <- utils::modifyList(facet_args, dots[["facet.args"]])
       }
-      dots[["facet.args"]] = facet.args
+      dots[["facet.args"]] <- facet_args
     } else {
       out <- out[out$Component == component, , drop = FALSE]
     }
@@ -186,16 +191,17 @@ tinyplot.parameters_model <- function(
     # exponentiated coefficients (odds ratios etc.) have their null value at 1.
     # "nongaussian" only exponentiates when the model is not linear
     exponentiate <- attr(x, "exponentiate")
-    is_exponentiated <- isTRUE(exponentiate) || (identical(exponentiate, "nongaussian") && !isTRUE(attr(x, "linear_model")))
+    is_exponentiated <- isTRUE(exponentiate) ||
+      (identical(exponentiate, "nongaussian") && !isTRUE(attr(x, "linear_model")))
     reference <- if (is_exponentiated) 1 else 0
     if (is.null(ylim)) ylim <- reference
-    refline = if (isTRUE(flip)) {
+    refline <- if (isTRUE(flip)) {
       substitute(graphics::abline(v = reference, lty = 3))
     } else {
       substitute(graphics::abline(h = reference, lty = 3))
     }
     if (is.null(dots[["draw"]])) {
-      dots[["draw"]] = refline
+      dots[["draw"]] <- refline
     }
   }
 
@@ -278,9 +284,6 @@ tinyplot.parameters_model <- function(
 #' draws, this method re-runs [`simulate_model()`] on the original model to
 #' recover them. The original model is looked up from the `object_name`
 #' attribute of `x`; pass it via `data` if it cannot be found.
-#'
-#' Random effects parameters are dropped from the plot. A message is printed in
-#' that case.
 #'
 #' This method requires *tinyplot* version 0.7.0.99 or later.
 #'
@@ -427,13 +430,6 @@ tinyplot.parameters_simulate <- function(
     is_intercept <- out$Parameter %in% c("(Intercept)", "(Intercept)_zi", "(Intercept)_disp")
     out <- out[!is_intercept, , drop = FALSE]
   }
-  # keep only fixed effects. random effects have no simulated draws of interest
-  # for this plot; inform the user.
-  if ("Effects" %in% colnames(out) && length(unique(out$Effects)) > 1L) {
-    out <- out[out$Effects == "fixed", , drop = FALSE]
-    insight::format_alert("Only fixed effects are plotted.")
-  }
-
   # multinomial models repeat parameter names across response levels
   if ("Response" %in% colnames(out) && length(unique(out$Response)) > 1L) {
     out$Parameter <- paste0(out$Parameter, " (", out$Response, ")")
@@ -473,13 +469,13 @@ tinyplot.parameters_simulate <- function(
     # the line itself is drawn in device space, after `tinyplot` has applied
     # `flip`, so it has to be perpendicular to the estimate axis as displayed
     estimate_is_horizontal <- identical(estimate_on_y, isTRUE(dots[["flip"]]))
-    refline = if (estimate_is_horizontal) {
+    refline <- if (estimate_is_horizontal) {
       substitute(graphics::abline(v = reference, lty = 3))
     } else {
       substitute(graphics::abline(h = reference, lty = 3))
     }
     if (is.null(dots[["draw"]])) {
-      dots[["draw"]] = refline
+      dots[["draw"]] <- refline
     }
   }
 

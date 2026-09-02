@@ -87,9 +87,6 @@ draws, this method re-runs \code{\link[=simulate_model]{simulate_model()}} on th
 recover them. The original model is looked up from the \code{object_name}
 attribute of \code{x}; pass it via \code{data} if it cannot be found.
 
-Random effects parameters are dropped from the plot. A message is printed in
-that case.
-
 This method requires \emph{tinyplot} version 0.7.0.99 or later.
 }
 \examples{

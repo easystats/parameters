@@ -65,9 +65,14 @@ lightweight base-graphics package \code{tinyplot} instead of \code{ggplot2} (via
 shorthand alias \code{tinyplot::plt()}.
 }
 \details{
-Parameters without valid standard errors are automatically dropped
-from the plot. In practice, this usually affects the random effects of mixed
-models.
+Coefficients are drawn as a point with a range, so rows that have no
+confidence interval bounds cannot be drawn and are silently dropped by
+\code{tinyplot}. Note that it is the interval that matters here, not the standard
+error: a row with a missing \code{SE} but a valid interval is still plotted. In
+practice this affects the variance components of mixed models, which \emph{lme4}
+and \emph{nlme} report without an interval. Packages that do supply one, such as
+\emph{glmmTMB}, keep those rows, which are then plotted alongside the fixed
+effects.
 
 This method requires \emph{tinyplot} version 0.7.0.99 or later.
 }
