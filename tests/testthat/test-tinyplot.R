@@ -1,5 +1,5 @@
 test_that("tinyplot.parameters_model works", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
 
   model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
   result <- model_parameters(model)
@@ -15,7 +15,7 @@ test_that("tinyplot.parameters_model works", {
 
 
 test_that("tinyplot.parameters_model keeps random effects of mixed models", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("lme4")
 
   grDevices::pdf(NULL)
@@ -34,7 +34,7 @@ test_that("tinyplot.parameters_model keeps random effects of mixed models", {
 
 
 test_that("tinyplot.parameters_model facets over components", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("MASS")
 
   grDevices::pdf(NULL)
@@ -56,7 +56,7 @@ test_that("tinyplot.parameters_model facets over components", {
 
 
 test_that("tinyplot.parameters_model facets over zero-inflation components", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("pscl")
 
   grDevices::pdf(NULL)
@@ -72,7 +72,7 @@ test_that("tinyplot.parameters_model facets over zero-inflation components", {
 
 
 test_that("tinyplot.parameters_model show_intercept works", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -87,7 +87,7 @@ test_that("tinyplot.parameters_model show_intercept works", {
 
 
 test_that("tinyplot.parameters_model handles exponentiated coefficients", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -103,7 +103,7 @@ test_that("tinyplot.parameters_model handles exponentiated coefficients", {
 
 
 test_that("tinyplot.parameters_model handles special models", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("nnet")
   skip_if_not_installed("MASS")
 
@@ -123,7 +123,7 @@ test_that("tinyplot.parameters_model handles special models", {
 
 
 test_that("tinyplot.parameters_model ignores reserved arguments", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -136,7 +136,7 @@ test_that("tinyplot.parameters_model ignores reserved arguments", {
 
 
 test_that("tinyplot.parameters_model errors on unplottable objects", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -212,8 +212,41 @@ test_that("tinyplot.parameters_simulate arguments work", {
   # the model can be passed explicitly, instead of being looked up
   expect_no_error(tinyplot::tinyplot(result, data = model))
 
+  # axis limits and labels can be set explicitly. the estimate is on the y-axis
+  # for violin/boxplot/jitter, but on the x-axis for density/ridge
+  expect_no_error(tinyplot::tinyplot(result, type = "violin", ylim = c(-10, 10), ylab = "Effect"))
+  expect_no_error(tinyplot::tinyplot(result, type = "ridge", xlim = c(-10, 10), xlab = "Effect"))
+  expect_no_error(tinyplot::tinyplot(result, xlab = NA, ylab = NA))
+
   # reserved arguments are ignored, with a message
   expect_message(tinyplot::tinyplot(result, ymin = 1), regexp = "were ignored")
+  expect_message(tinyplot::tinyplot(result, facet = ~Parameter), regexp = "were ignored")
+})
+
+
+test_that("tinyplot.parameters_simulate extends the estimate axis to zero", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+
+  set.seed(123)
+  # scaled up so every simulated draw is far from zero, and `zero = TRUE` has
+  # to widen the axis to cover it
+  d <- transform(mtcars, big = mpg * 100)
+  model <- lm(big ~ wt, data = d)
+  result <- simulate_parameters(model)
+
+  usr <- function(...) {
+    grDevices::pdf(NULL)
+    on.exit(grDevices::dev.off())
+    tinyplot::tinyplot(result, ...)
+    graphics::par("usr")
+  }
+
+  # limits are set in formula space, before tinyplot applies `flip`, so the
+  # estimate axis is the y-axis for violins but the x-axis for ridges
+  expect_lt(usr(type = "violin")[4], 0)
+  expect_gte(usr(type = "violin", zero = TRUE)[4], 0)
+  expect_lt(usr(type = "ridge")[2], 0)
+  expect_gte(usr(type = "ridge", zero = TRUE)[2], 0)
 })
 
 
@@ -276,7 +309,7 @@ test_that("tinyplot.parameters_simulate handles multinomial models", {
 
 test_that("tinyplot.parameters_model snapshots", {
   skip_on_cran()
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("vdiffr")
 
   model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
@@ -296,7 +329,7 @@ test_that("tinyplot.parameters_model snapshots", {
 
 test_that("tinyplot.parameters_model snapshots for multiple components", {
   skip_on_cran()
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0")
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("vdiffr")
   skip_if_not_installed("MASS")
 

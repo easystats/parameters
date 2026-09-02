@@ -27,14 +27,15 @@
 #' @param xlab,ylab the title labels for axes. Set to `NA` to remove. Again,
 #' recall that the axes will appear flipped by default (above).
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`] such as
-#' `theme`, `palette`, etc. Note that the `data`, `ymin` and `ymax` arguments
-#' are reserved by this method and will be ignored (with a warning) if supplied.
+#' `theme`, `palette`, etc. Note that the `data`, `ymin`, `ymax` and `facet`
+#' arguments are reserved by this method and will be ignored (with a message)
+#' if supplied.
 #'
 #' @details Parameters without valid standard errors are automatically dropped
 #' from the plot. In practice, this usually affects the random effects of mixed
 #' models.
 #'
-#' This method requires *tinyplot* version 0.8.0 or later.
+#' This method requires *tinyplot* version 0.7.0.99 or later.
 #'
 #' @return The input `x`, invisibly. The function is called for its side
 #' effect of drawing a plot.
@@ -42,7 +43,7 @@
 #' @seealso The `plot` method for `parameters_model` objects, provided by the
 #' *see* package, for `ggplot2` based plots.
 #'
-#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.99", quietly = TRUE)
+#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)
 #' \donttest{
 #' library(tinyplot)
 #' tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
@@ -61,7 +62,7 @@
 #'  `am [1]` = "Automatic", `vs [1]` = "V-shaped"
 #' )
 #' plt(
-#'   resl_lm,
+#'   res_lm,
 #'   xaxl = dict,
 #'   xlab = NA,
 #'   main = "Effect on fuel efficiency (Miles per Gallon)",
@@ -99,7 +100,7 @@ tinyplot.parameters_model <- function(
   xlab = NULL,
   ylab = NULL,
   ...) {
-  insight::check_if_installed("tinyplot", minimum_version = "0.7.0")
+  insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99")
 
   out <- as.data.frame(x)
   type <- match.arg(type)
@@ -260,14 +261,17 @@ tinyplot.parameters_model <- function(
 #' @param component Character indicating which component of the model should be
 #' plotted. If `NULL` (default), all components are shown; their parameters stay
 #' distinguishable via a suffix on the parameter name (e.g. `"_zi"`).
-#' @param xlim,ylim the axes limits of the plot.  Defaults to the range of the
-#' simulated parameters, coefficients, inclusive of zero (if set above).
-#' @param xlab,ylab the title labels for axes. Set to `NA` to remove. Again,
-#' recall that the axes will appear flipped by default (above).
+#' @param xlim,ylim the axes limits of the plot. The estimate axis defaults to
+#' the range of the simulated draws, inclusive of zero (if `zero = TRUE`).
+#' Note that the estimate is the x-axis for the `"density"` and `"ridge"` types,
+#' but the y-axis for the `"violin"`, `"boxplot"` and `"jitter"` types.
+#' @param xlab,ylab the title labels for axes. Set to `NA` to remove. The axis
+#' holding the estimate is labelled by the coefficient type (e.g. `"Odds Ratio"`)
+#' unless overridden here.
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
-#' or `palette`. User-supplied `xlab` or `facet.args` override the defaults set
-#' by this method. The `data` and `ymin`/`ymax` arguments are fixed by this
-#' method and will be ignored.
+#' or `palette`. User-supplied `facet.args` are merged with the defaults set by
+#' this method. Note that the `data`, `ymin`, `ymax` and `facet` arguments are
+#' reserved by this method and will be ignored (with a message) if supplied.
 #'
 #' @details Since [`simulate_parameters()`] only returns summary statistics
 #' (the centrality measure and its confidence interval), and not the underlying
@@ -278,7 +282,7 @@ tinyplot.parameters_model <- function(
 #' Random effects parameters are dropped from the plot. A message is printed in
 #' that case.
 #'
-#' This method requires *tinyplot* version 0.7.0 or later.
+#' This method requires *tinyplot* version 0.7.0.99 or later.
 #'
 #' @return The input `x`, invisibly. The function is called for its side
 #' effect of drawing a plot.
@@ -286,7 +290,7 @@ tinyplot.parameters_model <- function(
 #' @seealso The `plot` method for `parameters_simulate` objects, provided by the
 #' *see* package, for `ggplot2` based plots.
 #'
-#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0", quietly = TRUE)
+#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)
 #' \donttest{
 #' library(tinyplot)
 #' data(mtcars)
@@ -298,20 +302,20 @@ tinyplot.parameters_model <- function(
 #'
 #' # pass other types for alternative views, e.g. "ridge" for ridgelines.
 #' # (note: recommended to combine with the dedicated "ridge(2)" theme)
-#' plt(res_lm, type = "ridge", theme = "ridge2")
+#' plt(sim_lm, type = "ridge", theme = "ridge2")
 #' # customize further, e.g. normalize densities to 1 and use a gradient fill
 #' plt(
-#'   res_lm,
+#'   sim_lm,
 #'   type = type_ridge(scale = 1, joint.max = "by", gradient = TRUE),
 #'   theme = "ridge2"
 #' )
-#' 
+#'
 #' # violin plots are another alternative
-#' plt(res_lm, type = "violin")
-#' 
+#' plt(sim_lm, type = "violin")
+#'
 #' # fancy version, making use of additional tinyplot features via arg passing
 #' plt(
-#'   res_lm,
+#'   sim_lm,
 #'   type = "violin",
 #'   flip = TRUE,
 #'   xaxl = c(
@@ -337,13 +341,16 @@ tinyplot.parameters_simulate <- function(
   show_intercept = FALSE,
   component = NULL,
   xlim = NULL,
+  ylim = NULL,
+  xlab = NULL,
+  ylab = NULL,
   ...
 ) {
   insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99")
   dots <- list(...)
 
   # these arguments are fixed by this method, remove them from dots
-  reserved <- intersect(c("data", "ymin", "ymax"), names(dots))
+  reserved <- intersect(c("data", "ymin", "ymax", "facet"), names(dots))
   if (length(reserved)) {
     dots[reserved] <- NULL
     insight::format_alert(paste0(
@@ -364,6 +371,11 @@ tinyplot.parameters_simulate <- function(
   }
   is_ridge <- identical(type_name, "ridge")
   is_vioboxjit <- type_name %in% c("violin", "boxplot", "jitter")
+
+  # which side of the plotting formula the estimate ends up on. `tinyplot`
+  # interprets axis limits and labels in formula space and applies `flip` itself,
+  # so this does not depend on `flip`.
+  estimate_on_y <- is_vioboxjit
 
   # simulate_parameters() only keeps summary statistics, so re-run the
   # simulation on the original model to recover the draws
@@ -452,9 +464,16 @@ tinyplot.parameters_simulate <- function(
   # zero reference line
   if (isTRUE(zero)) {
     reference <- 0
-    if (is.null(xlim)) xlim <- reference # make sure zero is covered by the axis
-    revline_vert = (!isTRUE(dots[["flip"]]) && !is_vioboxjit) || (isTRUE(dots[["flip"]]) && is_vioboxjit)
-    refline = if (revline_vert) {
+    # make sure zero is covered by whichever axis carries the estimate
+    if (estimate_on_y) {
+      if (is.null(ylim)) ylim <- reference
+    } else if (is.null(xlim)) {
+      xlim <- reference
+    }
+    # the line itself is drawn in device space, after `tinyplot` has applied
+    # `flip`, so it has to be perpendicular to the estimate axis as displayed
+    estimate_is_horizontal <- identical(estimate_on_y, isTRUE(dots[["flip"]]))
+    refline = if (estimate_is_horizontal) {
       substitute(graphics::abline(v = reference, lty = 3))
     } else {
       substitute(graphics::abline(h = reference, lty = 3))
@@ -464,10 +483,15 @@ tinyplot.parameters_simulate <- function(
     }
   }
 
-  # the estimate is on the x-axis for both types
-  if (is.null(dots$xlab)) {
-    coef_name <- attr(x, "coefficient_name")
-    dots$xlab <- if (is.null(coef_name)) "Estimate" else coef_name
+  # label the estimate axis by what the coefficients are ("Odds Ratio" etc.)
+  coef_name <- attr(x, "coefficient_name")
+  if (is.null(coef_name)) {
+    coef_name <- "Estimate"
+  }
+  if (estimate_on_y) {
+    if (is.null(ylab)) ylab <- coef_name
+  } else if (is.null(xlab)) {
+    xlab <- coef_name
   }
 
   # the ridge type puts the parameters on a categorical y-axis. the density type
@@ -495,7 +519,10 @@ tinyplot.parameters_simulate <- function(
       facet = facet,
       data = out,
       type = type,
-      xlim = xlim
+      xlim = xlim,
+      ylim = ylim,
+      xlab = xlab,
+      ylab = ylab
     ),
     dots
   )

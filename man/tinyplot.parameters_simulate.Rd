@@ -12,6 +12,9 @@
   show_intercept = FALSE,
   component = NULL,
   xlim = NULL,
+  ylim = NULL,
+  xlab = NULL,
+  ylab = NULL,
   ...
 )
 }
@@ -32,10 +35,10 @@ parameter distributions along the y-axis, against the categorical
 parameter names on the x-axis.
 }
 \item the \emph{functional} equivalents of the above plot types, e.g.
-\code{\link[tinyplot:type_density]{tinyplot::type_density()}}, \code{\link[tinyplot:type_ridge]{tinyplot::type_ridge()}}. These forms are
-useful for (safely) passing type-specific customizatons, e.g.
+\code{\link[tinyplot:type_density]{tinyplot::type_density()}}, \code{\link[tinyplot:type_ridge]{tinyplot::type_ridge()}}, etc. These forms
+are useful for (safely) passing type-specific customizatons, e.g.
 \code{type = type_ridge(scale = 1)}, although they should also propagate if
-passed through \code{...}. See Examples
+passed through \code{...}. See Examples.
 }}
 
 \item{data}{The model that was used to create \code{x}. Usually not needed:
@@ -52,16 +55,19 @@ the estimate axis is extended to include that value. Default is \code{FALSE.}}
 plotted. If \code{NULL} (default), all components are shown; their parameters stay
 distinguishable via a suffix on the parameter name (e.g. \code{"_zi"}).}
 
-\item{xlim, ylim}{the axes limits of the plot.  Defaults to the range of the
-simulated parameters, coefficients, inclusive of zero (if set above).}
+\item{xlim, ylim}{the axes limits of the plot. The estimate axis defaults to
+the range of the simulated draws, inclusive of zero (if \code{zero = TRUE}).
+Note that the estimate is the x-axis for the \code{"density"} and \code{"ridge"} types,
+but the y-axis for the \code{"violin"}, \code{"boxplot"} and \code{"jitter"} types.}
+
+\item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. The axis
+holding the estimate is labelled by the coefficient type (e.g. \code{"Odds Ratio"})
+unless overridden here.}
 
 \item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, e.g. \code{theme}
-or \code{palette}. User-supplied \code{xlab} or \code{facet.args} override the defaults set
-by this method. The \code{data} and \code{ymin}/\code{ymax} arguments are fixed by this
-method and will be ignored.}
-
-\item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. Again,
-recall that the axes will appear flipped by default (above).}
+or \code{palette}. User-supplied \code{facet.args} are merged with the defaults set by
+this method. Note that the \code{data}, \code{ymin}, \code{ymax} and \code{facet} arguments are
+reserved by this method and will be ignored (with a message) if supplied.}
 }
 \value{
 The input \code{x}, invisibly. The function is called for its side
@@ -84,10 +90,10 @@ attribute of \code{x}; pass it via \code{data} if it cannot be found.
 Random effects parameters are dropped from the plot. A message is printed in
 that case.
 
-This method requires \emph{tinyplot} version 0.7.0 or later.
+This method requires \emph{tinyplot} version 0.7.0.99 or later.
 }
 \examples{
-\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 library(tinyplot)
 data(mtcars)
@@ -99,20 +105,20 @@ plt(sim_lm, zero = TRUE)
 
 # pass other types for alternative views, e.g. "ridge" for ridgelines.
 # (note: recommended to combine with the dedicated "ridge(2)" theme)
-plt(res_lm, type = "ridge", theme = "ridge2")
+plt(sim_lm, type = "ridge", theme = "ridge2")
 # customize further, e.g. normalize densities to 1 and use a gradient fill
 plt(
-  res_lm,
+  sim_lm,
   type = type_ridge(scale = 1, joint.max = "by", gradient = TRUE),
   theme = "ridge2"
 )
 
 # violin plots are another alternative
-plt(res_lm, type = "violin")
+plt(sim_lm, type = "violin")
 
 # fancy version, making use of additional tinyplot features via arg passing
 plt(
-  res_lm,
+  sim_lm,
   type = "violin",
   flip = TRUE,
   xaxl = c(

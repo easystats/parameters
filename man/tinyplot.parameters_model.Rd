@@ -49,8 +49,9 @@ above.}
 recall that the axes will appear flipped by default (above).}
 
 \item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} such as
-\code{theme}, \code{palette}, etc. Note that the \code{data}, \code{ymin} and \code{ymax} arguments
-are reserved by this method and will be ignored (with a warning) if supplied.}
+\code{theme}, \code{palette}, etc. Note that the \code{data}, \code{ymin}, \code{ymax} and \code{facet}
+arguments are reserved by this method and will be ignored (with a message)
+if supplied.}
 }
 \value{
 The input \code{x}, invisibly. The function is called for its side
@@ -68,10 +69,10 @@ Parameters without valid standard errors are automatically dropped
 from the plot. In practice, this usually affects the random effects of mixed
 models.
 
-This method requires \emph{tinyplot} version 0.8.0 or later.
+This method requires \emph{tinyplot} version 0.7.0.99 or later.
 }
 \examples{
-\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.99", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 library(tinyplot)
 tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
@@ -90,7 +91,7 @@ dict = c(
  `am [1]` = "Automatic", `vs [1]` = "V-shaped"
 )
 plt(
-  resl_lm,
+  res_lm,
   xaxl = dict,
   xlab = NA,
   main = "Effect on fuel efficiency (Miles per Gallon)",
