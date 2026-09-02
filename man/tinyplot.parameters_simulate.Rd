@@ -43,7 +43,7 @@ the model is retrieved automatically from the environment in which
 \code{simulate_parameters()} was called. Provide it explicitly if that fails,
 e.g. when \code{x} was saved and reloaded in a new session.}
 
-\item{zero}{Logical, if \code{TRUE}, a dashed reference line is drawn at zero and
+\item{zero}{Logical, if \code{TRUE}, a dotted reference line is drawn at zero and
 the estimate axis is extended to include that value. Default is \code{FALSE.}}
 
 \item{show_intercept}{Should the intercept be shown? (default: \code{FALSE})}

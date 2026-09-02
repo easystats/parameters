@@ -28,7 +28,7 @@
 \item{flip}{Logical, if \code{TRUE} (default), coefficients are plotted
 horizontally, with parameter names on the vertical axis.}
 
-\item{zero}{Logical, if \code{TRUE} (default), a dashed reference line is drawn
+\item{zero}{Logical, if \code{TRUE} (default), a dotted reference line is drawn
 at zero (resp. at one for exponentiated coefficients), and the estimate
 axis is extended to include that value.}
 

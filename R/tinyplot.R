@@ -12,7 +12,7 @@
 #' `"errorbar"` are supported.
 #' @param flip Logical, if `TRUE` (default), coefficients are plotted
 #' horizontally, with parameter names on the vertical axis.
-#' @param zero Logical, if `TRUE` (default), a dashed reference line is drawn
+#' @param zero Logical, if `TRUE` (default), a dotted reference line is drawn
 #' at zero (resp. at one for exponentiated coefficients), and the estimate
 #' axis is extended to include that value.
 #' @param sort Logical, if `TRUE`, coefficients are sorted by size, largest
@@ -254,7 +254,7 @@ tinyplot.parameters_model <- function(
 #' the model is retrieved automatically from the environment in which
 #' `simulate_parameters()` was called. Provide it explicitly if that fails,
 #' e.g. when `x` was saved and reloaded in a new session.
-#' @param zero Logical, if `TRUE`, a dashed reference line is drawn at zero and
+#' @param zero Logical, if `TRUE`, a dotted reference line is drawn at zero and
 #' the estimate axis is extended to include that value. Default is `FALSE.`
 #' @param show_intercept Should the intercept be shown? (default: `FALSE`)
 #' @param component Character indicating which component of the model should be
