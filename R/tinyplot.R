@@ -18,8 +18,12 @@
 #' @param sort Logical, if `TRUE`, coefficients are sorted by size, largest
 #' on top. If `FALSE` (default), parameters appear in model order.
 #' @param show_intercept Should the intercept be shown? (default: `FALSE`)
-#' @param component Character indicating which component of the model should be
-#' plotted. See Examples.
+#' @param component,effects Character strings restricting the plot to a subset
+#' of the parameters: `component` names a model component, e.g. `"conditional"`
+#' or `"zero_inflated"`, and `effects` is either `"fixed"` or `"random"` for a
+#' mixed model. Both default to `NULL`, which keeps everything and instead
+#' facets over whichever of the two varies. (Tip: coerce your `parameters_model`
+#' object to a [`data.frame`] to view the available subsets.) See Examples.
 #' @param xlim,ylim the axes limits of the plot.  Defaults to the range of input
 #' coefficients, inclusive of zero (if set above). Recall that the axes will
 #' appear swapped by default, unless the user overrides with `flip = FALSE`
@@ -37,8 +41,16 @@
 #' error: a row with a missing `SE` but a valid interval is still plotted. In
 #' practice this affects the variance components of mixed models, which *lme4*
 #' and *nlme* report without an interval. Packages that do supply one, such as
-#' *glmmTMB*, keep those rows, which are then plotted alongside the fixed
-#' effects.
+#' *glmmTMB*, keep those rows.
+#'
+#' Models with several components, or with both fixed and random effects, are
+#' faceted, so that a variance component is never drawn on the same axis as a
+#' coefficient. When both vary the facets are laid out as a grid, with the
+#' effects down the side and the components across the top; otherwise they are
+#' stacked in a single column. Each panel is scaled independently, and the strip
+#' labels use the same wording as the equivalent *see* plot. Use `component` and
+#' `effects` to restrict the plot to a single panel's worth of parameters
+#' instead.
 #'
 #' This method requires *tinyplot* version 0.7.0.99 or later.
 #'
@@ -100,6 +112,7 @@ tinyplot.parameters_model <- function(
   sort = FALSE,
   show_intercept = FALSE,
   component = NULL,
+  effects = NULL,
   xlim = NULL,
   ylim = NULL,
   xlab = NULL,
@@ -125,24 +138,36 @@ tinyplot.parameters_model <- function(
   if (isFALSE(show_intercept)) {
     out <- out[out$Parameter != "(Intercept)", , drop = FALSE]
   }
-  # # keep only fixed effects and the conditional component. these subsets are
-  # # what a forest plot of the coefficients usually shows; inform the user.
-  # if ("Effects" %in% colnames(out) && length(unique(out$Effects)) > 1L) {
-  #   out <- out[out$Effects == "fixed", , drop = FALSE]
-  #   insight::format_alert("Only fixed effects are plotted.")
-  # }
+  # subset before working out what to facet on: filtering can collapse a grouping
+  # column to a single level, which then no longer earns a facet of its own
+  out <- .tinyplot_subset(out, Component = component, Effects = effects)
+
+  # facet on whichever grouping columns still vary. variance components are a
+  # different kind of quantity from the coefficients, so `Effects` earns its own
+  # panel rather than sharing the conditional one. when both vary we lay them out
+  # as a grid, which reads better than stacking the combinations and keeps each
+  # label on its own strip.
   facet <- NULL
-  if ("Component" %in% colnames(out) && length(unique(out$Component)) > 1L) {
-    if (is.null(component)) {
-      facet <- ~Component
-      facet_args <- list(ncol = 1, free = TRUE)
-      if (!is.null(dots[["facet.args"]])) {
-        facet_args <- utils::modifyList(facet_args, dots[["facet.args"]])
-      }
-      dots[["facet.args"]] <- facet_args
-    } else {
-      out <- out[out$Component == component, , drop = FALSE]
+  facet_by <- intersect(c("Effects", "Component"), colnames(out))
+  facet_by <- Filter(function(i) length(unique(out[[i]])) > 1L, facet_by)
+  if (length(facet_by)) {
+    out <- .tinyplot_facet_labels(out, facet_by)
+    # `drop` leaves out combinations that no parameter uses, e.g. the random
+    # zero-inflated effects that no model has. `ncol` is meaningless for a grid,
+    # where the levels fix the layout.
+    facet_args <- list(free = TRUE, drop = TRUE)
+    facet <- switch(paste(facet_by, collapse = "+"),
+      "Effects+Component" = Effects ~ Component,
+      Effects = ~Effects,
+      Component = ~Component
+    )
+    if (length(facet_by) == 1L) {
+      facet_args$ncol <- 1
     }
+    if (!is.null(dots[["facet.args"]])) {
+      facet_args <- utils::modifyList(facet_args, dots[["facet.args"]])
+    }
+    dots[["facet.args"]] <- facet_args
   }
 
   required_columns <- c("Parameter", "Coefficient", "CI_low", "CI_high")
@@ -170,8 +195,31 @@ tinyplot.parameters_model <- function(
   if ("Response" %in% colnames(out) && length(unique(out$Response)) > 1L) {
     out$Parameter <- paste0(out$Parameter, " (", out$Response, ")")
   }
-  if (anyDuplicated(out$Parameter)) {
-    out$Parameter <- make.unique(out$Parameter, sep = " ")
+  # a label repeated *within* a panel would put two rows on the same categorical
+  # position and overplot them. repeats across panels are already separated by
+  # the facetting, so only look for duplicates inside each panel.
+  panels <- if (length(facet_by)) {
+    do.call(paste, c(lapply(facet_by, function(i) as.character(out[[i]])), sep = "\r"))
+  } else {
+    rep("", nrow(out))
+  }
+  keys <- paste(panels, out$Parameter)
+  repeated <- keys %in% keys[duplicated(keys)]
+  # `Group` is what tells the variance components of a model with several
+  # grouping factors apart, so it makes a better label than a bare suffix
+  if (any(repeated) && "Group" %in% colnames(out)) {
+    grouped <- repeated & !is.na(out$Group) & nzchar(out$Group)
+    out$Parameter[grouped] <- paste0(
+      out$Parameter[grouped], " (", out$Group[grouped], ")"
+    )
+    keys <- paste(panels, out$Parameter)
+  }
+  # last resort for anything still ambiguous: a numeric suffix, per panel
+  if (anyDuplicated(keys)) {
+    out$Parameter <- unsplit(
+      lapply(split(out$Parameter, panels), make.unique, sep = " "),
+      panels
+    )
   }
 
   # for interval types, tinyplot places categories in row order. sort rows if
@@ -425,9 +473,11 @@ tinyplot.parameters_simulate <- function(
     out[[i]] <- rep(summary_stats[[i]], each = nrow(draws))
   }
 
-  # drop intercept unless user requested
+  # drop intercept unless user requested. `simulate_model()` flattens the
+  # component into a suffix (e.g. "_zi"), so strip that before testing against
+  # the intercept spellings that `.in_intercepts()` knows about.
   if (isFALSE(show_intercept)) {
-    is_intercept <- out$Parameter %in% c("(Intercept)", "(Intercept)_zi", "(Intercept)_disp")
+    is_intercept <- .in_intercepts(sub("_(zi|disp)$", "", out$Parameter))
     out <- out[!is_intercept, , drop = FALSE]
   }
   # multinomial models repeat parameter names across response levels
@@ -525,4 +575,54 @@ tinyplot.parameters_simulate <- function(
   do.call(tinyplot::tinyplot, plot_args)
 
   invisible(x)
+}
+
+
+# restrict `x` to the requested level of each named grouping column. a column
+# that the object does not have is ignored, so that e.g. `effects` is harmless for
+# a model without random effects.
+#' @keywords internal
+.tinyplot_subset <- function(x, ...) {
+  wanted <- Filter(Negate(is.null), list(...))
+  for (i in intersect(names(wanted), colnames(x))) {
+    keep <- as.character(x[[i]]) %in% as.character(wanted[[i]])
+    if (!any(keep)) {
+      insight::format_error(paste0(
+        "No parameters left to plot. `",
+        tolower(i),
+        "` must be one of: ",
+        toString(paste0("\"", unique(as.character(x[[i]])), "\"")),
+        "."
+      ))
+    }
+    x <- x[keep, , drop = FALSE]
+  }
+  x
+}
+
+
+# rewrite the grouping `columns` of `x` in place, so that facet strips read as
+# prose rather than as column values. uses the same wording as the *see* package,
+# so that the two plotting backends agree. the levels become factors in order of
+# appearance, which keeps the strips in model order rather than alphabetical, and
+# unrecognised levels (e.g. the "alpha" and "beta" components of an ordinal model)
+# pass through unchanged.
+#' @keywords internal
+.tinyplot_facet_labels <- function(x, columns) {
+  labels <- list(
+    Effects = c(fixed = "Fixed Effects", random = "Random Effects"),
+    Component = c(
+      conditional = "Conditional",
+      zero_inflated = "Zero-Inflated",
+      dispersion = "Dispersion",
+      simplex = "Monotonic Effects"
+    )
+  )
+  for (i in intersect(columns, names(labels))) {
+    value <- as.character(x[[i]])
+    matched <- match(value, names(labels[[i]]))
+    value[!is.na(matched)] <- labels[[i]][matched[!is.na(matched)]]
+    x[[i]] <- factor(value, levels = unique(value))
+  }
+  x
 }

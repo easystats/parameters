@@ -33,6 +33,150 @@ test_that("tinyplot.parameters_model keeps random effects of mixed models", {
 })
 
 
+# capture what a method hands to `tinyplot()`. `ymin`/`ymax` arrive as bare
+# symbols and `draw` as an expression: none of them may be forced here, just as
+# the real `tinyplot()` leaves them unevaluated
+.grab_tinyplot_args <- function(method, ...) {
+  captured <- NULL
+  with_mocked_bindings(
+    method(...),
+    tinyplot = function(x, data, facet = NULL, ymin, ymax, draw = NULL,
+                        facet.args = NULL, ...) {
+      captured <<- list(data = data, facet = facet, facet.args = facet.args)
+      invisible(NULL)
+    },
+    .package = "tinyplot"
+  )
+  captured
+}
+
+
+test_that("tinyplot.parameters_model gives variance components their own facet", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+
+  grab <- function(...) .grab_tinyplot_args(tinyplot.parameters_model, ...)
+
+  # only `Effects` varies here - there is no `Component` column at all - so the
+  # facets are stacked in one column rather than gridded
+  data("sleepstudy", package = "lme4")
+  model <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+  captured <- grab(model_parameters(model))
+  expect_equal(deparse(captured$facet), "~Effects")
+  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, ncol = 1))
+  expect_equal(levels(captured$data$Effects), c("Fixed Effects", "Random Effects"))
+
+  # both vary, so the facets are gridded: effects down the side, components
+  # across the top. note that "random" x "zero_inflated" never occurs, so the
+  # grid necessarily has an empty cell
+  data("Salamanders", package = "glmmTMB")
+  model <- glmmTMB::glmmTMB(
+    count ~ spp + mined + (1 | site),
+    ziformula = ~mined,
+    family = poisson(),
+    data = Salamanders
+  )
+  result <- model_parameters(model)
+  captured <- grab(result)
+  expect_equal(deparse(captured$facet), "Effects ~ Component")
+  # `ncol` would fight the grid layout, so it is not set
+  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE))
+  expect_equal(levels(captured$data$Effects), c("Fixed Effects", "Random Effects"))
+  expect_equal(levels(captured$data$Component), c("Conditional", "Zero-Inflated"))
+
+  # subsetting happens first, so a column left with a single level drops out of
+  # the facet spec and the grid collapses back to a stack
+  captured <- grab(result, component = "conditional")
+  expect_equal(deparse(captured$facet), "~Effects")
+  captured <- grab(result, effects = "fixed")
+  expect_equal(deparse(captured$facet), "~Component")
+
+  # nothing left to group by, so no facetting at all
+  captured <- grab(result, effects = "fixed", component = "conditional")
+  expect_null(captured$facet)
+  captured <- grab(model_parameters(lm(mpg ~ wt, data = mtcars)))
+  expect_null(captured$facet)
+
+  # user-supplied `facet.args` are merged over the defaults, not replaced, so
+  # `drop` survives unless it is the thing being overridden
+  captured <- grab(result, facet.args = list(bg = "white"))
+  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, bg = "white"))
+  captured <- grab(result, facet.args = list(drop = FALSE))
+  expect_equal(captured$facet.args, list(free = TRUE, drop = FALSE))
+})
+
+
+test_that("tinyplot.parameters_model subsets on effects and components", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("glmmTMB")
+
+  grab <- function(...) .grab_tinyplot_args(tinyplot.parameters_model, ...)
+
+  data("Salamanders", package = "glmmTMB")
+  model <- glmmTMB::glmmTMB(
+    count ~ spp + mined + (1 | site),
+    ziformula = ~mined,
+    family = poisson(),
+    data = Salamanders
+  )
+  result <- model_parameters(model)
+
+  # 8 fixed effects once the two intercepts are dropped, plus one variance
+  # component. `effects` and `component` cut that down independently
+  expect_equal(nrow(grab(result)$data), 9L)
+  expect_equal(nrow(grab(result, effects = "fixed")$data), 8L)
+  expect_equal(nrow(grab(result, effects = "random")$data), 1L)
+  expect_equal(nrow(grab(result, component = "zero_inflated")$data), 1L)
+  expect_equal(nrow(grab(result, effects = "fixed", component = "conditional")$data), 7L)
+
+  # an unmatched level is an error that names the levels on offer, rather than an
+  # empty plot or a silently ignored argument
+  expect_error(grab(result, effects = "nope"), regexp = "`effects` must be one of")
+  expect_error(grab(result, component = "nope"), regexp = "zero_inflated")
+
+  # a model without the column is unaffected, so `effects` is harmless
+  expect_no_error(grab(model_parameters(lm(mpg ~ wt, data = mtcars)), effects = "fixed"))
+})
+
+
+test_that("tinyplot.parameters_model only disambiguates labels within a facet", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+
+  grab <- function(...) {
+    as.character(.grab_tinyplot_args(tinyplot.parameters_model, ...)$data$Parameter)
+  }
+
+  # "(Intercept)" and "mined [no]" each occur in both the conditional and the
+  # zero-inflated component. the facets separate them, so the labels must be
+  # left alone - a numeric suffix here would invent a distinction
+  data("Salamanders", package = "glmmTMB")
+  model <- glmmTMB::glmmTMB(
+    count ~ spp + mined + (1 | site),
+    ziformula = ~mined,
+    family = poisson(),
+    data = Salamanders
+  )
+  labels <- grab(model_parameters(model), show_intercept = TRUE)
+  expect_equal(sum(labels == "(Intercept)"), 2L)
+  expect_equal(sum(labels == "mined [no]"), 2L)
+  expect_false(any(grepl(" [0-9]+$", labels)))
+
+  # two grouping factors give two "SD (Intercept)" rows in the *same* facet,
+  # which would overplot. `Group` tells them apart, so it earns a place in the
+  # label rather than falling back on a bare suffix
+  data("Penicillin", package = "lme4")
+  model <- lme4::lmer(diameter ~ 1 + (1 | plate) + (1 | sample), data = Penicillin)
+  labels <- grab(model_parameters(model), show_intercept = TRUE)
+  expect_setequal(
+    labels,
+    c("(Intercept)", "SD (Intercept) (plate)", "SD (Intercept) (sample)", "SD (Observations)")
+  )
+})
+
+
 test_that("tinyplot.parameters_model facets over components", {
   skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
   skip_if_not_installed("MASS")
@@ -68,6 +212,11 @@ test_that("tinyplot.parameters_model facets over zero-inflation components", {
   expect_no_message(tinyplot::tinyplot(result))
   expect_no_error(tinyplot::tinyplot(result))
   expect_no_error(tinyplot::tinyplot(result, component = "conditional"))
+
+  # there is no `Effects` column here, so the components stack instead of gridding
+  captured <- .grab_tinyplot_args(tinyplot.parameters_model, result)
+  expect_equal(deparse(captured$facet), "~Component")
+  expect_equal(levels(captured$data$Component), c("Conditional", "Zero-Inflated"))
 })
 
 
@@ -290,6 +439,26 @@ test_that("tinyplot.parameters_simulate handles multiple components", {
   expect_true(any(grepl("_zi$", as.data.frame(result)$Parameter)))
   expect_no_error(tinyplot::tinyplot(result))
   expect_no_error(tinyplot::tinyplot(result, component = "zero_inflated"))
+
+  # the suffix must not hide the intercept from `show_intercept`: both
+  # "(Intercept)" and "(Intercept)_zi" are dropped by default, and kept on request
+  grab <- function(...) {
+    captured <- NULL
+    with_mocked_bindings(
+      tinyplot.parameters_simulate(...),
+      tinyplot = function(x, data, facet, ymin, ymax, ...) {
+        captured <<- data
+        invisible(NULL)
+      },
+      .package = "tinyplot"
+    )
+    unique(as.character(captured$Parameter))
+  }
+  expect_false(any(grepl("Intercept", grab(result))))
+  expect_setequal(
+    grep("Intercept", grab(result, show_intercept = TRUE), value = TRUE),
+    c("(Intercept)", "(Intercept)_zi")
+  )
 })
 
 

@@ -220,7 +220,7 @@ Suggests:
     svylme,
     testthat (>= 3.2.1),
     tidyselect,
-    tinyplot (>= 0.7.0),
+    tinyplot (>= 0.7.0.99),
     tinytable (>= 0.13.0),
     TMB,
     truncreg,
@@ -239,4 +239,4 @@ Config/testthat/parallel: false
 Config/Needs/website: easystats/easystatstemplate
 Config/Needs/check: stan-dev/cmdstanr
 Config/rcmdcheck/ignore-inconsequential-notes: true
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0

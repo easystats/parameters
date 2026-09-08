@@ -12,6 +12,7 @@
   sort = FALSE,
   show_intercept = FALSE,
   component = NULL,
+  effects = NULL,
   xlim = NULL,
   ylim = NULL,
   xlab = NULL,
@@ -37,8 +38,12 @@ on top. If \code{FALSE} (default), parameters appear in model order.}
 
 \item{show_intercept}{Should the intercept be shown? (default: \code{FALSE})}
 
-\item{component}{Character indicating which component of the model should be
-plotted. See Examples.}
+\item{component, effects}{Character strings restricting the plot to a subset
+of the parameters: \code{component} names a model component, e.g. \code{"conditional"}
+or \code{"zero_inflated"}, and \code{effects} is either \code{"fixed"} or \code{"random"} for a
+mixed model. Both default to \code{NULL}, which keeps everything and instead
+facets over whichever of the two varies. (Tip: coerce your \code{parameters_model}
+object to a \code{\link{data.frame}} to view the available subsets.) See Examples.}
 
 \item{xlim, ylim}{the axes limits of the plot.  Defaults to the range of input
 coefficients, inclusive of zero (if set above). Recall that the axes will
@@ -71,8 +76,16 @@ confidence interval bounds cannot be drawn and are silently dropped by
 error: a row with a missing \code{SE} but a valid interval is still plotted. In
 practice this affects the variance components of mixed models, which \emph{lme4}
 and \emph{nlme} report without an interval. Packages that do supply one, such as
-\emph{glmmTMB}, keep those rows, which are then plotted alongside the fixed
-effects.
+\emph{glmmTMB}, keep those rows.
+
+Models with several components, or with both fixed and random effects, are
+faceted, so that a variance component is never drawn on the same axis as a
+coefficient. When both vary the facets are laid out as a grid, with the
+effects down the side and the components across the top; otherwise they are
+stacked in a single column. Each panel is scaled independently, and the strip
+labels use the same wording as the equivalent \emph{see} plot. Use \code{component} and
+\code{effects} to restrict the plot to a single panel's worth of parameters
+instead.
 
 This method requires \emph{tinyplot} version 0.7.0.99 or later.
 }
