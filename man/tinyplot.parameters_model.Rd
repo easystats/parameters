@@ -120,9 +120,9 @@ plt(res_lm, flip = FALSE)
 
 # you can also pass other tinyplot args; e.g. a dictionary for renaming
 # label names via x/yaxl, a main title, etc.
-dict = c(
+dict <- c(
   wt = "Weight", drat = "Rear axle ratio",
- `am [1]` = "Automatic", `vs [1]` = "V-shaped"
+  `am [1]` = "Automatic", `vs [1]` = "V-shaped"
 )
 plt(
   res_lm,
@@ -140,14 +140,14 @@ plt(res_logit)
 # example of a model with multiple components
 if (require(MASS)) {
   data("housing", package = "MASS")
-  mod_polr = polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
+  mod_polr <- polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
   res_polr <- model_parameters(mod_polr)
   plt(res_polr)
   plt(res_polr, component = "beta")
 }
 
 # reset theme to default
-tinytheme() 
+tinytheme()
 }
 \dontshow{\}) # examplesIf}
 }

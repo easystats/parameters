@@ -73,12 +73,12 @@
 #' plt(res_lm)
 #' plt(res_lm, sort = TRUE)
 #' plt(res_lm, flip = FALSE)
-#' 
+#'
 #' # you can also pass other tinyplot args; e.g. a dictionary for renaming
 #' # label names via x/yaxl, a main title, etc.
-#' dict = c(
+#' dict <- c(
 #'   wt = "Weight", drat = "Rear axle ratio",
-#'  `am [1]` = "Automatic", `vs [1]` = "V-shaped"
+#'   `am [1]` = "Automatic", `vs [1]` = "V-shaped"
 #' )
 #' plt(
 #'   res_lm,
@@ -87,23 +87,23 @@
 #'   main = "Effect on fuel efficiency (Miles per Gallon)",
 #'   sub = "Brought to you by parameters and tinyplot"
 #' )
-#' 
+#'
 #' # exponentiated coefficients place the reference line at 1
 #' mod_logit <- glm(am ~ disp + hp, data = mtcars, family = "binomial")
 #' res_logit <- model_parameters(mod_logit, exponentiate = TRUE)
 #' plt(res_logit)
-#' 
+#'
 #' # example of a model with multiple components
 #' if (require(MASS)) {
 #'   data("housing", package = "MASS")
-#'   mod_polr = polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
+#'   mod_polr <- polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
 #'   res_polr <- model_parameters(mod_polr)
 #'   plt(res_polr)
 #'   plt(res_polr, component = "beta")
 #' }
-#' 
+#'
 #' # reset theme to default
-#' tinytheme() 
+#' tinytheme()
 #' }
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_model <- function(
@@ -334,7 +334,7 @@ tinyplot.parameters_model <- function(
 #'   - `"violin"`, `"boxplot"`, `"jitter"`, variations that all draw the
 #'     parameter distributions along the y-axis, against the categorical
 #'     parameter names on the x-axis.
-#' - the _functional_ equivalents of the above plot types, e.g. 
+#' - the _functional_ equivalents of the above plot types, e.g.
 #'   [`tinyplot::type_density()`], [`tinyplot::type_ridge()`], etc. These forms
 #'   are useful for (safely) passing type-specific customizatons, e.g.
 #'   `type = type_ridge(scale = 1)`, although they should also propagate if
