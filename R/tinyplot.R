@@ -35,6 +35,8 @@
 #' arguments are reserved by this method and will be ignored (with a message)
 #' if supplied.
 #'
+#' @inheritParams modelbased::tinyplot.estimate_means
+#'
 #' @details Coefficients are drawn as a point with a range, so rows that have no
 #' confidence interval bounds cannot be drawn and are silently dropped by
 #' `tinyplot`. Note that it is the interval that matters here, not the standard
@@ -117,7 +119,13 @@ tinyplot.parameters_model <- function(
   ylim = NULL,
   xlab = NULL,
   ylab = NULL,
-  ...) {
+  size_title = NULL,
+  size_axis_title = NULL,
+  size_axis_text = NULL,
+  size_point = NULL,
+  size_line = NULL,
+  ...
+) {
   insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99")
 
   out <- as.data.frame(x)
@@ -274,6 +282,32 @@ tinyplot.parameters_model <- function(
     ),
     dots
   )
+
+  # geom sizes -------------------------------
+
+  if (is.null(dots$cex) && !is.null(size_point)) {
+    plot_args$cex <- size_point
+  }
+
+  if (is.null(dots$lwd) && !is.null(size_line)) {
+    plot_args$lwd <- size_line
+  }
+
+  # set text sizes --------------------------------
+
+  text_sizes <- insight::compact_list(list(
+    cex.axis = size_axis_text,
+    cex.main = size_title,
+    cex.lab = size_axis_title
+  ))
+
+  if (!is.null(text_sizes) && length(text_sizes)) {
+    old_pars <- graphics::par(text_sizes)
+    on.exit(graphics::par(old_pars), add = TRUE)
+  }
+
+  # plotting --------------------------------------
+
   do.call(tinyplot::tinyplot, plot_args)
 
   invisible(x)

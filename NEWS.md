@@ -2,14 +2,57 @@
 
 ## Changes
 
-* New `tinyplot.*` methods for the following `parameters` objects:
+* The `tinyplot()` method for `parameters_model` objects gains a `type`
+  argument (`"pointrange"` or `"errorbar"`), a `show_intercept` argument, and
+  `xlim`, `ylim`, `xlab` and `ylab` arguments for controlling the axes.
 
-  - `parameters_model`: draws a forest plot of the coefficients (#1110).
-  - `parameters_simulate` (returned by `simulate_parameters()`): draws density
-    or ridge plots of the simulated draws using the `tinyplot` package.
+* The `tinyplot()` method for `parameters_model` objects no longer drops random
+  effects, nor restricts multi-component models to their conditional component.
+  Models with several components, or with both fixed and random effects, are
+  now faceted instead, so that variance components are never drawn on the same
+  axis as coefficients. The new `component` and `effects` arguments restrict the
+  plot to a subset of the parameters.
+
+* New `tinyplot()` method for `parameters_simulate` objects (returned by
+  `simulate_parameters()`), which draws the distribution of the simulated draws
+  as density, ridgeline, violin, boxplot or jitter plots.
+
+* These methods require *tinyplot* 0.8.0 or later.
+
+## Bug fixes
+
+* The reference line drawn by the `tinyplot()` method for `parameters_model`
+  objects is now drawn in every facet, rather than only the last panel.
+
+* Fixed issue where functions that recover the original model from a
+  `parameters_model` object (such as `equivalence_test()`,
+  `standardize_parameters()` and the print methods) could fail to find it when a
+  variable in the calling scope shared the model's name.
+
+* `standard_error()` and hence `model_parameters()` returned wrong (recycled)
+  standard errors for models of class `glmmTMB` fitted with the new `ordinal()`
+  family, because the thresholds are not part of the summary coefficient table.
+  Standard errors are now taken from `insight::get_varcov()`, which returns
+  them on the threshold scale via the delta method (requires *insight* > 1.5.4
+  and *glmmTMB* >= 1.1.15).
+
+# parameters 0.29.3
+
+## Changes
+
+* New `tinyplot()` method for `parameters_model` objects, which draws
+  a forest plot of the coefficients using the `tinyplot` package (#1110).
 
 * Logical variables are now properly formatted when pretty value labels are
   printed.
+
+## Bug fixes
+
+* The `effects` argument is now saved as an attribute of the returned
+  parameters table, and printing uses it to recognize group-level estimates
+  as random effects. Previously, when `effects = "grouplevel"` produced a
+  single-valued `Effects` column that was removed before formatting, the
+  estimates were printed under fixed-effects headers (#1098).
 
 # parameters 0.29.2
 
