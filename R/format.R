@@ -703,7 +703,7 @@ format.parameters_sem <- function(
   }
 
   # r2_bayes() and r2_loo() return unnamed values, so we label them from
-  # their element names, as performance's print methods do
+  # their element names, with the labels r2_bayes() gives its draws
   r2_names <- names(r2)
   if (is.null(r2_names)) {
     r2_names <- rep("", length(r2))
