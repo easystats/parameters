@@ -94,4 +94,16 @@ test_that("print include_info labels Bayesian R2", {
     verbose = FALSE
   )))
   expect_true(any(grepl("^R2: 0\\.[0-9]{3}$", out)))
+
+  m <- insight::download_model("stanreg_merMod_1")
+  skip_if(is.null(m))
+  out <- utils::capture.output(print(model_parameters(
+    m,
+    include_info = TRUE,
+    verbose = FALSE
+  )))
+  expect_true(any(grepl(
+    "^Conditional R2: 0\\.[0-9]{3}; Marginal R2: 0\\.[0-9]{3}$",
+    out
+  )))
 })
