@@ -702,8 +702,8 @@ format.parameters_sem <- function(
     return(footer)
   }
 
-  # r2_bayes() and r2_loo() return unnamed values, so we label them from
-  # their element names, with the labels r2_bayes() gives its draws
+  # r2_bayes() returns unnamed values, so we label them from their element
+  # names, with the labels r2_bayes() gives its draws
   r2_names <- names(r2)
   if (is.null(r2_names)) {
     r2_names <- rep("", length(r2))
