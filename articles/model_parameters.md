@@ -322,7 +322,7 @@ also works with Bayesian models from the **rstanarm** package:
 \
 `` # if you are unfamiliar with the `refresh` argument here, it just avoids ``\
 `# printing few messages to the console`\
-[`stan_glm`](https://rdrr.io/pkg/rstanarm/man/stan_glm.html)`(``mpg`` ``~`` ``wt`` ``*`` ``cyl``, data ``=`` ``mtcars``, refresh ``=`` ``0``)`` ``|>`\
+[`stan_glm`](https://mc-stan.org/rstanarm/reference/stan_glm.html)`(``mpg`` ``~`` ``wt`` ``*`` ``cyl``, data ``=`` ``mtcars``, refresh ``=`` ``0``)`` ``|>`\
 `  `[`parameters`](https://easystats.github.io/parameters/reference/model_parameters.md)`(``)`\
 `#> Parameter   | Median |          95% CI |     pd |  Rhat | ESS (tail) |                   Prior`\
 `#> ----------------------------------------------------------------------------------------------`\
