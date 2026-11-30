@@ -702,9 +702,26 @@ format.parameters_sem <- function(
     return(footer)
   }
 
+  # r2_bayes() returns unnamed values, so we label them from their element
+  # names, with the labels r2_bayes() gives its draws
+  r2_names <- names(r2)
+  if (is.null(r2_names)) {
+    r2_names <- rep("", length(r2))
+  }
+  has_marginal <- any(endsWith(r2_names, "_marginal"))
   rsq <- .safe(paste(
-    unlist(lapply(r2, function(i) {
-      paste0(attributes(i)$names, ": ", insight::format_value(i, digits = digits))
+    unlist(lapply(seq_along(r2), function(i) {
+      label <- attributes(r2[[i]])$names
+      if (is.null(label)) {
+        label <- if (endsWith(r2_names[i], "_marginal")) {
+          "Marginal R2"
+        } else if (has_marginal) {
+          "Conditional R2"
+        } else {
+          "R2"
+        }
+      }
+      paste0(label, ": ", insight::format_value(r2[[i]], digits = digits))
     })),
     collapse = "; "
   ))

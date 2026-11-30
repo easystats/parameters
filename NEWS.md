@@ -38,6 +38,12 @@
 
 ## Bug fixes
 
+* The footer of printed `model_parameters()` output with `include_info = TRUE`
+  now labels the R2 values of *brms* and *rstanarm* models, as "Conditional
+  R2" and "Marginal R2" for mixed models and as "R2" otherwise. Before, the
+  values had no labels, for example `: 0.842; : 0.656`. The values were
+  correct (#1271).
+
 * `model_parameters()` with `standardize` (other than `"refit"`) returned wrong
   standardized coefficients when only some parameters were kept, for example
   with `keep`, `parameters` or `component`. The kept rows were scaled with the
