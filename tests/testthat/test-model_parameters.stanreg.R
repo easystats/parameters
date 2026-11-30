@@ -94,3 +94,50 @@ test_that("model_parameters.stanreg, SDs for more than one group", {
     tolerance = 1e-8
   )
 })
+
+
+test_that("model_parameters.stanreg, random effect SDs with other arguments", {
+  m <- insight::download_model("stanreg_merMod_6")
+  skip_if(is.null(m))
+
+  # keep and drop filter fixed and random rows together
+  out <- model_parameters(m, effects = "all", keep = "^Days$", verbose = FALSE)
+  expect_identical(out$Parameter, "Days")
+  out <- model_parameters(m, effects = "all", drop = "^SD", verbose = FALSE)
+  expect_identical(out$Parameter, c("(Intercept)", "Days", "Cor (Intercept~Days)"))
+
+  # one ROPE range per parameter, in the order of the fixed effects and Sigma[]
+  out <- model_parameters(
+    m,
+    effects = "all",
+    test = "rope",
+    rope_range = list(c(-1, 1), c(-1, 1), c(-1, 1), c(-1, 1), c(-30, 30)),
+    verbose = FALSE
+  )
+  draws <- as.data.frame(m)
+  sd_days <- sqrt(draws[["Sigma[Subject:Days,Days]"]])
+  expect_equal(
+    out$ROPE_Percentage[4],
+    bayestestR::rope(sd_days, range = c(-30, 30), ci = 0.95)$ROPE_Percentage,
+    tolerance = 1e-8
+  )
+})
+
+
+test_that("model_parameters.stanreg, random effect SDs for models not fit with MCMC", {
+  set.seed(123)
+  m <- suppressWarnings(rstanarm::stan_glmer(
+    Reaction ~ Days + (Days | Subject),
+    data = lme4::sleepstudy,
+    algorithm = "meanfield",
+    refresh = 0,
+    seed = 123
+  ))
+  out <- model_parameters(m, effects = "random")
+  expect_identical(out$Parameter, c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)"))
+  expect_equal(
+    out$Median[2],
+    stats::median(sqrt(as.data.frame(m)[["Sigma[Subject:Days,Days]"]])),
+    tolerance = 1e-8
+  )
+})

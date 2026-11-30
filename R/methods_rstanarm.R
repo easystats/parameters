@@ -36,26 +36,12 @@ model_parameters.stanreg <- function(model,
 
   # random effect SDs and correlations, computed from the Sigma[] draws
   random_sd <- NULL
+  ran_info <- NULL
   if (effects %in% c("all", "random", "random_variance")) {
-    random_sd <- .stanreg_random_sd(
-      model,
-      centrality = centrality,
-      dispersion = dispersion,
-      ci = ci,
-      ci_method = ci_method,
-      test = test,
-      rope_range = rope_range,
-      rope_ci = rope_ci,
-      diagnostic = diagnostic,
-      keep = keep,
-      drop = drop,
-      verbose = verbose,
-      ...
-    )
+    ran_info <- .stanreg_random_info(model)
   }
 
-  # Processing
-  if (is.null(random_sd)) {
+  if (is.null(ran_info)) {
     params <- .extract_parameters_bayesian(
       model,
       centrality = centrality,
@@ -75,30 +61,83 @@ model_parameters.stanreg <- function(model,
       verbose = verbose,
       ...
     )
-  } else if (effects == "all") {
-    params <- .extract_parameters_bayesian(
-      model,
+  } else {
+    # refit once, so that fixed and random rows come from the same model
+    model_fit <- model
+    if (isTRUE(standardize == "refit")) {
+      model_fit <- datawizard::standardize(model, verbose = verbose)
+      standardize <- NULL
+    }
+    # prior model for Bayes factors and support intervals, sampled once
+    needs_prior <- any(c("all", "bf", "bayesfactor", "bayes_factor") %in% tolower(test)) ||
+      "si" %in% tolower(ci_method)
+    if (needs_prior && is.null(bf_prior)) {
+      bf_prior <- suppressMessages(bayestestR::unupdate(model_fit))
+    }
+    # a list of ROPE ranges is given in the order of the fixed effects and
+    # the Sigma[] parameters
+    rope_fixed <- rope_random <- rope_range
+    if (is.list(rope_range)) {
+      model_pars <- insight::find_parameters(model_fit, effects = "all", flatten = FALSE)
+      n_fixed <- length(unlist(model_pars[names(model_pars) != "random"]))
+      n_sigma <- length(model_pars$random)
+      sigma_pos <- match(ran_info$Source, model_pars$random)
+      if (effects == "all" && length(rope_range) == n_fixed + n_sigma) {
+        rope_fixed <- rope_range[seq_len(n_fixed)]
+        rope_random <- rope_range[n_fixed + sigma_pos]
+      } else if (effects != "all" && length(rope_range) == n_sigma) {
+        rope_random <- rope_range[sigma_pos]
+      }
+    }
+
+    random_sd <- .stanreg_random_sd(
+      model_fit,
+      ran_info,
       centrality = centrality,
       dispersion = dispersion,
       ci = ci,
       ci_method = ci_method,
       test = test,
-      rope_range = rope_range,
+      rope_range = rope_random,
       rope_ci = rope_ci,
       bf_prior = bf_prior,
       diagnostic = diagnostic,
-      priors = priors,
-      effects = "fixed",
-      standardize = standardize,
-      keep_parameters = keep,
-      drop_parameters = drop,
       verbose = verbose,
       ...
     )
-    params <- .bind_stanreg_random_sd(params, random_sd)
-  } else {
-    params <- random_sd
-    attr(params, "is_bayesian") <- TRUE
+
+    if (effects == "all") {
+      params <- .extract_parameters_bayesian(
+        model_fit,
+        centrality = centrality,
+        dispersion = dispersion,
+        ci = ci,
+        ci_method = ci_method,
+        test = test,
+        rope_range = rope_fixed,
+        rope_ci = rope_ci,
+        bf_prior = bf_prior,
+        diagnostic = diagnostic,
+        priors = priors,
+        effects = "fixed",
+        standardize = standardize,
+        verbose = verbose,
+        ...
+      )
+      params <- .bind_stanreg_random_sd(params, random_sd)
+    } else {
+      params <- random_sd
+      attr(params, "is_bayesian") <- TRUE
+    }
+    # filter fixed and random rows together
+    if (!is.null(keep) || !is.null(drop)) {
+      old_attributes <- attributes(params)
+      params <- .filter_parameters(params, keep = keep, drop = drop, verbose = verbose)
+      attributes(params) <- utils::modifyList(
+        old_attributes,
+        list(names = colnames(params), row.names = seq_len(nrow(params)))
+      )
+    }
   }
 
   ## TODO: can we use the regular pretty-name-formatting?
@@ -114,7 +153,7 @@ model_parameters.stanreg <- function(model,
   }
 
   # exponentiate coefficients and SE/CI, if requested; SDs and correlations
-  # of random effects are not on the link scale, so they stay as they are
+  # of random effects are not exponentiated, as for other mixed models
   if (is.null(random_sd)) {
     params <- .exponentiate_parameters(params, model, exponentiate)
   } else {
@@ -206,9 +245,92 @@ model_parameters.stanmvreg <- function(model,
 # rstanarm stores the random effects as variances and covariances (Sigma[]).
 # We return their SDs and correlations instead, computed per draw, labeled
 # like lme4 ("SD (Intercept)", "Cor (Intercept~Days)") with the group in
-# "Group". Returns NULL if the model has no Sigma[] draws.
+# "Group".
+
+# One row for each SD and Cor: its label, its group, the Sigma[] parameter it
+# comes from ("Source"), and the variances it needs ("Var1", "Var2"). Returns
+# NULL if the model has no Sigma[] parameters.
+.stanreg_random_info <- function(model) {
+  cnms <- .safe(model$glmod$reTrms$cnms)
+  if (is.null(cnms) || !length(cnms)) {
+    return(NULL)
+  }
+  sigma_name <- function(group, a, b) sprintf("Sigma[%s:%s,%s]", group, a, b)
+  term_label <- function(x) gsub("(Intercept)", "Intercept", x, fixed = TRUE)
+
+  out <- list()
+  for (i in seq_along(cnms)) {
+    group <- names(cnms)[i]
+    terms <- cnms[[i]]
+    for (j in seq_along(terms)) {
+      out[[length(out) + 1]] <- data.frame(
+        Parameter = paste0("SD (", term_label(terms[j]), ")"),
+        Group = group,
+        Source = sigma_name(group, terms[j], terms[j]),
+        Var1 = sigma_name(group, terms[j], terms[j]),
+        Var2 = NA_character_,
+        stringsAsFactors = FALSE
+      )
+    }
+    for (j in seq_along(terms)) {
+      for (k in seq_along(terms)) {
+        if (k <= j) {
+          next
+        }
+        out[[length(out) + 1]] <- data.frame(
+          Parameter = paste0("Cor (", term_label(terms[j]), "~", term_label(terms[k]), ")"),
+          Group = group,
+          Source = sigma_name(group, terms[k], terms[j]),
+          Var1 = sigma_name(group, terms[j], terms[j]),
+          Var2 = sigma_name(group, terms[k], terms[k]),
+          stringsAsFactors = FALSE
+        )
+      }
+    }
+  }
+  out <- do.call(rbind, out)
+  model_pars <- .safe(colnames(as.matrix(model)))
+  if (is.null(model_pars) || !all(out$Source %in% model_pars)) {
+    return(NULL)
+  }
+  out
+}
+
+
+# SD and Cor draws as a posterior::draws_array, with one chain for models not
+# fit with MCMC
+.stanreg_random_draws <- function(model, ran_info) {
+  if (identical(model$algorithm, "sampling")) {
+    draws <- as.array(model)
+  } else {
+    draws <- as.matrix(model)
+    draws <- array(
+      draws,
+      dim = c(nrow(draws), 1L, ncol(draws)),
+      dimnames = list(NULL, NULL, colnames(draws))
+    )
+  }
+  ran_draws <- lapply(seq_len(nrow(ran_info)), function(i) {
+    if (is.na(ran_info$Var2[i])) {
+      sqrt(draws[, , ran_info$Var1[i]])
+    } else {
+      draws[, , ran_info$Source[i]] /
+        sqrt(draws[, , ran_info$Var1[i]] * draws[, , ran_info$Var2[i]])
+    }
+  })
+  # temporary names, because labels repeat across groups
+  out <- array(
+    unlist(ran_draws),
+    dim = c(dim(draws)[1:2], nrow(ran_info)),
+    dimnames = list(NULL, NULL, paste0(".ran_sd_", seq_len(nrow(ran_info))))
+  )
+  posterior::as_draws_array(out)
+}
+
+
 .stanreg_random_sd <- function(
   model,
+  ran_info,
   centrality = "median",
   dispersion = FALSE,
   ci = 0.95,
@@ -216,64 +338,23 @@ model_parameters.stanmvreg <- function(model,
   test = "pd",
   rope_range = "default",
   rope_ci = 0.95,
+  bf_prior = NULL,
   diagnostic = c("ESS", "Rhat"),
-  keep = NULL,
-  drop = NULL,
   verbose = TRUE,
   ...
 ) {
-  cnms <- .safe(model$glmod$reTrms$cnms)
-  if (is.null(cnms)) {
-    return(NULL)
-  }
-  draws <- as.array(model)
-  sigma_name <- function(group, a, b) sprintf("Sigma[%s:%s,%s]", group, a, b)
-  term_label <- function(x) gsub("(Intercept)", "Intercept", x, fixed = TRUE)
-
-  ran_draws <- list()
-  ran_info <- list()
-  for (i in seq_along(cnms)) {
-    group <- names(cnms)[i]
-    terms <- cnms[[i]]
-    variances <- lapply(terms, function(tm) sigma_name(group, tm, tm))
-    if (!all(unlist(variances) %in% dimnames(draws)[[3]])) {
-      return(NULL)
-    }
-    sds <- lapply(variances, function(v) sqrt(draws[, , v]))
-    for (j in seq_along(terms)) {
-      ran_draws[[length(ran_draws) + 1]] <- sds[[j]]
-      ran_info[[length(ran_info) + 1]] <- c(paste0("SD (", term_label(terms[j]), ")"), group)
-    }
-    for (j in seq_along(terms)) {
-      for (k in seq_along(terms)) {
-        if (k <= j) {
-          next
-        }
-        covariance <- sigma_name(group, terms[k], terms[j])
-        if (!covariance %in% dimnames(draws)[[3]]) {
-          return(NULL)
-        }
-        ran_draws[[length(ran_draws) + 1]] <- draws[, , covariance] / (sds[[j]] * sds[[k]])
-        ran_info[[length(ran_info) + 1]] <- c(
-          paste0("Cor (", term_label(terms[j]), "~", term_label(terms[k]), ")"),
-          group
-        )
-      }
-    }
-  }
-  if (!length(ran_draws)) {
-    return(NULL)
-  }
-
   insight::check_if_installed("posterior")
-  # temporary names, because labels repeat across groups
-  ran_names <- paste0(".ran_sd_", seq_along(ran_draws))
-  ran_array <- array(
-    unlist(ran_draws),
-    dim = c(dim(draws)[1:2], length(ran_draws)),
-    dimnames = list(NULL, NULL, ran_names)
-  )
-  ran_array <- posterior::as_draws_array(ran_array)
+  ran_array <- .stanreg_random_draws(model, ran_info)
+  ran_names <- posterior::variables(ran_array)
+
+  # prior draws of the SDs and correlations, for Bayes factors
+  prior_array <- NULL
+  if (!is.null(bf_prior)) {
+    if (!inherits(bf_prior, "stanreg")) {
+      bf_prior <- suppressMessages(bayestestR::unupdate(model))
+    }
+    prior_array <- .stanreg_random_draws(bf_prior, ran_info)
+  }
 
   # use the model's ROPE, like the fixed effects
   if (identical(rope_range, "default")) {
@@ -289,6 +370,7 @@ model_parameters.stanmvreg <- function(model,
     test = test,
     rope_range = rope_range,
     rope_ci = rope_ci,
+    bf_prior = prior_array,
     verbose = verbose,
     ...
   )
@@ -298,8 +380,9 @@ model_parameters.stanmvreg <- function(model,
   }
   params <- params[match(ran_names, params$Parameter), , drop = FALSE]
 
-  # convergence diagnostics of the SD and Cor draws
-  if (!is.null(diagnostic)) {
+  # convergence diagnostics of the SD and Cor draws; models not fit with MCMC
+  # have none
+  if (!is.null(diagnostic) && identical(model$algorithm, "sampling")) {
     if ("all" %in% diagnostic) {
       diagnostic <- c("ESS", "ESS_bulk", "Rhat", "MCSE")
     }
@@ -324,10 +407,9 @@ model_parameters.stanmvreg <- function(model,
     }
   }
 
-  ran_info <- do.call(rbind, ran_info)
-  params$Parameter <- ran_info[, 1]
+  params$Parameter <- ran_info$Parameter
   params$Effects <- "random"
-  params$Group <- ran_info[, 2]
+  params$Group <- ran_info$Group
 
   if ("CI" %in% names(params) && insight::has_single_value(params$CI, remove_na = TRUE)) {
     params$CI <- NULL
@@ -339,10 +421,6 @@ model_parameters.stanmvreg <- function(model,
   }
   params$ROPE_low <- NULL
   params$ROPE_high <- NULL
-
-  if (!is.null(keep) || !is.null(drop)) {
-    params <- .filter_parameters(params, keep = keep, drop = drop, verbose = verbose)
-  }
   rownames(params) <- NULL
   params
 }
