@@ -16,7 +16,11 @@ model_parameters.marginaleffects <- function(
   # Bayesian models have posterior draws as attribute
   is_bayesian <- !is.null(suppressWarnings(marginaleffects::get_draws(model, "PxD")))
 
-  if (is_bayesian) {
+  # for non-Bayesian models with bootstrap-draws, we can skip processing
+  # the model as if it was Bayesian. This is handled in "modelbased"
+  skip_bayesian_output <- attr(model, "skip_bayesian_output", exact = TRUE)
+
+  if (is_bayesian && !isTRUE(skip_bayesian_output)) {
     # Bayesian
     out <- suppressWarnings(bayestestR::describe_posterior(
       model,
@@ -52,7 +56,7 @@ model_parameters.marginaleffects <- function(
 
   # need to standardize names for non-Bayesian models. Bayesian models have
   # been processed through describe_posterior() already
-  if (!is_bayesian) {
+  if (!is_bayesian || skip_bayesian_output) {
     out <- insight::standardize_names(out, style = "easystats")
   }
 
