@@ -56,7 +56,7 @@ model_parameters.marginaleffects <- function(
 
   # need to standardize names for non-Bayesian models. Bayesian models have
   # been processed through describe_posterior() already
-  if (!is_bayesian || skip_bayesian_output) {
+  if (!is_bayesian || !isFALSE(skip_bayesian_output)) {
     out <- insight::standardize_names(out, style = "easystats")
   }
 
