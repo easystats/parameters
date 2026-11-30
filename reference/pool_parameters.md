@@ -131,13 +131,13 @@ models <- lapply(1:5, function(i) {
 pool_parameters(models)
 #> # Fixed Effects
 #> 
-#> Parameter   | Coefficient |   SE |          95% CI | Statistic |    df |      p
-#> -------------------------------------------------------------------------------
-#> (Intercept) |       19.96 | 3.76 | [ 11.95, 27.97] |      5.31 | 15.06 | < .001
-#> age [40-59] |       -4.86 | 2.55 | [-11.19,  1.46] |     -1.90 |  5.72 | 0.108 
-#> age [60-99] |       -7.04 | 2.26 | [-11.99, -2.10] |     -3.12 | 11.39 | 0.009 
-#> hyp [yes]   |        2.28 | 2.07 | [ -2.20,  6.76] |      1.10 | 12.91 | 0.292 
-#> chl         |        0.05 | 0.02 | [ -0.01,  0.10] |      2.07 |  8.45 | 0.070 
+#> Parameter   | Coefficient |   SE |          95% CI | Statistic |   df |      p
+#> ------------------------------------------------------------------------------
+#> (Intercept) |       19.62 | 3.81 | [ 10.89, 28.35] |      5.15 | 8.31 | < .001
+#> age [40-59] |       -4.97 | 2.18 | [-10.01,  0.07] |     -2.28 | 7.93 | 0.053 
+#> age [60-99] |       -6.78 | 2.50 | [-12.49, -1.08] |     -2.72 | 8.49 | 0.025 
+#> hyp [yes]   |        2.43 | 2.14 | [ -2.42,  7.28] |      1.13 | 8.95 | 0.286 
+#> chl         |        0.05 | 0.02 | [ -0.01,  0.10] |      2.11 | 6.74 | 0.074 
 #> 
 #> Uncertainty intervals (equal-tailed) and p-values (two-tailed)
 #>   computed using a Wald distribution approximation.
@@ -145,12 +145,12 @@ pool_parameters(models)
 # should be identical to:
 m <- with(data = imp, exp = lm(bmi ~ age + hyp + chl))
 summary(mice::pool(m))
-#>          term    estimate  std.error statistic        df      p.value
-#> 1 (Intercept) 19.96266999 3.75992725  5.309323 15.055044 0.0000864194
-#> 2    age40-59 -4.86207490 2.55353981 -1.904053  5.717305 0.1079765082
-#> 3    age60-99 -7.04168206 2.25570598 -3.121720 11.387585 0.0093505414
-#> 4      hypyes  2.28037689 2.07344788  1.099799 12.907172 0.2915095255
-#> 5         chl  0.04846359 0.02342499  2.068885  8.451932 0.0704917477
+#>          term    estimate std.error statistic       df    p.value
+#> 1 (Intercept) 19.62156187 3.8092481  5.151033 8.308622 0.00077532
+#> 2    age40-59 -4.96648929 2.1825598 -2.275534 7.929685 0.05271788
+#> 3    age60-99 -6.78399826 2.4975508 -2.716260 8.493917 0.02500426
+#> 4      hypyes  2.42806638 2.1407763  1.134199 8.945248 0.28619025
+#> 5         chl  0.04803293 0.0227447  2.111829 6.736062 0.07413639
 
 # For glm, mice used residual df, while `pool_parameters()` uses `Inf`
 nhanes2$hyp <- datawizard::slide(as.numeric(nhanes2$hyp))
@@ -161,11 +161,11 @@ models <- lapply(1:5, function(i) {
 m <- with(data = imp, exp = glm(hyp ~ age + chl, family = binomial))
 # residual df
 summary(mice::pool(m))$df
-#> [1] 19.24998 19.25000 19.25000 10.88074
+#> [1] 19.24989 19.24986 19.24986 13.49722
 # df = Inf
 pool_parameters(models)$df_error
 #> [1] Inf Inf Inf Inf
 # use residual df instead
 pool_parameters(models, ci_method = "residual")$df_error
-#> [1] 19.24807 19.24807 19.24807 10.88074
+#> [1] 19.24807 19.24807 19.24807 13.49722
 ```

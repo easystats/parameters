@@ -13,7 +13,7 @@ model_parameters()."><meta property="og:image" content="https://easystats.github
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.30.0.23</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.30.0.24</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,13 +183,13 @@ Imputation for Nonresponse in Surveys. New York: John Wiley and Sons.</p>
 <span class="r-in"><span><span class="fu">pool_parameters</span><span class="op">(</span><span class="va">models</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Fixed Effects</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |   SE |          95% CI | Statistic |    df |      p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |       19.96 | 3.76 | [ 11.95, 27.97] |      5.31 | 15.06 | &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age [40-59] |       -4.86 | 2.55 | [-11.19,  1.46] |     -1.90 |  5.72 | 0.108 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age [60-99] |       -7.04 | 2.26 | [-11.99, -2.10] |     -3.12 | 11.39 | 0.009 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> hyp [yes]   |        2.28 | 2.07 | [ -2.20,  6.76] |      1.10 | 12.91 | 0.292 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> chl         |        0.05 | 0.02 | [ -0.01,  0.10] |      2.07 |  8.45 | 0.070 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |   SE |          95% CI | Statistic |   df |      p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |       19.62 | 3.81 | [ 10.89, 28.35] |      5.15 | 8.31 | &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age [40-59] |       -4.97 | 2.18 | [-10.01,  0.07] |     -2.28 | 7.93 | 0.053 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age [60-99] |       -6.78 | 2.50 | [-12.49, -1.08] |     -2.72 | 8.49 | 0.025 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> hyp [yes]   |        2.43 | 2.14 | [ -2.42,  7.28] |      1.13 | 8.95 | 0.286 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> chl         |        0.05 | 0.02 | [ -0.01,  0.10] |      2.11 | 6.74 | 0.074 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">Uncertainty intervals (equal-tailed) and p-values (two-tailed)</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">  computed using a Wald distribution approximation.</span></span>
@@ -197,12 +197,12 @@ Imputation for Nonresponse in Surveys. New York: John Wiley and Sons.</p>
 <span class="r-in"><span><span class="co"># should be identical to:</span></span></span>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">imp</span>, exp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">bmi</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">hyp</span> <span class="op">+</span> <span class="va">chl</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/pool.html" class="external-link">pool</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          term    estimate  std.error statistic        df      p.value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 (Intercept) 19.96266999 3.75992725  5.309323 15.055044 0.0000864194</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    age40-59 -4.86207490 2.55353981 -1.904053  5.717305 0.1079765082</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    age60-99 -7.04168206 2.25570598 -3.121720 11.387585 0.0093505414</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4      hypyes  2.28037689 2.07344788  1.099799 12.907172 0.2915095255</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5         chl  0.04846359 0.02342499  2.068885  8.451932 0.0704917477</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>          term    estimate std.error statistic       df    p.value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 (Intercept) 19.62156187 3.8092481  5.151033 8.308622 0.00077532</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    age40-59 -4.96648929 2.1825598 -2.275534 7.929685 0.05271788</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    age60-99 -6.78399826 2.4975508 -2.716260 8.493917 0.02500426</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      hypyes  2.42806638 2.1407763  1.134199 8.945248 0.28619025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5         chl  0.04803293 0.0227447  2.111829 6.736062 0.07413639</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># For glm, mice used residual df, while `pool_parameters()` uses `Inf`</span></span></span>
 <span class="r-in"><span><span class="va">nhanes2</span><span class="op">$</span><span class="va">hyp</span> <span class="op">&lt;-</span> <span class="fu">datawizard</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/datawizard/reference/slide.html" class="external-link">slide</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">nhanes2</span><span class="op">$</span><span class="va">hyp</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -213,13 +213,13 @@ Imputation for Nonresponse in Surveys. New York: John Wiley and Sons.</p>
 <span class="r-in"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">imp</span>, exp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">hyp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">chl</span>, family <span class="op">=</span> <span class="va">binomial</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="co"># residual df</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu">mice</span><span class="fu">::</span><span class="fu"><a href="https://amices.org/mice/reference/pool.html" class="external-link">pool</a></span><span class="op">(</span><span class="va">m</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">df</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 19.24998 19.25000 19.25000 10.88074</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 19.24989 19.24986 19.24986 13.49722</span>
 <span class="r-in"><span><span class="co"># df = Inf</span></span></span>
 <span class="r-in"><span><span class="fu">pool_parameters</span><span class="op">(</span><span class="va">models</span><span class="op">)</span><span class="op">$</span><span class="va">df_error</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] Inf Inf Inf Inf</span>
 <span class="r-in"><span><span class="co"># use residual df instead</span></span></span>
 <span class="r-in"><span><span class="fu">pool_parameters</span><span class="op">(</span><span class="va">models</span>, ci_method <span class="op">=</span> <span class="st">"residual"</span><span class="op">)</span><span class="op">$</span><span class="va">df_error</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 19.24807 19.24807 19.24807 10.88074</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 19.24807 19.24807 19.24807 13.49722</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
