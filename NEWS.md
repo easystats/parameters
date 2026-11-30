@@ -2,6 +2,17 @@
 
 ## Bug fixes
 
+* `model_parameters()` for mixed models from *rstanarm*, such as `stan_lmer()`
+  and `stan_glmer()`, now shows the standard deviations and correlations of the
+  random effects with `effects = "all"`, `"random"` or `"random_variance"`,
+  labeled as for *lme4* and *brms* models, such as `SD (Intercept: Subject)` and
+  `Cor (Intercept~Days: Subject)`. Before, these rows were variances and
+  covariances, not SDs and correlations, labeled `Sigma (Intercept)` with no
+  grouping factor. For `Reaction ~ Days + (Days | Subject)`, the intercept row
+  showed about 514, a variance, and the new SD row shows about 23. Printing
+  `effects = "random"` failed with an error. `group_level = TRUE` still returns
+  the group-level estimates (#1271).
+
 * ANOVA and hypothesis-test tables identify one-sided effect-size confidence
   intervals using the direction and bounds of the computed intervals (#584).
 
