@@ -516,3 +516,27 @@ test_that("grouped hypothesis with a by variable named p", {
   expect_true(is.numeric(out$p))
   expect_identical(as.character(out$p.1), c("a", "b", "c"))
 })
+
+
+test_that("modelbased bootstrapping non-Bayesian", {
+  skip_on_cran()
+  skip_if_not_installed("modelbased", minimum_version = "0.20.0")
+  data(iris)
+  m <- lm(Sepal.Length ~ Species, data = iris)
+
+  out <- modelbased::estimate_means(m, "Species", iterations = 20, centrality = "mean")
+  expect_named(
+    out,
+    c(
+      "Species",
+      "ROPE_CI",
+      "Mean",
+      "CI_low",
+      "CI_high",
+      "pd",
+      "ROPE_low",
+      "ROPE_high",
+      "ROPE_Percentage"
+    )
+  )
+})
