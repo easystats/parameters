@@ -144,9 +144,11 @@ model_parameters.predictions <- function(
 
   if (is_bayesian && !isTRUE(skip_bayesian_output)) {
     # Bayesian
-    out <- suppressWarnings(do.call(
-      bayestestR::describe_posterior,
-      c(list(model, ci = ci, verbose = verbose), dots)
+    out <- suppressWarnings(bayestestR::describe_posterior(
+      model,
+      ci = ci,
+      verbose = verbose,
+      ...
     ))
     by_cols <- NULL
     by_names <- NULL
