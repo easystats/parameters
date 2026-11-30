@@ -83,9 +83,9 @@ BugReports: https://github.com/easystats/parameters/issues
 Depends:
     R (>= 3.6)
 Imports:
-    bayestestR (>= 0.19.0),
-    datawizard (>= 1.4.0),
-    insight (>= 1.5.4),
+    bayestestR (>= 0.20.0),
+    datawizard (>= 1.5.0),
+    insight (>= 1.7.0),
     graphics,
     methods,
     stats,
@@ -168,7 +168,7 @@ Suggests:
     lqmm,
     M3C,
     marginaleffects (>= 0.29.0),
-    modelbased (>= 0.9.0),
+    modelbased (>= 0.19.0),
     MASS,
     Matrix,
     mclogit,
