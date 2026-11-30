@@ -143,9 +143,6 @@ model_parameters.predictions <- function(
   skip_bayesian_output <- attr(model, "skip_bayesian_output", exact = TRUE)
 
   if (is_bayesian && !isTRUE(skip_bayesian_output)) {
-    # remove arguments that cause multiple matching
-    dots <- list(...)
-    dots$method <- NULL
     # Bayesian
     out <- suppressWarnings(do.call(
       bayestestR::describe_posterior,
