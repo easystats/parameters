@@ -138,13 +138,18 @@ model_parameters.predictions <- function(
   # Bayesian models have posterior draws as attribute
   is_bayesian <- !is.null(suppressWarnings(marginaleffects::get_draws(model, "PxD")))
 
-  if (is_bayesian) {
+  # for non-Bayesian models with bootstrap-draws, we can skip processing
+  # the model as if it was Bayesian. This is handled in "modelbased"
+  skip_bayesian_output <- attr(model, "skip_bayesian_output", exact = TRUE)
+
+  if (is_bayesian && !isTRUE(skip_bayesian_output)) {
+    # remove arguments that cause multiple matching
+    dots <- list(...)
+    dots$method <- NULL
     # Bayesian
-    out <- suppressWarnings(bayestestR::describe_posterior(
-      model,
-      ci = ci,
-      verbose = verbose,
-      ...
+    out <- suppressWarnings(do.call(
+      bayestestR::describe_posterior,
+      c(list(model, ci = ci, verbose = verbose), dots)
     ))
     by_cols <- NULL
     by_names <- NULL
