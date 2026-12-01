@@ -52,7 +52,7 @@ class mipo."><meta property="og:image" content="https://easystats.github.io/para
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Parameters from multiply imputed repeated analyses</h1>
-      <small class="dont-index">Source: <a href="https://github.com/easystats/parameters/blob/main/R/methods_mice.R" class="external-link"><code>R/methods_mice.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/parameters/blob/v0.31.0/R/methods_mice.R" class="external-link"><code>R/methods_mice.R</code></a></small>
       <div class="d-none name"><code>model_parameters.mira.Rd</code></div>
     </div>
 
@@ -199,13 +199,13 @@ of multiple imputed repeated regression analyses.</p>
 <span class="r-in"><span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Fixed Effects</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |   SE |          95% CI | Statistic |    df |      p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |       18.69 | 4.07 | [  9.46, 27.92] |      4.59 |  8.89 | 0.001 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age40-59    |       -5.92 | 2.09 | [-10.56, -1.28] |     -2.84 | 10.19 | 0.017 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age60-99    |       -8.98 | 2.13 | [-13.53, -4.42] |     -4.22 | 14.26 | &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> hypyes      |        3.38 | 1.80 | [ -0.45,  7.21] |      1.88 | 15.37 | 0.079 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> chl         |        0.06 | 0.02 | [  0.01,  0.11] |      2.73 |  9.89 | 0.021 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |   SE |          95% CI | Statistic |   df |     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |       17.10 | 4.16 | [  7.43, 26.77] |      4.11 | 7.65 | 0.004</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age40-59    |       -5.58 | 2.00 | [-10.22, -0.93] |     -2.79 | 7.73 | 0.025</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age60-99    |       -7.56 | 2.48 | [-13.65, -1.46] |     -3.05 | 5.86 | 0.023</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> hypyes      |        2.26 | 1.91 | [ -2.15,  6.68] |      1.18 | 7.94 | 0.270</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> chl         |        0.06 | 0.02 | [  0.01,  0.12] |      2.86 | 7.89 | 0.021</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">Uncertainty intervals (equal-tailed) and p-values (two-tailed)</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">  computed using a Wald distribution approximation.</span></span>
@@ -326,13 +326,13 @@ of multiple imputed repeated regression analyses.</p>
 <span class="r-in"><span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">pooled</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Fixed Effects</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |   SE |          95% CI | Statistic |    df |      p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |       17.82 | 3.64 | [  9.68, 25.97] |      4.89 |  9.72 | &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age40-59    |       -5.14 | 1.91 | [ -9.36, -0.92] |     -2.69 | 10.61 | 0.022 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> age60-99    |       -7.05 | 2.39 | [-12.52, -1.59] |     -2.95 |  8.43 | 0.017 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> hypyes      |        2.54 | 2.00 | [ -1.93,  7.01] |      1.27 |  9.67 | 0.234 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> chl         |        0.06 | 0.02 | [  0.01,  0.11] |      2.85 |  8.45 | 0.020 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |   SE |          95% CI | Statistic |    df |     p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |       17.28 | 4.04 | [  8.30, 26.26] |      4.27 | 10.25 | 0.002</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age40-59    |       -5.01 | 2.11 | [ -9.83, -0.19] |     -2.37 |  8.61 | 0.043</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> age60-99    |       -6.67 | 2.09 | [-11.16, -2.18] |     -3.20 | 13.44 | 0.007</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> hypyes      |        1.38 | 1.91 | [ -2.76,  5.52] |      0.72 | 12.36 | 0.484</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> chl         |        0.06 | 0.02 | [  0.01,  0.11] |      2.65 |  8.82 | 0.027</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">Uncertainty intervals (equal-tailed) and p-values (two-tailed)</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">  computed using a Wald distribution approximation.</span></span>
