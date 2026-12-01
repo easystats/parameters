@@ -38,6 +38,10 @@
 
 ## Bug fixes
 
+* `model_parameters()` for `emmGrid` objects now correctly uses the family size
+  instead of the stratum count when applying Tukey *p*-value adjustments
+  (`p_adjust = "tukey"`), ensuring consistency with `emmeans`.
+
 * The footer of printed `model_parameters()` output with `include_info = TRUE`
   now labels the R2 values of *brms* and *rstanarm* models, as "Conditional
   R2" and "Marginal R2" for mixed models and as "R2" otherwise. Before, the
