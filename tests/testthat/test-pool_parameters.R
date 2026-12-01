@@ -1,5 +1,5 @@
 test_that("pooled parameters", {
-  skip_if_not_installed("mice")
+  skip_if_not_installed("mice", minimum_version = "3.20.0")
   data("nhanes2", package = "mice")
   set.seed(123)
   # not "pmm", so the snapshot doesn't change when mice changes how pmm draws donors
@@ -18,7 +18,7 @@ test_that("pooled parameters", {
 })
 
 test_that("pooled parameters", {
-  skip_if_not_installed("mice")
+  skip_if_not_installed("mice", minimum_version = "3.20.0")
   skip_if_not_installed("datawizard")
   data("nhanes2", package = "mice")
   nhanes2$hyp <- datawizard::slide(as.numeric(nhanes2$hyp))
@@ -38,7 +38,7 @@ test_that("pooled parameters", {
 skip_on_cran()
 
 test_that("pooled parameters, glmmTMB, components", {
-  skip_if_not_installed("mice")
+  skip_if_not_installed("mice", minimum_version = "3.20.0")
   skip_if_not_installed("glmmTMB")
   sim1 <- function(nfac = 4, nt = 10, facsd = 0.1, tsd = 0.15, mu = 0, residsd = 1) {
     dat <- expand.grid(fac = factor(letters[1:nfac]), t = 1:nt)
@@ -123,7 +123,7 @@ test_that("pooled parameters, glmmTMB, components", {
 
 
 test_that("pooled parameters, glmmTMB, zero-inflated", {
-  skip_if_not_installed("mice")
+  skip_if_not_installed("mice", minimum_version = "3.20.0")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("broom.mixed")
   data(Salamanders, package = "glmmTMB")

@@ -1,4 +1,4 @@
-skip_if_not_installed("mice")
+skip_if_not_installed("mice", minimum_version = "3.20.0")
 skip_if_not_installed("nnet")
 skip_if_not(packageVersion("insight") > "0.19.1")
 

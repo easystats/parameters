@@ -1,6 +1,6 @@
 skip_on_cran()
 skip_if_not_installed("lavaan.mi")
-skip_if_not_installed("mice")
+skip_if_not_installed("mice", minimum_version = "3.20.0")
 
 test_that("model_parameters.lavaan.mi", {
   # required for lavaan.mi to work

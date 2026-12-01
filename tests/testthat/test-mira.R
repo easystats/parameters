@@ -1,4 +1,4 @@
-skip_if_not_installed("mice")
+skip_if_not_installed("mice", minimum_version = "3.20.0")
 data("nhanes2", package = "mice")
 imp <- mice::mice(nhanes2, printFlag = FALSE)
 fit <- with(data = imp, exp = lm(bmi ~ age + hyp + chl))
