@@ -2,6 +2,8 @@
 
 ## parameters 0.31.0
 
+CRAN release: 2026-12-01
+
 ### Breaking Changes
 
 - [`compare_parameters()`](https://easystats.github.io/parameters/reference/compare_parameters.md)‘s
