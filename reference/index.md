@@ -85,6 +85,10 @@
   : Parameters from Meta-Analysis
 
 - [`model_parameters(`*`<htest>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
+  [`model_parameters(`*`<rayleigh.test>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
+  [`model_parameters(`*`<kuiper.test>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
+  [`model_parameters(`*`<watson.test>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
+  [`model_parameters(`*`<rao.spacing.test>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
   [`model_parameters(`*`<TukeyHSD>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
   [`model_parameters(`*`<coeftest>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.htest.md)
   : Parameters from hypothesis tests

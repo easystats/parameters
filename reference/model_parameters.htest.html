@@ -71,6 +71,18 @@
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
+<span><span class="co"># S3 method for class 'rayleigh.test'</span></span>
+<span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'kuiper.test'</span></span>
+<span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'watson.test'</span></span>
+<span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'rao.spacing.test'</span></span>
+<span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">model</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
 <span><span class="co"># S3 method for class 'TukeyHSD'</span></span>
 <span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">model</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -91,9 +103,10 @@
 
 
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>Object of class <code>htest</code>, <code>pairwise.htest</code>, or <code>TukeyHSD</code>. For
-<code>TukeyHSD</code> objects, the confidence level of the intervals is the
-<code>conf.level</code> that was used in <code><a href="https://rdrr.io/r/stats/TukeyHSD.html" class="external-link">TukeyHSD()</a></code>.</p></dd>
+<dd><p>An object of class <code>htest</code>, <code>pairwise.htest</code>, or <code>TukeyHSD</code>,
+or a circular test result from the <strong>circular</strong> package. For <code>TukeyHSD</code>
+objects, the confidence level of the intervals is the <code>conf.level</code> that
+was used in <code><a href="https://rdrr.io/r/stats/TukeyHSD.html" class="external-link">TukeyHSD()</a></code>.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
@@ -208,6 +221,14 @@ names.</p></dd>
 <li><p>Other objects are passed to <code><a href="standardize_parameters.html">parameters::standardize_parameters()</a></code>.</p></li>
 </ul><p><strong>For statistical models it is recommended to directly use the listed
 functions, for the full range of options they provide.</strong></p>
+    </div>
+    <div class="section level2">
+    <h2 id="circular-tests">Circular tests<a class="anchor" aria-label="anchor" href="#circular-tests"></a></h2>
+
+
+<p>The Rayleigh, Kuiper, Watson, and Rao spacing tests from
+<strong>circular</strong> return a <code>Statistic</code> column. Rayleigh test results also
+include the p-value in a <code>p</code> column.</p>
     </div>
 
     <div class="section level2">

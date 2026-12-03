@@ -16,6 +16,18 @@ model_parameters(
   ...
 )
 
+# S3 method for class 'rayleigh.test'
+model_parameters(model, ...)
+
+# S3 method for class 'kuiper.test'
+model_parameters(model, ...)
+
+# S3 method for class 'watson.test'
+model_parameters(model, ...)
+
+# S3 method for class 'rao.spacing.test'
+model_parameters(model, ...)
+
 # S3 method for class 'TukeyHSD'
 model_parameters(model, verbose = TRUE, ...)
 
@@ -35,9 +47,10 @@ model_parameters(
 
 - model:
 
-  Object of class `htest`, `pairwise.htest`, or `TukeyHSD`. For
-  `TukeyHSD` objects, the confidence level of the intervals is the
-  `conf.level` that was used in
+  An object of class `htest`, `pairwise.htest`, or `TukeyHSD`, or a
+  circular test result from the **circular** package. For `TukeyHSD`
+  objects, the confidence level of the intervals is the `conf.level`
+  that was used in
   [`TukeyHSD()`](https://rdrr.io/r/stats/TukeyHSD.html).
 
 - ci:
@@ -208,6 +221,12 @@ A data frame of indices related to the model's parameters.
 
 **For statistical models it is recommended to directly use the listed
 functions, for the full range of options they provide.**
+
+## Circular tests
+
+The Rayleigh, Kuiper, Watson, and Rao spacing tests from **circular**
+return a `Statistic` column. Rayleigh test results also include the
+p-value in a `p` column.
 
 ## Examples
 

@@ -22,6 +22,11 @@ CRAN release: 2026-12-01
 ### Changes
 
 - [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  supports Rayleigh, Kuiper, Watson, and Rao spacing tests from
+  *circular*
+  ([\#932](https://github.com/easystats/parameters/issues/932)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
   for models from *blavaan* with `standardize` no longer returns rows
   for parameters with fixed or constant standardized draws, such as the
   standardized variances of exogenous latent variables.
