@@ -241,14 +241,21 @@
   }
 
   # add parameters with value and variable
-  if (!isFALSE(dot.arguments$pretty_names)) {
-    attr(params, "pretty_labels") <- .format_value_labels(params, model)
-  }
-  if (identical(dot.arguments$pretty_names, "labels") && "Group" %in% names(params)) {
-    params$Group <- .format_random_group_labels(params, model)
-  }
+  params <- .add_parameter_labels(params, model, dot.arguments$pretty_names)
 
   row.names(params) <- NULL
+  params
+}
+
+
+.add_parameter_labels <- function(params, model, pretty_names) {
+  if (isFALSE(pretty_names)) {
+    return(params)
+  }
+  attr(params, "pretty_labels") <- .format_value_labels(params, model)
+  if (identical(pretty_names, "labels") && "Group" %in% names(params)) {
+    params$Group <- .format_random_group_labels(params, model)
+  }
   params
 }
 
@@ -269,15 +276,15 @@
     return(groups)
   }
 
-  data <- .safe(insight::get_data(model, source = "environment", verbose = FALSE))
-  if (!is.data.frame(data)) {
+  model_data <- .safe(insight::get_data(model, source = "environment", verbose = FALSE))
+  if (!is.data.frame(model_data)) {
     return(groups)
   }
 
-  labels <- vapply(
+  variable_labels <- vapply(
     variables,
     function(variable) {
-      label <- attr(data[[variable]], "label", exact = TRUE)
+      label <- attr(model_data[[variable]], "label", exact = TRUE)
       if (is.character(label) && length(label) == 1L && !is.na(label) && nzchar(label)) {
         label
       } else {
@@ -286,7 +293,7 @@
     },
     character(1)
   )
-  group_labels <- unname(labels[as.character(groups[random])])
+  group_labels <- unname(variable_labels[as.character(groups[random])])
   labelled <- !is.na(group_labels)
   if (any(labelled)) {
     groups <- as.character(groups)
