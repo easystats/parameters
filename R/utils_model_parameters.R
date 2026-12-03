@@ -244,9 +244,55 @@
   if (!isFALSE(dot.arguments$pretty_names)) {
     attr(params, "pretty_labels") <- .format_value_labels(params, model)
   }
+  if (identical(dot.arguments$pretty_names, "labels") && "Group" %in% names(params)) {
+    params$Group <- .format_random_group_labels(params, model)
+  }
 
   row.names(params) <- NULL
   params
+}
+
+
+.format_random_group_labels <- function(params, model) {
+  groups <- params$Group
+  # The residual row has no grouping variable.
+  random <- which(params$Effects == "random" & groups != "Residual")
+  if (!length(random)) {
+    return(groups)
+  }
+
+  variables <- intersect(
+    groups[random],
+    .safe(insight::find_random(model, flatten = TRUE))
+  )
+  if (!length(variables)) {
+    return(groups)
+  }
+
+  data <- .safe(insight::get_data(model, source = "environment", verbose = FALSE))
+  if (!is.data.frame(data)) {
+    return(groups)
+  }
+
+  labels <- vapply(
+    variables,
+    function(variable) {
+      label <- attr(data[[variable]], "label", exact = TRUE)
+      if (is.character(label) && length(label) == 1L && !is.na(label) && nzchar(label)) {
+        label
+      } else {
+        NA_character_
+      }
+    },
+    character(1)
+  )
+  group_labels <- unname(labels[as.character(groups[random])])
+  labelled <- !is.na(group_labels)
+  if (any(labelled)) {
+    groups <- as.character(groups)
+    groups[random[labelled]] <- group_labels[labelled]
+  }
+  groups
 }
 
 
