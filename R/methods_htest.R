@@ -2,15 +2,21 @@
 #'
 #' Parameters of h-tests (correlations, t-tests, chi-squared, ...).
 #'
-#' @param model Object of class `htest`, `pairwise.htest`, or `TukeyHSD`. For
-#'   `TukeyHSD` objects, the confidence level of the intervals is the
-#'   `conf.level` that was used in `TukeyHSD()`.
+#' @param model An object of class `htest`, `pairwise.htest`, or `TukeyHSD`,
+#'   or a circular test result from the **circular** package. For `TukeyHSD`
+#'   objects, the confidence level of the intervals is the `conf.level` that
+#'   was used in `TukeyHSD()`.
 #' @param bootstrap Should estimates be bootstrapped?
 #' @param ci Level of confidence intervals for effect size statistic. Currently
 #'   only applies to objects from `chisq.test()` or `oneway.test()`.
 #' @inheritParams model_parameters.default
 #' @inheritParams model_parameters.aov
 #' @inherit effectsize::effectsize details
+#'
+#' @section Circular tests:
+#'   The Rayleigh, Kuiper, Watson, and Rao spacing tests from
+#'   **circular** return a `Statistic` column. Rayleigh test results also
+#'   include the p-value in a `p` column.
 #'
 #' @examples
 #'
@@ -99,6 +105,37 @@ standard_error.htest <- function(model, ...) {
 p_value.htest <- function(model, ...) {
   model$p.value
 }
+
+
+# circular tests --------------------
+
+#' @rdname model_parameters.htest
+#' @export
+model_parameters.rayleigh.test <- function(model, ...) {
+  parameters <- data.frame(Statistic = unname(model[["statistic"]]))
+  parameters$p <- unname(model[["p.value"]])
+
+  parameters <- .add_htest_attributes(parameters, model, ...)
+  attr(parameters, "title") <- "Circular test"
+  attr(parameters, "parameter_names") <- "Statistic"
+  class(parameters) <- c("parameters_model", "see_parameters_model", class(parameters))
+  parameters
+}
+
+
+#' @rdname model_parameters.htest
+#' @export
+model_parameters.kuiper.test <- model_parameters.rayleigh.test
+
+
+#' @rdname model_parameters.htest
+#' @export
+model_parameters.watson.test <- model_parameters.rayleigh.test
+
+
+#' @rdname model_parameters.htest
+#' @export
+model_parameters.rao.spacing.test <- model_parameters.rayleigh.test
 
 
 # .pairwise.htest --------------------

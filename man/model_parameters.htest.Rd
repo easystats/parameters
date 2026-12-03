@@ -2,6 +2,10 @@
 % Please edit documentation in R/methods_htest.R, R/methods_lmtest.R
 \name{model_parameters.htest}
 \alias{model_parameters.htest}
+\alias{model_parameters.rayleigh.test}
+\alias{model_parameters.kuiper.test}
+\alias{model_parameters.watson.test}
+\alias{model_parameters.rao.spacing.test}
 \alias{model_parameters.TukeyHSD}
 \alias{model_parameters.coeftest}
 \title{Parameters from hypothesis tests}
@@ -16,6 +20,14 @@
   ...
 )
 
+\method{model_parameters}{rayleigh.test}(model, ...)
+
+\method{model_parameters}{kuiper.test}(model, ...)
+
+\method{model_parameters}{watson.test}(model, ...)
+
+\method{model_parameters}{rao.spacing.test}(model, ...)
+
 \method{model_parameters}{TukeyHSD}(model, verbose = TRUE, ...)
 
 \method{model_parameters}{coeftest}(
@@ -29,9 +41,10 @@
 )
 }
 \arguments{
-\item{model}{Object of class \code{htest}, \code{pairwise.htest}, or \code{TukeyHSD}. For
-\code{TukeyHSD} objects, the confidence level of the intervals is the
-\code{conf.level} that was used in \code{TukeyHSD()}.}
+\item{model}{An object of class \code{htest}, \code{pairwise.htest}, or \code{TukeyHSD},
+or a circular test result from the \strong{circular} package. For \code{TukeyHSD}
+objects, the confidence level of the intervals is the \code{conf.level} that
+was used in \code{TukeyHSD()}.}
 
 \item{ci}{Level of confidence intervals for effect size statistic. Currently
 only applies to objects from \code{chisq.test()} or \code{oneway.test()}.}
@@ -140,6 +153,13 @@ Parameters of h-tests (correlations, t-tests, chi-squared, ...).
 \strong{For statistical models it is recommended to directly use the listed
 functions, for the full range of options they provide.}
 }
+\section{Circular tests}{
+
+The Rayleigh, Kuiper, Watson, and Rao spacing tests from
+\strong{circular} return a \code{Statistic} column. Rayleigh test results also
+include the p-value in a \code{p} column.
+}
+
 \examples{
 
 model <- cor.test(mtcars$mpg, mtcars$cyl, method = "pearson")

@@ -112,6 +112,7 @@ Suggests:
     car,
     carData,
     cgam,
+    circular,
     ClassDiscovery,
     clubSandwich,
     cluster,

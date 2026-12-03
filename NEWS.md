@@ -11,6 +11,9 @@
 
 ## Changes
 
+* `model_parameters()` supports Rayleigh, Kuiper, Watson, and Rao spacing
+  tests from *circular* (#932).
+
 * `model_parameters()` for models from *blavaan* with `standardize` no longer
   returns rows for parameters with fixed or constant standardized draws, such
   as the standardized variances of exogenous latent variables. `print()` now
