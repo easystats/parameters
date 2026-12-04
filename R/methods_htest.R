@@ -13,6 +13,12 @@
 #' @inheritParams model_parameters.aov
 #' @inherit effectsize::effectsize details
 #'
+#' @section Wilcoxon rank-sum tests:
+#'   For tests called with two vectors, `Median_Parameter1` and
+#'   `Median_Parameter2` report the group medians when the original vectors
+#'   are still available by name. This includes qualified columns such as
+#'   `data$score`.
+#'
 #' @section Circular tests:
 #'   The Rayleigh, Kuiper, Watson, and Rao spacing tests from
 #'   **circular** return a `Statistic` column. Rayleigh test results also
@@ -31,6 +37,9 @@
 #'
 #' model <- t.test(iris$Sepal.Width, mu = 1)
 #' model_parameters(model, es_type = "cohens_d")
+#'
+#' model <- wilcox.test(iris$Sepal.Length, iris$Sepal.Width, exact = FALSE)
+#' model_parameters(model)
 #'
 #' data(airquality)
 #' airquality$Month <- factor(airquality$Month, labels = month.abb[5:9])
@@ -73,6 +82,15 @@ model_parameters.htest <- function(
     verbose = verbose,
     ...
   )
+
+  if (!is.null(model$method) && startsWith(model$method, "Wilcoxon rank sum")) {
+    envir <- parent.frame()
+    medians <- .safe(.rank_sum_medians(model$data.name, envir))
+    if (!is.null(medians)) {
+      parameters$Median_Parameter1 <- medians[[1]]
+      parameters$Median_Parameter2 <- medians[[2]]
+    }
+  }
 
   # Clean up the method name for better printing
   if (!is.null(parameters$Method)) {
@@ -411,6 +429,35 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
 
   attr(out, "htest_type") <- "ranktest"
   out
+}
+
+
+#' @keywords internal
+.rank_sum_medians <- function(data_name, envir) {
+  vars <- strsplit(data_name, " and ", fixed = TRUE)[[1]]
+  symbol <- "[[:alpha:].][[:alnum:]_.]*"
+  reference <- paste0("^", symbol, "(\\$", symbol, ")?$")
+  if (length(vars) != 2L || !all(grepl(reference, vars))) {
+    return(NULL)
+  }
+
+  # Look up the recorded names without evaluating the expressions in data.name.
+  columns <- lapply(vars, function(var) {
+    path <- strsplit(var, "$", fixed = TRUE)[[1]]
+    value <- get0(path[1], envir = envir)
+    if (length(path) == 2L) {
+      if (!is.list(value)) {
+        return(NULL)
+      }
+      return(value[[path[2]]])
+    }
+    value
+  })
+  if (!all(vapply(columns, function(column) is.numeric(column) && !all(is.na(column)), logical(1)))) {
+    return(NULL)
+  }
+
+  vapply(columns, stats::median, numeric(1), na.rm = TRUE)
 }
 
 
