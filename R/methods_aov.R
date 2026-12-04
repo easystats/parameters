@@ -266,6 +266,7 @@ model_parameters.afex_aov <- function(
   include_intercept = FALSE,
   p_adjust = NULL,
   verbose = TRUE,
+  ci = NULL,
   alternative = NULL,
   ...
 ) {
