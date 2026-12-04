@@ -69,7 +69,9 @@ model_parameters.stanreg <- function(model,
       standardize <- NULL
     }
     # prior model for Bayes factors and support intervals, sampled once
-    needs_prior <- any(c("all", "bf", "bayesfactor", "bayes_factor") %in% tolower(test)) ||
+    needs_prior <- any(
+      c("all", "bf", "bayesfactor", "bayes_factor") %in% tolower(test)
+    ) ||
       "si" %in% tolower(ci_method)
     if (needs_prior && is.null(bf_prior)) {
       bf_prior <- suppressMessages(bayestestR::unupdate(model_fit))
@@ -278,7 +280,13 @@ model_parameters.stanmvreg <- function(model,
           next
         }
         out[[length(out) + 1]] <- data.frame(
-          Parameter = paste0("Cor (", term_label(terms[j]), "~", term_label(terms[k]), ")"),
+          Parameter = paste0(
+            "Cor (",
+            term_label(terms[j]),
+            "~",
+            term_label(terms[k]),
+            ")"
+          ),
           Group = group,
           Source = sigma_name(group, terms[k], terms[j]),
           Var1 = sigma_name(group, terms[j], terms[j]),
@@ -312,10 +320,10 @@ model_parameters.stanmvreg <- function(model,
   }
   ran_draws <- lapply(seq_len(nrow(ran_info)), function(i) {
     if (is.na(ran_info$Var2[i])) {
-      sqrt(draws[, , ran_info$Var1[i]])
+      sqrt(draws[,, ran_info$Var1[i]])
     } else {
-      draws[, , ran_info$Source[i]] /
-        sqrt(draws[, , ran_info$Var1[i]] * draws[, , ran_info$Var2[i]])
+      draws[,, ran_info$Source[i]] /
+        sqrt(draws[,, ran_info$Var1[i]] * draws[,, ran_info$Var2[i]])
     }
   })
   # temporary names, because labels repeat across groups
@@ -391,7 +399,11 @@ model_parameters.stanmvreg <- function(model,
       Rhat = posterior::rhat,
       ESS_tail = posterior::ess_tail,
       ESS_bulk = posterior::ess_bulk,
-      MCSE = if (identical(centrality, "mean")) posterior::mcse_mean else posterior::mcse_median
+      MCSE = if (identical(centrality, "mean")) {
+        posterior::mcse_mean
+      } else {
+        posterior::mcse_median
+      }
     )
     if ("Rhat" %in% diagnostic) {
       params$Rhat <- diag_draws$Rhat
@@ -415,7 +427,9 @@ model_parameters.stanmvreg <- function(model,
     params$CI <- NULL
   }
   if (
-    "ROPE_CI" %in% names(params) && insight::has_single_value(params$ROPE_CI, remove_na = TRUE)
+    "ROPE_CI" %in%
+      names(params) &&
+      insight::has_single_value(params$ROPE_CI, remove_na = TRUE)
   ) {
     params$ROPE_CI <- NULL
   }

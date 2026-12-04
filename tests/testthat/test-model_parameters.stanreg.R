@@ -45,12 +45,18 @@ test_that("model_parameters.stanreg, random effect SDs and correlations", {
 
   # effects = "random" returns the SD and Cor rows only, and prints
   out <- model_parameters(m, effects = "random")
-  expect_identical(out$Parameter, c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)"))
+  expect_identical(
+    out$Parameter,
+    c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)")
+  )
   expect_identical(out$Group, c("Subject", "Subject", "Subject"))
   expect_no_error(utils::capture.output(print(out)))
 
   out <- model_parameters(m, effects = "random_variance")
-  expect_identical(out$Parameter, c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)"))
+  expect_identical(
+    out$Parameter,
+    c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)")
+  )
 
   # group-level estimates and the fixed-effects default are unchanged
   out <- model_parameters(m, effects = "random", group_level = TRUE)
@@ -134,7 +140,10 @@ test_that("model_parameters.stanreg, random effect SDs for models not fit with M
     seed = 123
   ))
   out <- model_parameters(m, effects = "random")
-  expect_identical(out$Parameter, c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)"))
+  expect_identical(
+    out$Parameter,
+    c("SD (Intercept)", "SD (Days)", "Cor (Intercept~Days)")
+  )
   expect_equal(
     out$Median[2],
     stats::median(sqrt(as.data.frame(m)[["Sigma[Subject:Days,Days]"]])),
