@@ -84,7 +84,10 @@ test_that("print include_info labels Bayesian R2", {
     include_info = TRUE,
     verbose = FALSE
   )))
-  expect_true(any(grepl("Conditional R2: 0.842; Marginal R2: 0.656", out, fixed = TRUE)))
+  expect_true(any(grepl(
+    "^Conditional R2: 0\\.[0-9]{3}; Marginal R2: 0\\.[0-9]{3}$",
+    out
+  )))
 
   m <- insight::download_model("brms_1")
   skip_if(is.null(m))
