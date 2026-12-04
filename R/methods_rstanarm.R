@@ -306,7 +306,7 @@ model_parameters.stanmvreg <- function(model,
     }
   }
   out <- do.call(rbind, out)
-  model_pars <- .safe(colnames(as.matrix(model)))
+  model_pars <- .safe(names(model$stanfit))
   if (is.null(model_pars) || !all(out$Source %in% model_pars)) {
     return(NULL)
   }
