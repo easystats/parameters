@@ -60,7 +60,7 @@ test_that("model_parameters.stanreg, random effect SDs and correlations", {
 
   # group-level estimates and the fixed-effects default are unchanged
   out <- model_parameters(m, effects = "random", group_level = TRUE)
-  expect_identical(nrow(out), 36L)
+  expect_shape(out, nrow = 36L)
   expect_true(all(startsWith(out$Parameter, "b[")))
   out <- model_parameters(m)
   expect_identical(out$Parameter, c("(Intercept)", "Days"))

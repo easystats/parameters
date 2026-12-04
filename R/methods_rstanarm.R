@@ -80,7 +80,11 @@ model_parameters.stanreg <- function(model,
     # the Sigma[] parameters
     rope_fixed <- rope_random <- rope_range
     if (is.list(rope_range)) {
-      model_pars <- insight::find_parameters(model_fit, effects = "all", flatten = FALSE)
+      model_pars <- insight::find_parameters(
+        model_fit,
+        effects = "all",
+        flatten = FALSE
+      )
       n_fixed <- length(unlist(model_pars[names(model_pars) != "random"]))
       n_sigma <- length(model_pars$random)
       sigma_pos <- match(ran_info$Source, model_pars$random)
@@ -134,7 +138,12 @@ model_parameters.stanreg <- function(model,
     # filter fixed and random rows together
     if (!is.null(keep) || !is.null(drop)) {
       old_attributes <- attributes(params)
-      params <- .filter_parameters(params, keep = keep, drop = drop, verbose = verbose)
+      params <- .filter_parameters(
+        params,
+        keep = keep,
+        drop = drop,
+        verbose = verbose
+      )
       attributes(params) <- utils::modifyList(
         old_attributes,
         list(names = colnames(params), row.names = seq_len(nrow(params)))
@@ -147,11 +156,11 @@ model_parameters.stanreg <- function(model,
   if (!is.null(random_sd)) {
     # SD and Cor rows are not model parameters, so they have no cleaned names
     ran_rows <- params$Effects == "random"
-    pretty <- attr(params, "pretty_names")
-    pretty[ran_rows] <- params$Parameter[ran_rows]
-    names(pretty) <- params$Parameter
-    attr(params, "cleaned_parameters") <- pretty
-    attr(params, "pretty_names") <- pretty
+    pretty_labels <- attr(params, "pretty_names")
+    pretty_labels[ran_rows] <- params$Parameter[ran_rows]
+    names(pretty_labels) <- params$Parameter
+    attr(params, "cleaned_parameters") <- pretty_labels
+    attr(params, "pretty_names") <- pretty_labels
   }
 
   # exponentiate coefficients and SE/CI, if requested; SDs and correlations
@@ -263,34 +272,34 @@ model_parameters.stanmvreg <- function(model,
   out <- list()
   for (i in seq_along(cnms)) {
     group <- names(cnms)[i]
-    terms <- cnms[[i]]
-    for (j in seq_along(terms)) {
+    group_terms <- cnms[[i]]
+    for (j in seq_along(group_terms)) {
       out[[length(out) + 1]] <- data.frame(
-        Parameter = paste0("SD (", term_label(terms[j]), ")"),
+        Parameter = paste0("SD (", term_label(group_terms[j]), ")"),
         Group = group,
-        Source = sigma_name(group, terms[j], terms[j]),
-        Var1 = sigma_name(group, terms[j], terms[j]),
+        Source = sigma_name(group, group_terms[j], group_terms[j]),
+        Var1 = sigma_name(group, group_terms[j], group_terms[j]),
         Var2 = NA_character_,
         stringsAsFactors = FALSE
       )
     }
-    for (j in seq_along(terms)) {
-      for (k in seq_along(terms)) {
+    for (j in seq_along(group_terms)) {
+      for (k in seq_along(group_terms)) {
         if (k <= j) {
           next
         }
         out[[length(out) + 1]] <- data.frame(
           Parameter = paste0(
             "Cor (",
-            term_label(terms[j]),
+            term_label(group_terms[j]),
             "~",
-            term_label(terms[k]),
+            term_label(group_terms[k]),
             ")"
           ),
           Group = group,
-          Source = sigma_name(group, terms[k], terms[j]),
-          Var1 = sigma_name(group, terms[j], terms[j]),
-          Var2 = sigma_name(group, terms[k], terms[k]),
+          Source = sigma_name(group, group_terms[k], group_terms[j]),
+          Var1 = sigma_name(group, group_terms[j], group_terms[j]),
+          Var2 = sigma_name(group, group_terms[k], group_terms[k]),
           stringsAsFactors = FALSE
         )
       }
@@ -423,7 +432,11 @@ model_parameters.stanmvreg <- function(model,
   params$Effects <- "random"
   params$Group <- ran_info$Group
 
-  if ("CI" %in% names(params) && insight::has_single_value(params$CI, remove_na = TRUE)) {
+  if (
+    "CI" %in%
+      names(params) &&
+      insight::has_single_value(params$CI, remove_na = TRUE)
+  ) {
     params$CI <- NULL
   }
   if (
