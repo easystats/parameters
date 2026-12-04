@@ -343,4 +343,6 @@ model_parameters(model, es_type = "cramers_v")
 #> Chi2(2) | Cramer's V (adj.) | Cramers 95% CI |     p
 #> ----------------------------------------------------
 #> 8.74    |              0.46 |   [0.00, 1.00] | 0.013
+#> 
+#> One-sided effect-size CIs: upper bound fixed at [1.00].
 ```

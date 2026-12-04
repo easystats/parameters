@@ -56,11 +56,12 @@ model_parameters(
 
 - alternative:
 
-  A character string specifying the alternative hypothesis; Controls the
-  type of CI returned: `"two.sided"` (default, two-sided CI),
-  `"greater"` or `"less"` (one-sided CI). Partial matching is allowed
-  (e.g., `"g"`, `"l"`, `"two"`...). See section *One-Sided CIs* in the
-  [effectsize_CIs vignette](https://easystats.github.io/effectsize/).
+  Controls the type of confidence interval. By default, the effect-size
+  function chooses the interval direction. Use `"two.sided"` for a
+  two-sided interval, or `"greater"` or `"less"` for a one-sided
+  interval. Partial matching is allowed (e.g., `"g"`, `"l"`, `"two"`).
+  See section *One-Sided CIs* in the [effectsize_CIs
+  vignette](https://easystats.github.io/effectsize/).
 
 - p_adjust:
 
@@ -264,6 +265,7 @@ model_parameters(model, es_type = c("omega", "eta"), ci = 0.9)
 #> Residuals |               |      |             
 #> 
 #> Anova Table (Type 1 tests)
+#> One-sided CIs: upper bound fixed at [1.00].
 
 model <- anova(lm(Sepal.Length ~ Sepal.Big, data = df))
 model_parameters(model)
@@ -331,5 +333,6 @@ model_parameters(
 #> Petal.Width |       68.50 |  1 |       68.50 | 309.23 |           0.68 | [0.63, 1.00]
 #> 
 #> Anova Table (Type 1 tests)
+#> One-sided CIs: upper bound fixed at [1.00].
 # }
 ```
