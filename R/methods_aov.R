@@ -30,10 +30,10 @@
 #'   be in the same row. Default: `FALSE`.
 #' @param include_intercept Logical, if `TRUE`, includes the intercept
 #'   (`(Intercept)`) in the anova table.
-#' @param alternative A character string specifying the alternative hypothesis;
-#'   Controls the type of CI returned: `"two.sided"` (default, two-sided CI),
-#'   `"greater"` or `"less"` (one-sided CI). Partial matching is allowed
-#'   (e.g., `"g"`, `"l"`, `"two"`...). See section *One-Sided CIs* in
+#' @param alternative Controls the type of confidence interval. By default,
+#'   the effect-size function chooses the interval direction. Use `"two.sided"`
+#'   for a two-sided interval, or `"greater"` or `"less"` for a one-sided interval.
+#'   Partial matching is allowed (e.g., `"g"`, `"l"`, `"two"`). See section *One-Sided CIs* in
 #'   the [effectsize_CIs vignette](https://easystats.github.io/effectsize/).
 #' @inheritParams model_parameters.default
 #' @param ... Arguments passed to [`effectsize::effectsize()`]. For example,
@@ -164,6 +164,7 @@ model_parameters.aov <- function(
     verbose = FALSE, # we get messages for contrasts before
     ...
   )
+  effectsize_alternative <- attr(params, "effectsize_alternative", exact = TRUE)
 
   # add power, if possible
   if (isTRUE(power)) {
@@ -186,7 +187,7 @@ model_parameters.aov <- function(
     model,
     ci,
     test = test,
-    alternative = alternative,
+    alternative = effectsize_alternative,
     ...
   )
 
@@ -265,6 +266,8 @@ model_parameters.afex_aov <- function(
   include_intercept = FALSE,
   p_adjust = NULL,
   verbose = TRUE,
+  ci = NULL,
+  alternative = NULL,
   ...
 ) {
   if (inherits(model$Anova, "Anova.mlm")) {
@@ -296,6 +299,7 @@ model_parameters.afex_aov <- function(
     params = out,
     es_type = es_type,
     df_error = df_error,
+    alternative = alternative,
     verbose = verbose,
     ...
   )
@@ -306,7 +310,7 @@ model_parameters.afex_aov <- function(
     model,
     ci,
     test = NULL,
-    alternative = NULL,
+    alternative = attr(out, "effectsize_alternative", exact = TRUE),
     p_adjust = p_adjust,
     ...
   )
@@ -393,7 +397,8 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
 }
 
 
-.anova_alternative <- function(params, alternative) {
+# Format fixed bounds for ANOVA and hypothesis-test effect-size intervals.
+.anova_alternative <- function(params, alternative, label = "One-sided CIs") {
   alternative_footer <- NULL
   if (!is.null(alternative)) {
     alternative <- insight::validate_argument(
@@ -401,21 +406,20 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
       c("two.sided", "greater", "less")
     )
     if (alternative != "two.sided") {
-      ci_low <- which(endsWith(colnames(params), "CI_low"))
-      ci_high <- which(endsWith(colnames(params), "CI_high"))
-      if (length(ci_low) && length(ci_high)) {
-        bound <- if (alternative == "less") {
-          params[[ci_low[1]]][1]
-        } else {
-          params[[ci_high[1]]][1]
-        }
-        bound <- insight::format_value(bound, digits = 2)
-        side <- if (alternative == "less") "lower" else "upper"
+      side <- if (alternative == "less") "lower" else "upper"
+      suffix <- if (alternative == "less") "CI_low" else "CI_high"
+      bounds <- unlist(params[endsWith(names(params), suffix)], use.names = FALSE)
+      bounds <- unique(bounds[!is.na(bounds)])
+
+      if (length(bounds) == 1L) {
         alternative_footer <- sprintf(
-          "One-sided CIs: %s bound fixed at [%s].",
+          "%s: %s bound fixed at [%s].",
+          label,
           side,
-          bound
+          insight::format_value(bounds, digits = 2)
         )
+      } else if (length(bounds) > 1L) {
+        alternative_footer <- sprintf("%s have fixed %s bounds.", label, side)
       }
     }
   }
@@ -515,6 +519,7 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
     model$df_error <- df_error
   }
 
+  effectsize_alternative <- NULL
   # multiple effect sizes possible
   for (es in es_type) {
     fx <- effectsize::effectsize(
@@ -525,11 +530,15 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
       verbose = verbose,
       ...
     )
+    if (!is.null(fx$CI_low)) {
+      effectsize_alternative <- attr(fx, "alternative", exact = TRUE)
+    }
     params <- .add_effectsize_to_parameters(fx, params)
     # warn only once
     verbose <- FALSE
   }
 
+  attr(params, "effectsize_alternative") <- effectsize_alternative
   params
 }
 

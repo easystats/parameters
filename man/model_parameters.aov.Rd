@@ -39,10 +39,10 @@ for ANOVA-tables from mixed models. See 'Examples'. (Ignored for
 \code{es_type}. The default, \code{NULL}, will compute no confidence
 intervals. \code{ci} should be a scalar between 0 and 1.}
 
-\item{alternative}{A character string specifying the alternative hypothesis;
-Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
-\code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed
-(e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See section \emph{One-Sided CIs} in
+\item{alternative}{Controls the type of confidence interval. By default,
+the effect-size function chooses the interval direction. Use \code{"two.sided"}
+for a two-sided interval, or \code{"greater"} or \code{"less"} for a one-sided interval.
+Partial matching is allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}). See section \emph{One-Sided CIs} in
 the \href{https://easystats.github.io/effectsize/}{effectsize_CIs vignette}.}
 
 \item{p_adjust}{String value, if not \code{NULL}, indicates the method to adjust
