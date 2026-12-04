@@ -828,6 +828,15 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     return(out)
   }
 
+  effectsize_footer <- NULL
+  if (inherits(es, "effectsize_table")) {
+    effectsize_footer <- .anova_alternative(
+      es,
+      attr(es, "alternative", exact = TRUE),
+      label = "One-sided effect-size CIs"
+    )
+  }
+
   ## TODO: check if effectsize prefixes are correct @mattansb
 
   # Find correct prefix for the CI-columns based on the effect size type
@@ -884,6 +893,7 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     "method"
   )
   out <- out[col_order[col_order %in% names(out)]]
+  attr(out, "footer_text") <- effectsize_footer
   out
 }
 

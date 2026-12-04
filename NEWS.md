@@ -1,3 +1,10 @@
+# parameters (devel)
+
+## Bug fixes
+
+* ANOVA and hypothesis-test tables identify one-sided effect-size confidence
+  intervals using the direction and bounds of the computed intervals (#584).
+
 # parameters 0.31.0
 
 ## Breaking Changes
