@@ -253,32 +253,33 @@
     return(params)
   }
   attr(params, "pretty_labels") <- .format_value_labels(params, model)
-  if (identical(pretty_names, "labels") && "Group" %in% names(params)) {
-    params$Group <- .format_random_group_labels(params, model)
+  group_labels <- .find_random_group_labels(params, model)
+  if (identical(pretty_names, "labels")) {
+    params <- .label_random_groups(params, group_labels)
+  } else if (length(group_labels)) {
+    attr(params, "pretty_group_labels") <- group_labels
   }
   params
 }
 
 
-.format_random_group_labels <- function(params, model) {
-  groups <- params$Group
-  # The residual row has no grouping variable.
-  random <- which(params$Effects == "random" & groups != "Residual")
+.find_random_group_labels <- function(params, model) {
+  random <- which(params$Effects == "random" & !is.na(params$Group))
   if (!length(random)) {
-    return(groups)
+    return(NULL)
   }
 
   variables <- intersect(
-    groups[random],
+    params$Group[random],
     .safe(insight::find_random(model, flatten = TRUE))
   )
   if (!length(variables)) {
-    return(groups)
+    return(NULL)
   }
 
   model_data <- .safe(insight::get_data(model, source = "environment", verbose = FALSE))
   if (!is.data.frame(model_data)) {
-    return(groups)
+    return(NULL)
   }
 
   variable_labels <- vapply(
@@ -293,13 +294,30 @@
     },
     character(1)
   )
-  group_labels <- unname(variable_labels[as.character(groups[random])])
-  labelled <- !is.na(group_labels)
-  if (any(labelled)) {
-    groups <- as.character(groups)
-    groups[random[labelled]] <- group_labels[labelled]
+  variable_labels[!is.na(variable_labels)]
+}
+
+
+.label_random_groups <- function(params, group_labels) {
+  if (!length(group_labels)) {
+    return(params)
   }
-  groups
+
+  groups <- as.character(params$Group)
+  # A grouping variable can also be named "Residual".
+  residual <- groups == "Residual" & params$Parameter == "SD (Observations)"
+  rows <- which(params$Effects == "random" & !residual & groups %in% names(group_labels))
+  if (length(rows)) {
+    groups[rows] <- group_labels[groups[rows]]
+    params$Group <- groups
+  }
+  params
+}
+
+
+.apply_parameter_labels <- function(params) {
+  attr(params, "pretty_names") <- attr(params, "pretty_labels", exact = TRUE)
+  .label_random_groups(params, attr(params, "pretty_group_labels", exact = TRUE))
 }
 
 
