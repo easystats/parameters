@@ -1,5 +1,5 @@
 test_that("tinyplot.parameters_model works", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
   result <- model_parameters(model)
@@ -15,7 +15,7 @@ test_that("tinyplot.parameters_model works", {
 
 
 test_that("tinyplot.parameters_model keeps random effects of mixed models", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("lme4")
 
   grDevices::pdf(NULL)
@@ -41,8 +41,12 @@ test_that("tinyplot.parameters_model keeps random effects of mixed models", {
   with_mocked_bindings(
     method(...),
     tinyplot = function(x, data, facet = NULL, ymin, ymax, draw = NULL,
-                        facet.args = NULL, ...) {
-      captured <<- list(data = data, facet = facet, facet.args = facet.args)
+                        facet.args = NULL, theme = NULL, cex = NULL,
+                        lwd = NULL, ...) {
+      captured <<- list(
+        data = data, facet = facet, facet.args = facet.args,
+        theme = theme, cex = cex, lwd = lwd
+      )
       invisible(NULL)
     },
     .package = "tinyplot"
@@ -51,8 +55,67 @@ test_that("tinyplot.parameters_model keeps random effects of mixed models", {
 }
 
 
+test_that("tinyplot methods use the easystats theme by default", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
+
+  mp <- model_parameters(lm(mpg ~ wt + drat, data = mtcars))
+  grab <- function(...) .grab_tinyplot_args(tinyplot.parameters_model, ...)
+
+  expect_identical(grab(mp)$theme, "easystats")
+  expect_true("easystats" %in% tinyplot::tinytheme_list())
+  # an explicit theme wins
+  expect_identical(grab(mp, theme = "classic")$theme, "classic")
+  # a global theme is respected, and left alone so that any tweaks survive
+  tinyplot::tinytheme("clean", facet.bg = "gray90")
+  on.exit(tinyplot::tinytheme(), add = TRUE)
+  expect_null(grab(mp)$theme)
+  tinyplot::tinytheme()
+
+  model <- lm(mpg ~ wt + drat, data = mtcars)
+  sim <- simulate_parameters(model)
+  captured <- .grab_tinyplot_args(tinyplot.parameters_simulate, sim, data = model)
+  expect_identical(captured$theme, "easystats")
+})
+
+
+test_that("tinyplot.parameters_model size arguments work with themes and aliases", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
+
+  mp <- model_parameters(lm(mpg ~ wt + drat, data = mtcars))
+  grab <- function(...) .grab_tinyplot_args(tinyplot.parameters_model, ...)
+
+  # text sizes are layered on top of the theme, whichever it is (#1254)
+  expect_identical(
+    grab(mp, size_axis_text = 2, size_title = 3)$theme,
+    list(theme = "easystats", cex.main = 3, cex.axis = 2)
+  )
+  expect_identical(
+    grab(mp, size_axis_title = 2, theme = "classic")$theme,
+    list(theme = "classic", cex.lab = 2)
+  )
+  expect_identical(
+    grab(mp, size_axis_text = 2, theme = list(theme = "clean", cex.axis = 1))$theme,
+    list(theme = "clean", cex.axis = 2)
+  )
+
+  # size_point and size_line are aliases for cex and lwd
+  captured <- grab(mp, size_point = 3, size_line = 2)
+  expect_identical(captured$cex, 3)
+  expect_identical(captured$lwd, 2)
+  # ...but the tinyplot argument wins, with a message
+  expect_message(captured <- grab(mp, size_point = 3, cex = 0.5), "Using `cex`")
+  expect_identical(captured$cex, 0.5)
+  # and text sizes are unaffected by `cex` (#1254)
+  expect_message(
+    captured <- grab(mp, size_axis_text = 2, size_point = 3, cex = 0.5),
+    "Using `cex`"
+  )
+  expect_identical(captured$theme, list(theme = "easystats", cex.axis = 2))
+})
+
+
 test_that("tinyplot.parameters_model gives variance components their own facet", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
 
@@ -108,7 +171,7 @@ test_that("tinyplot.parameters_model gives variance components their own facet",
 
 
 test_that("tinyplot.parameters_model subsets on effects and components", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("glmmTMB")
 
   grab <- function(...) .grab_tinyplot_args(tinyplot.parameters_model, ...)
@@ -141,7 +204,7 @@ test_that("tinyplot.parameters_model subsets on effects and components", {
 
 
 test_that("tinyplot.parameters_model only disambiguates labels within a facet", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
 
@@ -178,7 +241,7 @@ test_that("tinyplot.parameters_model only disambiguates labels within a facet", 
 
 
 test_that("tinyplot.parameters_model facets over components", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("MASS")
 
   grDevices::pdf(NULL)
@@ -200,7 +263,7 @@ test_that("tinyplot.parameters_model facets over components", {
 
 
 test_that("tinyplot.parameters_model facets over zero-inflation components", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("pscl")
 
   grDevices::pdf(NULL)
@@ -221,7 +284,7 @@ test_that("tinyplot.parameters_model facets over zero-inflation components", {
 
 
 test_that("tinyplot.parameters_model show_intercept works", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -236,7 +299,7 @@ test_that("tinyplot.parameters_model show_intercept works", {
 
 
 test_that("tinyplot.parameters_model handles exponentiated coefficients", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -252,7 +315,7 @@ test_that("tinyplot.parameters_model handles exponentiated coefficients", {
 
 
 test_that("tinyplot.parameters_model handles special models", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("nnet")
   skip_if_not_installed("MASS")
 
@@ -272,7 +335,7 @@ test_that("tinyplot.parameters_model handles special models", {
 
 
 test_that("tinyplot.parameters_model ignores reserved arguments", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -285,7 +348,7 @@ test_that("tinyplot.parameters_model ignores reserved arguments", {
 
 
 test_that("tinyplot.parameters_model errors on unplottable objects", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -307,7 +370,7 @@ test_that("tinyplot.parameters_model errors on unplottable objects", {
 
 
 test_that("tinyplot.parameters_simulate works", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -324,7 +387,7 @@ test_that("tinyplot.parameters_simulate works", {
 
 
 test_that("tinyplot.parameters_simulate supports all plot types", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -344,7 +407,7 @@ test_that("tinyplot.parameters_simulate supports all plot types", {
 
 
 test_that("tinyplot.parameters_simulate arguments work", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -374,7 +437,7 @@ test_that("tinyplot.parameters_simulate arguments work", {
 
 
 test_that("tinyplot.parameters_simulate extends the estimate axis to zero", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   set.seed(123)
   # scaled up so every simulated draw is far from zero, and `zero = TRUE` has
@@ -400,7 +463,7 @@ test_that("tinyplot.parameters_simulate extends the estimate axis to zero", {
 
 
 test_that("tinyplot.parameters_simulate errors when the model does not match", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
   grDevices::pdf(NULL)
   on.exit(grDevices::dev.off())
@@ -419,7 +482,7 @@ test_that("tinyplot.parameters_simulate errors when the model does not match", {
 
 
 test_that("tinyplot.parameters_simulate handles multiple components", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("glmmTMB")
 
   grDevices::pdf(NULL)
@@ -463,7 +526,7 @@ test_that("tinyplot.parameters_simulate handles multiple components", {
 
 
 test_that("tinyplot.parameters_simulate handles multinomial models", {
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("nnet")
 
   grDevices::pdf(NULL)
@@ -478,7 +541,7 @@ test_that("tinyplot.parameters_simulate handles multinomial models", {
 
 test_that("tinyplot.parameters_model snapshots", {
   skip_on_cran()
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("vdiffr")
 
   model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
@@ -510,7 +573,7 @@ test_that("tinyplot.parameters_model snapshots", {
 
 test_that("tinyplot.parameters_model snapshots for multiple components", {
   skip_on_cran()
-  skip_if_not_installed("tinyplot", minimum_version = "0.7.0.99")
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("vdiffr")
   skip_if_not_installed("MASS")
 

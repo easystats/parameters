@@ -17,7 +17,20 @@
   `simulate_parameters()`), which draws the distribution of the simulated draws
   as density, ridgeline, violin, boxplot or jitter plots.
 
+* New `"easystats"` *tinyplot* theme, registered when *parameters* is loaded,
+  and used by default by its `tinyplot()` methods (unless the user has set
+  their own theme globally via `tinyplot::tinytheme()`). Pass `theme` to use a
+  different one.
+
 * These methods require *tinyplot* 0.8.0 or later.
+
+## Breaking changes
+
+* The `size_title`, `size_axis_title` and `size_axis_text` arguments of the
+  `tinyplot()` method for `parameters_model` objects are now applied on top of
+  the plot theme, so they no longer silently stop working when a `theme` is
+  given. `size_point` and `size_line` are now strict aliases of `cex` and
+  `lwd`: if both are supplied, `cex`/`lwd` win, with a message (#1254).
 
 ## Bug fixes
 

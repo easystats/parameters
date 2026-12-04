@@ -30,12 +30,22 @@
 #' above.
 #' @param xlab,ylab the title labels for axes. Set to `NA` to remove. Again,
 #' recall that the axes will appear flipped by default (above).
+#' @param size_point,size_line Aliases for the `cex` (point size) and `lwd`
+#' (line width) arguments of [`tinyplot::tinyplot()`], kept for consistency with
+#' the *see* plotting methods. If both an alias and its `tinyplot` equivalent
+#' are supplied, the latter takes precedence (with a message).
+#' @param size_title,size_axis_title,size_axis_text Text size multipliers for
+#' the plot title, axis titles and axis (tick) labels, respectively. These are
+#' passed on as the `cex.main`, `cex.lab` and `cex.axis` parameters of the plot
+#' `theme` (see below), so they apply on top of whichever theme is in use.
+#' @param theme A [`tinyplot::tinytheme()`] name or list. Defaults to the
+#' `"easystats"` theme, unless a global theme has already been set via
+#' `tinytheme()`, in which case that one is respected. Use `theme = "default"` to
+#' opt out of any theming. See Details.
 #' @param ... Other arguments passed to [`tinyplot::tinyplot()`] such as
-#' `theme`, `palette`, etc. Note that the `data`, `ymin`, `ymax` and `facet`
+#' `palette`, `main`, etc. Note that the `data`, `ymin`, `ymax` and `facet`
 #' arguments are reserved by this method and will be ignored (with a message)
 #' if supplied.
-#'
-#' @inheritParams modelbased::tinyplot.estimate_means
 #'
 #' @details Coefficients are drawn as a point with a range, so rows that have no
 #' confidence interval bounds cannot be drawn and are silently dropped by
@@ -54,7 +64,15 @@
 #' `effects` to restrict the plot to a single panel's worth of parameters
 #' instead.
 #'
-#' This method requires *tinyplot* version 0.7.0.99 or later.
+#' @section Theme:
+#' Loading *parameters* registers a dedicated `"easystats"`
+#' [`tinyplot::tinytheme()`]. It is based on the `"float"` theme, with boxed
+#' facet strips and a `"Tableau 10"` palette, and is used by default by the
+#' `tinyplot()` methods of this package. It can also be set globally for all
+#' plots, i.e. `tinytheme("easystats")`, or tweaked further, e.g.
+#' `tinytheme("easystats", cex.axis = 1.2)`.
+#'
+#' This method requires *tinyplot* version 0.8.0 or later.
 #'
 #' @return The input `x`, invisibly. The function is called for its side
 #' effect of drawing a plot.
@@ -62,10 +80,9 @@
 #' @seealso The `plot` method for `parameters_model` objects, provided by the
 #' *see* package, for `ggplot2` based plots.
 #'
-#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)
+#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.8.0", quietly = TRUE)
 #' \donttest{
 #' library(tinyplot)
-#' tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 #' data(mtcars)
 #'
 #' mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
@@ -102,8 +119,13 @@
 #'   plt(res_polr, component = "beta")
 #' }
 #'
-#' # reset theme to default
-#' tinytheme()
+#' # the "easystats" theme is used by default; pass any other theme instead, or
+#' # set one globally via tinytheme()
+#' plt(res_lm, theme = "classic")
+#' plt(res_lm, theme = "default")
+#'
+#' # text and point sizes can be adjusted on top of any theme
+#' plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean")
 #' }
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_model <- function(
@@ -124,13 +146,24 @@ tinyplot.parameters_model <- function(
   size_axis_text = NULL,
   size_point = NULL,
   size_line = NULL,
+  theme = NULL,
   ...
 ) {
-  insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99")
+  insight::check_if_installed("tinyplot", minimum_version = "0.8.0")
 
   out <- as.data.frame(x)
   type <- match.arg(type)
   dots <- list(...)
+
+  # `size_point`/`size_line` are aliases for `cex`/`lwd`; the text sizes are
+  # folded into the theme, so that they survive any theme the user picks
+  dots <- .tinyplot_alias(dots, cex = size_point, lwd = size_line)
+  theme <- .tinyplot_theme(
+    theme,
+    cex.main = size_title,
+    cex.lab = size_axis_title,
+    cex.axis = size_axis_text
+  )
 
   # these arguments are fixed by this method, remove them from dots
   reserved <- intersect(c("data", "ymin", "ymax", "facet"), names(dots))
@@ -278,36 +311,11 @@ tinyplot.parameters_model <- function(
       xlim = xlim,
       ylim = ylim,
       xlab = xlab,
-      ylab = ylab
+      ylab = ylab,
+      theme = theme
     ),
     dots
   )
-
-  # geom sizes -------------------------------
-
-  if (is.null(dots$cex) && !is.null(size_point)) {
-    plot_args$cex <- size_point
-  }
-
-  if (is.null(dots$lwd) && !is.null(size_line)) {
-    plot_args$lwd <- size_line
-  }
-
-  # set text sizes --------------------------------
-
-  text_sizes <- insight::compact_list(list(
-    cex.axis = size_axis_text,
-    cex.main = size_title,
-    cex.lab = size_axis_title
-  ))
-
-  if (!is.null(text_sizes) && length(text_sizes)) {
-    old_pars <- graphics::par(text_sizes)
-    on.exit(graphics::par(old_pars), add = TRUE)
-  }
-
-  # plotting --------------------------------------
-
   do.call(tinyplot::tinyplot, plot_args)
 
   invisible(x)
@@ -356,8 +364,9 @@ tinyplot.parameters_model <- function(
 #' @param xlab,ylab the title labels for axes. Set to `NA` to remove. The axis
 #' holding the estimate is labelled by the coefficient type (e.g. `"Odds Ratio"`)
 #' unless overridden here.
-#' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g. `theme`
-#' or `palette`. User-supplied `facet.args` are merged with the defaults set by
+#' @inheritParams tinyplot.parameters_model
+#' @param ... Other arguments passed to [`tinyplot::tinyplot()`], e.g.
+#' `palette` or `main`. User-supplied `facet.args` are merged with the defaults set by
 #' this method. Note that the `data`, `ymin`, `ymax` and `facet` arguments are
 #' reserved by this method and will be ignored (with a message) if supplied.
 #'
@@ -367,7 +376,8 @@ tinyplot.parameters_model <- function(
 #' recover them. The original model is looked up from the `object_name`
 #' attribute of `x`; pass it via `data` if it cannot be found.
 #'
-#' This method requires *tinyplot* version 0.7.0.99 or later.
+#' This method requires *tinyplot* version 0.8.0 or later. See
+#' [`tinyplot.parameters_model()`] for the default `"easystats"` theme.
 #'
 #' @return The input `x`, invisibly. The function is called for its side
 #' effect of drawing a plot.
@@ -375,7 +385,7 @@ tinyplot.parameters_model <- function(
 #' @seealso The `plot` method for `parameters_simulate` objects, provided by the
 #' *see* package, for `ggplot2` based plots.
 #'
-#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)
+#' @examplesIf insight::check_if_installed("tinyplot", minimum_version = "0.8.0", quietly = TRUE)
 #' \donttest{
 #' library(tinyplot)
 #' data(mtcars)
@@ -429,10 +439,12 @@ tinyplot.parameters_simulate <- function(
   ylim = NULL,
   xlab = NULL,
   ylab = NULL,
+  theme = NULL,
   ...
 ) {
-  insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99")
+  insight::check_if_installed("tinyplot", minimum_version = "0.8.0")
   dots <- list(...)
+  theme <- .tinyplot_theme(theme)
 
   # these arguments are fixed by this method, remove them from dots
   reserved <- intersect(c("data", "ymin", "ymax", "facet"), names(dots))
@@ -602,13 +614,85 @@ tinyplot.parameters_simulate <- function(
       xlim = xlim,
       ylim = ylim,
       xlab = xlab,
-      ylab = ylab
+      ylab = ylab,
+      theme = theme
     ),
     dots
   )
   do.call(tinyplot::tinyplot, plot_args)
 
   invisible(x)
+}
+
+
+# theme helpers ---------------------------------------------------------------
+
+# the house style for the tinyplot methods, registered with tinyplot (see
+# `.onLoad()`) so that users can also set it globally via `tinytheme("easystats")`
+#' @keywords internal
+.register_tinytheme <- function(...) {
+  tinyplot::tinytheme_register(
+    "easystats",
+    theme = "float",
+    facet.bg = NULL,
+    facet.border = "black",
+    palette.qualitative = "Tableau 10"
+  )
+  invisible(NULL)
+}
+
+
+# resolve the theme to pass on to `tinyplot()`: the user's choice, else ours,
+# unless a global theme is already set. extra theme parameters in `...` (e.g.
+# `cex.axis`) are layered on top of whichever theme that is, which `tinyplot()`
+# supports by passing a list to its `theme` argument.
+#' @keywords internal
+.tinyplot_theme <- function(theme = NULL, ...) {
+  extra <- insight::compact_list(list(...))
+  if (is.null(theme)) {
+    current <- tinyplot::tinytheme_get()
+    if (identical(current, "default")) {
+      # registration is cheap and idempotent, and guards against tinyplot having
+      # been loaded in a way that bypassed our load hook
+      .register_tinytheme()
+      theme <- "easystats"
+    } else if (length(extra)) {
+      # `tinytheme_get()` only knows the name of the global theme, so any tweaks
+      # the user made to it are lost for this one plot. leaving the theme alone
+      # (`NULL`) avoids that, but we need a theme to carry the extra parameters.
+      theme <- current
+    } else {
+      return(NULL)
+    }
+  }
+  if (!length(extra)) {
+    return(theme)
+  }
+  if (is.list(theme)) {
+    utils::modifyList(theme, extra)
+  } else {
+    c(list(theme = theme), extra)
+  }
+}
+
+
+# fill in tinyplot arguments in `dots` from their aliases in `...`, e.g.
+# `cex = size_point`. the tinyplot argument wins if both are given.
+#' @keywords internal
+.tinyplot_alias <- function(dots, ...) {
+  aliases <- list(...)
+  arg_names <- c(cex = "size_point", lwd = "size_line")
+  for (i in names(aliases)) {
+    if (is.null(aliases[[i]])) next
+    if (is.null(dots[[i]])) {
+      dots[[i]] <- aliases[[i]]
+    } else {
+      insight::format_alert(paste0(
+        "Both `", i, "` and `", arg_names[[i]], "` were supplied. Using `", i, "`."
+      ))
+    }
+  }
+  dots
 }
 
 

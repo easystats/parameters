@@ -22,6 +22,7 @@
   size_axis_text = NULL,
   size_point = NULL,
   size_line = NULL,
+  theme = NULL,
   ...
 )
 }
@@ -58,19 +59,23 @@ above.}
 \item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. Again,
 recall that the axes will appear flipped by default (above).}
 
-\item{size_title, size_axis_title, size_axis_text}{Numeric, set the size of
-plot title, axis title or axis labels. If not \code{NULL}, \code{par()} is called
-temporarily to set \code{cex.main}, \code{cex.axis} and \code{cex.lab}. The original values
-are restored afterwards. The default size is \code{1}. Larger values increase text
-sizes and vice versa.}
+\item{size_title, size_axis_title, size_axis_text}{Text size multipliers for
+the plot title, axis titles and axis (tick) labels, respectively. These are
+passed on as the \code{cex.main}, \code{cex.lab} and \code{cex.axis} parameters of the plot
+\code{theme} (see below), so they apply on top of whichever theme is in use.}
 
-\item{size_point, size_line}{Size of points and lines in the plot. Default is
-\code{1}. Larger values increase point/line sizes and vice versa. If argument
-\code{cex} is used, \code{size_point} will be ignored. Same for argument \code{lwd}, which
-overrides \code{size_line}.}
+\item{size_point, size_line}{Aliases for the \code{cex} (point size) and \code{lwd}
+(line width) arguments of \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, kept for consistency with
+the \emph{see} plotting methods. If both an alias and its \code{tinyplot} equivalent
+are supplied, the latter takes precedence (with a message).}
+
+\item{theme}{A \code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}} name or list. Defaults to the
+\code{"easystats"} theme, unless a global theme has already been set via
+\code{tinytheme()}, in which case that one is respected. Use \code{theme = "default"} to
+opt out of any theming. See Details.}
 
 \item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} such as
-\code{theme}, \code{palette}, etc. Note that the \code{data}, \code{ymin}, \code{ymax} and \code{facet}
+\code{palette}, \code{main}, etc. Note that the \code{data}, \code{ymin}, \code{ymax} and \code{facet}
 arguments are reserved by this method and will be ignored (with a message)
 if supplied.}
 }
@@ -102,14 +107,23 @@ stacked in a single column. Each panel is scaled independently, and the strip
 labels use the same wording as the equivalent \emph{see} plot. Use \code{component} and
 \code{effects} to restrict the plot to a single panel's worth of parameters
 instead.
-
-This method requires \emph{tinyplot} version 0.7.0.99 or later.
 }
+\section{Theme}{
+
+Loading \emph{parameters} registers a dedicated \code{"easystats"}
+\code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}}. It is based on the \code{"float"} theme, with boxed
+facet strips and a \code{"Tableau 10"} palette, and is used by default by the
+\code{tinyplot()} methods of this package. It can also be set globally for all
+plots, i.e. \code{tinytheme("easystats")}, or tweaked further, e.g.
+\code{tinytheme("easystats", cex.axis = 1.2)}.
+
+This method requires \emph{tinyplot} version 0.8.0 or later.
+}
+
 \examples{
-\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.8.0", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 library(tinyplot)
-tinytheme("classic", facet.bg = "gray95", facet.border = NA) # plot theme
 data(mtcars)
 
 mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
@@ -146,8 +160,13 @@ if (require(MASS)) {
   plt(res_polr, component = "beta")
 }
 
-# reset theme to default
-tinytheme()
+# the "easystats" theme is used by default; pass any other theme instead, or
+# set one globally via tinytheme()
+plt(res_lm, theme = "classic")
+plt(res_lm, theme = "default")
+
+# text and point sizes can be adjusted on top of any theme
+plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean")
 }
 \dontshow{\}) # examplesIf}
 }

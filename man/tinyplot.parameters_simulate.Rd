@@ -15,6 +15,7 @@
   ylim = NULL,
   xlab = NULL,
   ylab = NULL,
+  theme = NULL,
   ...
 )
 }
@@ -64,8 +65,13 @@ but the y-axis for the \code{"violin"}, \code{"boxplot"} and \code{"jitter"} typ
 holding the estimate is labelled by the coefficient type (e.g. \code{"Odds Ratio"})
 unless overridden here.}
 
-\item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, e.g. \code{theme}
-or \code{palette}. User-supplied \code{facet.args} are merged with the defaults set by
+\item{theme}{A \code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}} name or list. Defaults to the
+\code{"easystats"} theme, unless a global theme has already been set via
+\code{tinytheme()}, in which case that one is respected. Use \code{theme = "default"} to
+opt out of any theming. See Details.}
+
+\item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, e.g.
+\code{palette} or \code{main}. User-supplied \code{facet.args} are merged with the defaults set by
 this method. Note that the \code{data}, \code{ymin}, \code{ymax} and \code{facet} arguments are
 reserved by this method and will be ignored (with a message) if supplied.}
 }
@@ -87,10 +93,11 @@ draws, this method re-runs \code{\link[=simulate_model]{simulate_model()}} on th
 recover them. The original model is looked up from the \code{object_name}
 attribute of \code{x}; pass it via \code{data} if it cannot be found.
 
-This method requires \emph{tinyplot} version 0.7.0.99 or later.
+This method requires \emph{tinyplot} version 0.8.0 or later. See
+\code{\link[=tinyplot.parameters_model]{tinyplot.parameters_model()}} for the default \code{"easystats"} theme.
 }
 \examples{
-\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0.99", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.8.0", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 library(tinyplot)
 data(mtcars)
