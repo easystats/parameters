@@ -1,5 +1,10 @@
 # parameters (devel)
 
+## Changes
+
+* `model_parameters()` reports group medians for Wilcoxon rank-sum tests
+  when the two original input vectors are still available by name (#492).
+
 ## Bug fixes
 
 * ANOVA and hypothesis-test tables identify one-sided effect-size confidence

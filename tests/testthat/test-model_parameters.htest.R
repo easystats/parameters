@@ -42,6 +42,47 @@ test_that("model_parameters.htest", {
   expect_equal(params$Difference, 2.0573, tolerance = 0.05)
 })
 
+test_that("Wilcoxon rank-sum tests report recoverable group medians", {
+  x <- c(1, 3, 5, NA)
+  y <- c(10, 20, 30, 40)
+  test <- wilcox.test(x, y)
+  out <- model_parameters(test)
+
+  expect_identical(out$Median_Parameter1, 3)
+  expect_identical(out$Median_Parameter2, 25)
+  expect_identical(out$W, unname(test$statistic))
+  expect_identical(out$p, test$p.value)
+
+  iris_test <- wilcox.test(iris$Sepal.Length, iris$Sepal.Width, exact = FALSE)
+  out <- model_parameters(iris_test, es_type = "rank_biserial")
+  expect_identical(out$Median_Parameter1, median(iris$Sepal.Length))
+  expect_identical(out$Median_Parameter2, median(iris$Sepal.Width))
+  expect_true("r_rank_biserial" %in% names(out))
+})
+
+
+test_that("Wilcoxon medians are omitted when formula subsets cannot be recovered", {
+  example <- data.frame(
+    score = c(1, 3, 5, NA, 10, 20, 30, 40),
+    group = factor(rep(c("A", "B"), each = 4), levels = c("unused", "B", "A"))
+  )
+  out <- model_parameters(wilcox.test(example$score ~ example$group, subset = 2:7))
+
+  expect_named(out, c("Parameter1", "Parameter2", "W", "p", "Method", "Alternative"))
+})
+
+
+test_that("Wilcoxon medians are omitted when input vectors cannot be recovered", {
+  test <- local({
+    unseen_x <- c(1, 3, 5)
+    unseen_y <- c(10, 20, 30, 40)
+    wilcox.test(unseen_x, unseen_y)
+  })
+
+  expect_named(model_parameters(test), c("Parameter1", "Parameter2", "W", "p", "Method", "Alternative"))
+})
+
+
 test_that("model_parameters.htest, rank correlations keep a CI the htest object carries", {
   set.seed(1986)
   ht <- cor.test(rnorm(50), rnorm(50), method = "spearman")
