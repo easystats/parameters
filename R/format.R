@@ -587,7 +587,11 @@ format.parameters_sem <- function(
   }
 
   if (
-    "p" %in% colnames(x) && isTRUE(verbose) && !is.null(p_adjust) && p_adjust != "none"
+    "p" %in%
+      colnames(x) &&
+      isTRUE(verbose) &&
+      !is.null(p_adjust) &&
+      tolower(p_adjust) != "none"
   ) {
     footer <- .add_footer_text(
       footer,
@@ -698,9 +702,26 @@ format.parameters_sem <- function(
     return(footer)
   }
 
+  # r2_bayes() returns unnamed values, so we label them from their element
+  # names, with the labels r2_bayes() gives its draws
+  r2_names <- names(r2)
+  if (is.null(r2_names)) {
+    r2_names <- rep("", length(r2))
+  }
+  has_marginal <- any(endsWith(r2_names, "_marginal"))
   rsq <- .safe(paste(
-    unlist(lapply(r2, function(i) {
-      paste0(attributes(i)$names, ": ", insight::format_value(i, digits = digits))
+    unlist(lapply(seq_along(r2), function(i) {
+      label <- attributes(r2[[i]])$names
+      if (is.null(label)) {
+        label <- if (endsWith(r2_names[i], "_marginal")) {
+          "Marginal R2"
+        } else if (has_marginal) {
+          "Conditional R2"
+        } else {
+          "R2"
+        }
+      }
+      paste0(label, ": ", insight::format_value(r2[[i]], digits = digits))
     })),
     collapse = "; "
   ))
@@ -865,7 +886,8 @@ format.parameters_sem <- function(
   show_re_msg <- (identical(model_class, "glmmTMB") &&
     (!string_method %in% c("Wald z-", "Wald normal") ||
       !ci_method %in% c("wald", "normal"))) ||
-    ((identical(model_class, "lmerMod") || identical(model_class, "glmerMod")) &&
+    (length(model_class) == 1L &&
+      model_class %in% c("lmerMod", "lmerModLmerTest", "glmerMod") &&
       !ci_method %in% c("wald", "normal", "profile", "boot"))
 
   if (

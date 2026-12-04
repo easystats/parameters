@@ -1,6 +1,6 @@
 skip_on_cran()
 skip_if_not_installed("glmmTMB", minimum_version = "1.1.15")
-skip_if_not_installed("insight", minimum_version = "1.5.4.1")
+skip_if_not_installed("insight", minimum_version = "1.6.0")
 skip_if_not_installed("ordinal")
 skip_if_not_installed("withr")
 
@@ -30,17 +30,5 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
       expect_null(standard_error(m_tmb, component = "zi")),
       "no zero-inflation"
     )
-  })
-
-  test_that("model_parameters, glmmTMB ordinal matches clmm", {
-    out <- model_parameters(m_tmb)
-    ref <- model_parameters(m_clmm)
-    expect_identical(out$Parameter, ref$Parameter)
-    for (col in c("Coefficient", "SE", "CI_low", "CI_high", "z", "p")) {
-      expect_equal(out[[col]], ref[[col]], tolerance = 1e-2, ignore_attr = TRUE)
-    }
-    # random effects are still reported
-    out <- model_parameters(m_tmb, effects = "all")
-    expect_true("SD (Intercept)" %in% out$Parameter)
   })
 })

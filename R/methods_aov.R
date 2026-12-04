@@ -4,8 +4,8 @@
 
 #' Parameters from ANOVAs
 #'
-#' @param model Object of class [aov()], [anova()], `aovlist`, `Gam`,
-#'   [manova()], `Anova.mlm`, `afex_aov` or `maov`.
+#' @param model Object of class [`stats::aov()`], [`stats::anova()`], `aovlist`,
+#'   `Gam`, [manova()], `Anova.mlm`, `afex_aov` or `maov`.
 #' @param es_type The effect size of interest. Not that possibly not all
 #'   effect sizes are applicable to the model object. See 'Details'. For Anova
 #'   models, can also be a character vector with multiple effect size names.
@@ -30,10 +30,10 @@
 #'   be in the same row. Default: `FALSE`.
 #' @param include_intercept Logical, if `TRUE`, includes the intercept
 #'   (`(Intercept)`) in the anova table.
-#' @param alternative A character string specifying the alternative hypothesis;
-#'   Controls the type of CI returned: `"two.sided"` (default, two-sided CI),
-#'   `"greater"` or `"less"` (one-sided CI). Partial matching is allowed
-#'   (e.g., `"g"`, `"l"`, `"two"`...). See section *One-Sided CIs* in
+#' @param alternative Controls the type of confidence interval. By default,
+#'   the effect-size function chooses the interval direction. Use `"two.sided"`
+#'   for a two-sided interval, or `"greater"` or `"less"` for a one-sided interval.
+#'   Partial matching is allowed (e.g., `"g"`, `"l"`, `"two"`). See section *One-Sided CIs* in
 #'   the [effectsize_CIs vignette](https://easystats.github.io/effectsize/).
 #' @inheritParams model_parameters.default
 #' @param ... Arguments passed to [`effectsize::effectsize()`]. For example,
@@ -98,21 +98,23 @@
 #' )
 #' }
 #' @export
-model_parameters.aov <- function(model,
-                                 type = NULL,
-                                 df_error = NULL,
-                                 ci = NULL,
-                                 alternative = NULL,
-                                 p_adjust = NULL,
-                                 test = NULL,
-                                 power = FALSE,
-                                 es_type = NULL,
-                                 keep = NULL,
-                                 drop = NULL,
-                                 include_intercept = FALSE,
-                                 table_wide = FALSE,
-                                 verbose = TRUE,
-                                 ...) {
+model_parameters.aov <- function(
+  model,
+  type = NULL,
+  df_error = NULL,
+  ci = NULL,
+  alternative = NULL,
+  p_adjust = NULL,
+  test = NULL,
+  power = FALSE,
+  es_type = NULL,
+  keep = NULL,
+  drop = NULL,
+  include_intercept = FALSE,
+  table_wide = FALSE,
+  verbose = TRUE,
+  ...
+) {
   # save model object, for later checks
   original_model <- model
   object_name <- insight::safe_deparse_symbol(substitute(model))
@@ -121,7 +123,9 @@ model_parameters.aov <- function(model,
     if (requireNamespace("car", quietly = TRUE)) {
       model <- car::Anova(model, type = type)
     } else {
-      insight::format_warning("Package {.pkg car} required for type-2 or type-3 Anova. Defaulting to type-1.")
+      insight::format_warning(
+        "Package {.pkg car} required for type-2 or type-3 Anova. Defaulting to type-1."
+      )
     }
   }
 
@@ -160,6 +164,7 @@ model_parameters.aov <- function(model,
     verbose = FALSE, # we get messages for contrasts before
     ...
   )
+  effectsize_alternative <- attr(params, "effectsize_alternative", exact = TRUE)
 
   # add power, if possible
   if (isTRUE(power)) {
@@ -168,11 +173,7 @@ model_parameters.aov <- function(model,
 
   # filter parameters
   if (!is.null(keep) || !is.null(drop)) {
-    params <- .filter_parameters(params,
-      keep = keep,
-      drop = drop,
-      verbose = verbose
-    )
+    params <- .filter_parameters(params, keep = keep, drop = drop, verbose = verbose)
   }
 
   # wide or long?
@@ -181,7 +182,14 @@ model_parameters.aov <- function(model,
   }
 
   # add attributes
-  params <- .add_anova_attributes(params, model, ci, test = test, alternative = alternative, ...)
+  params <- .add_anova_attributes(
+    params,
+    model,
+    ci,
+    test = test,
+    alternative = effectsize_alternative,
+    ...
+  )
 
   class(params) <- c("parameters_model", "see_parameters_model", class(params))
   attr(params, "object_name") <- object_name
@@ -193,10 +201,7 @@ model_parameters.aov <- function(model,
 standard_error.aov <- function(model, ...) {
   params <- model_parameters(model)
 
-  .data_frame(
-    Parameter = params$Parameter,
-    SE = params$SE
-  )
+  .data_frame(Parameter = params$Parameter, SE = params$SE)
 }
 
 
@@ -220,10 +225,7 @@ p_value.aov <- function(model, ...) {
     return(NA)
   }
 
-  .data_frame(
-    Parameter = params$Parameter,
-    p = params$p
-  )
+  .data_frame(Parameter = params$Parameter, p = params$p)
 }
 
 
@@ -254,16 +256,20 @@ model_parameters.aovlist <- model_parameters.aov
 # .afex_aov  ------
 
 #' @export
-model_parameters.afex_aov <- function(model,
-                                      es_type = NULL,
-                                      df_error = NULL,
-                                      type = NULL,
-                                      keep = NULL,
-                                      drop = NULL,
-                                      include_intercept = FALSE,
-                                      p_adjust = NULL,
-                                      verbose = TRUE,
-                                      ...) {
+model_parameters.afex_aov <- function(
+  model,
+  es_type = NULL,
+  df_error = NULL,
+  type = NULL,
+  keep = NULL,
+  drop = NULL,
+  include_intercept = FALSE,
+  p_adjust = NULL,
+  verbose = TRUE,
+  ci = NULL,
+  alternative = NULL,
+  ...
+) {
   if (inherits(model$Anova, "Anova.mlm")) {
     params <- model$anova_table
     with_df_and_p <- summary(model$Anova)$univariate.tests
@@ -293,6 +299,7 @@ model_parameters.afex_aov <- function(model,
     params = out,
     es_type = es_type,
     df_error = df_error,
+    alternative = alternative,
     verbose = verbose,
     ...
   )
@@ -303,18 +310,14 @@ model_parameters.afex_aov <- function(model,
     model,
     ci,
     test = NULL,
-    alternative = NULL,
+    alternative = attr(out, "effectsize_alternative", exact = TRUE),
     p_adjust = p_adjust,
     ...
   )
 
   # filter parameters
   if (!is.null(keep) || !is.null(drop)) {
-    out <- .filter_parameters(out,
-      keep = keep,
-      drop = drop,
-      verbose = verbose
-    )
+    out <- .filter_parameters(out, keep = keep, drop = drop, verbose = verbose)
   }
 
   if (!"Method" %in% names(out)) {
@@ -353,15 +356,7 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
         return(type)
       }
       # nolint start
-      switch(type,
-        `1` = ,
-        `I` = 1,
-        `2` = ,
-        `II` = 2,
-        `3` = ,
-        `III` = 3,
-        1
-      )
+      switch(type, `1` = , `I` = 1, `2` = , `II` = 2, `3` = , `III` = 3, 1)
       # nolint end
     }
 
@@ -375,11 +370,23 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
     } else if (!is.null(attr(model, "heading"))) {
       heading <- attr(model, "heading")[1]
       if (grepl("(.*)Type (.*) Wald(.*)", heading)) {
-        type <- type_to_numeric(insight::trim_ws(gsub("(.*)Type (.*) Wald(.*)", "\\2", heading)))
+        type <- type_to_numeric(insight::trim_ws(gsub(
+          "(.*)Type (.*) Wald(.*)",
+          "\\2",
+          heading
+        )))
       } else if (grepl("Type (.*) Analysis(.*)", heading)) {
-        type <- type_to_numeric(insight::trim_ws(gsub("Type (.*) Analysis(.*)", "\\1", heading)))
+        type <- type_to_numeric(insight::trim_ws(gsub(
+          "Type (.*) Analysis(.*)",
+          "\\1",
+          heading
+        )))
       } else if (grepl("(.*)Type (.*) tests(.*)", heading)) {
-        type <- type_to_numeric(insight::trim_ws(gsub("(.*)Type (.*) tests(.*)", "\\2", heading)))
+        type <- type_to_numeric(insight::trim_ws(gsub(
+          "(.*)Type (.*) tests(.*)",
+          "\\2",
+          heading
+        )))
       }
     } else if ("type" %in% names(model) && !is.null(model$type)) {
       type <- type_to_numeric(model$type)
@@ -390,7 +397,8 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
 }
 
 
-.anova_alternative <- function(params, alternative) {
+# Format fixed bounds for ANOVA and hypothesis-test effect-size intervals.
+.anova_alternative <- function(params, alternative, label = "One-sided CIs") {
   alternative_footer <- NULL
   if (!is.null(alternative)) {
     alternative <- insight::validate_argument(
@@ -398,16 +406,20 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
       c("two.sided", "greater", "less")
     )
     if (alternative != "two.sided") {
-      ci_low <- which(endsWith(colnames(params), "CI_low"))
-      ci_high <- which(endsWith(colnames(params), "CI_high"))
-      if (length(ci_low) && length(ci_high)) {
-        bound <- if (alternative == "less") params[[ci_low[1]]][1] else params[[ci_high[1]]][1]
-        bound <- insight::format_value(bound, digits = 2)
-        side <- if (alternative == "less") "lower" else "upper"
+      side <- if (alternative == "less") "lower" else "upper"
+      suffix <- if (alternative == "less") "CI_low" else "CI_high"
+      bounds <- unlist(params[endsWith(names(params), suffix)], use.names = FALSE)
+      bounds <- unique(bounds[!is.na(bounds)])
+
+      if (length(bounds) == 1L) {
         alternative_footer <- sprintf(
-          "One-sided CIs: %s bound fixed at [%s].",
-          side, bound
+          "%s: %s bound fixed at [%s].",
+          label,
+          side,
+          insight::format_value(bounds, digits = 2)
         )
+      } else if (length(bounds) > 1L) {
+        alternative_footer <- sprintf("%s have fixed %s bounds.", label, side)
       }
     }
   }
@@ -441,21 +453,28 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
     if (is.null(predictors)) {
       treatment_contrasts_or_not_centered <- FALSE
     } else {
-      treatment_contrasts_or_not_centered <- vapply(predictors, function(i) {
-        if (is.factor(i)) {
-          cn <- stats::contrasts(i)
-          if (is.null(cn) || (all(cn %in% c(0, 1)))) {
+      treatment_contrasts_or_not_centered <- vapply(
+        predictors,
+        function(i) {
+          if (is.factor(i)) {
+            cn <- stats::contrasts(i)
+            if (is.null(cn) || (all(cn %in% c(0, 1)))) {
+              return(TRUE)
+            }
+          } else if (abs(mean(i, na.rm = TRUE)) > 1e-2) {
             return(TRUE)
           }
-        } else if (abs(mean(i, na.rm = TRUE)) > 1e-2) {
-          return(TRUE)
-        }
-        FALSE
-      }, TRUE)
+          FALSE
+        },
+        TRUE
+      )
     }
 
     # successfully checked predictors, or if not possible, at least found interactions?
-    if (!is.null(interaction_terms) && (any(treatment_contrasts_or_not_centered) || is.null(predictors))) {
+    if (
+      !is.null(interaction_terms) &&
+        (any(treatment_contrasts_or_not_centered) || is.null(predictors))
+    ) {
       insight::format_alert(
         "Type 3 ANOVAs only give sensible and informative results when covariates are mean-centered and factors are coded with orthogonal contrasts (such as those produced by `contr.sum`, `contr.poly`, or `contr.helmert`, but *not* by the default `contr.treatment`)." # nolint
       )
@@ -464,14 +483,16 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
 }
 
 
-.effectsizes_for_aov <- function(model,
-                                 params,
-                                 es_type = NULL,
-                                 df_error = NULL,
-                                 ci = NULL,
-                                 alternative = NULL,
-                                 verbose = TRUE,
-                                 ...) {
+.effectsizes_for_aov <- function(
+  model,
+  params,
+  es_type = NULL,
+  df_error = NULL,
+  ci = NULL,
+  alternative = NULL,
+  verbose = TRUE,
+  ...
+) {
   # user actually does not want to compute effect sizes
   if (is.null(es_type)) {
     return(params)
@@ -485,8 +506,11 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
   insight::check_if_installed("effectsize")
 
   # set error-df, when provided.
-  if (!is.null(df_error) && is.data.frame(model) &&
-    !any(c("DenDF", "den Df", "denDF", "df_error") %in% colnames(model))) {
+  if (
+    !is.null(df_error) &&
+      is.data.frame(model) &&
+      !any(c("DenDF", "den Df", "denDF", "df_error") %in% colnames(model))
+  ) {
     if (length(df_error) > nrow(model)) {
       insight::format_error(
         "Number of degrees of freedom in argument `df_error` is larger than number of parameters."
@@ -495,6 +519,7 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
     model$df_error <- df_error
   }
 
+  effectsize_alternative <- NULL
   # multiple effect sizes possible
   for (es in es_type) {
     fx <- effectsize::effectsize(
@@ -505,11 +530,15 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
       verbose = verbose,
       ...
     )
+    if (!is.null(fx$CI_low)) {
+      effectsize_alternative <- attr(fx, "alternative", exact = TRUE)
+    }
     params <- .add_effectsize_to_parameters(fx, params)
     # warn only once
     verbose <- FALSE
   }
 
+  attr(params, "effectsize_alternative") <- effectsize_alternative
   params
 }
 
@@ -544,7 +573,10 @@ model_parameters.seqanova.svyglm <- model_parameters.aov
     fx,
     all.x = TRUE,
     sort = FALSE,
-    by = intersect(c("Response", "Group", "Parameter"), intersect(colnames(params), colnames(fx)))
+    by = intersect(
+      c("Response", "Group", "Parameter"),
+      intersect(colnames(params), colnames(fx))
+    )
   )
   params <- params[order(params$.id), ]
   params$.id <- NULL

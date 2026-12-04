@@ -158,7 +158,7 @@ format_parameters.parameters_model <- function(model, ...) {
         pattern <- "(:(?![0-9]+$))"
         components <- unlist(strsplit(name, pattern, perl = TRUE), use.names = FALSE)
       } else {
-        components <- unlist(strsplit(name, ":", fixed = TRUE), use.names = FALSE)
+        components <- .split_interaction(name)
       }
       is_nested <- types$Type[i] == "nested"
       is_simple <- types$Type[i] == "simple"
@@ -438,6 +438,9 @@ format_parameters.parameters_model <- function(model, ...) {
   if (is.null(model)) {
     model <- .get_object(params)
   }
+  if (inherits(model, "glht")) {
+    return(.format_glht_labels(params, model))
+  }
 
   # validation check
   if (!is.null(model) && insight::is_regression_model(model) && !is.data.frame(model)) {
@@ -486,6 +489,11 @@ format_parameters.parameters_model <- function(model, ...) {
           }
         }
       }
+    }
+    # for some models (e.g., Arima), the data is a time series, not a data
+    # frame. There are no labels then, so we keep the default pretty names
+    if (!is.data.frame(mf)) {
+      mf <- data.frame()
     }
     resp <- insight::find_response(model, combine = FALSE)
     mf <- mf[, setdiff(colnames(mf), resp), drop = FALSE]
@@ -553,12 +561,12 @@ format_parameters.parameters_model <- function(model, ...) {
         )
       }
       # check if we have any interactions, and if so, create combined labels
-      interactions <- pn[grepl(":", names(pn), fixed = TRUE)]
+      interactions <- pn[lengths(lapply(names(pn), .split_interaction)) > 1]
       if (length(interactions)) {
         labs <- NULL
         for (i in names(interactions)) {
           # extract single coefficient names from interaction term
-          out <- unlist(strsplit(i, ":", fixed = TRUE))
+          out <- .split_interaction(i)
           # combine labels; fall back to pretty_names when a component has no
           # label entry (e.g. for on-the-fly factor conversions like factor(kid5))
           labs <- c(
@@ -593,8 +601,61 @@ format_parameters.parameters_model <- function(model, ...) {
   # missing labels return original parameter name (e.g., variance components in mixed models)
   out <- stats::setNames(params$Parameter, params$Parameter)
   pretty_labels <- pretty_labels[names(pretty_labels) %in% params$Parameter]
-  out[match(names(pretty_labels), params$Parameter)] <- pretty_labels
+  label_idx <- match(params$Parameter, names(pretty_labels))
+  has_label <- !is.na(label_idx)
+  out[has_label] <- pretty_labels[label_idx[has_label]]
 
+  out
+}
+
+
+.format_glht_labels <- function(params, model) {
+  out <- stats::setNames(params$Parameter, params$Parameter)
+  terms <- names(model$coef)
+  if (!length(terms)) {
+    return(out)
+  }
+  term_table <- .data_frame(Parameter = terms)
+  attr(term_table, "pretty_names") <- stats::setNames(terms, terms)
+  labels <- .format_value_labels(term_table, model$model)
+
+  keys <- paste(rownames(model$linfct), model$rhs)
+  keys[duplicated(keys) | duplicated(keys, fromLast = TRUE)] <- NA_character_
+  rows <- match(sub(" (==|<=|>=) ([^ ]+)$", " \\2", out), keys)
+  out[] <- vapply(
+    seq_along(out),
+    function(i) {
+      original <- out[[i]]
+      if (is.na(rows[i])) {
+        return(original)
+      }
+      used <- terms[which(model$linfct[rows[i], ] != 0)]
+      if (!length(used) || identical(unname(labels[used]), used)) {
+        return(original)
+      }
+
+      # Match whole coefficient names, with longer expressions before their parts.
+      used <- used[order(nchar(used), decreasing = TRUE)]
+      escaped <- gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", used)
+      pattern <- paste0(
+        "(?<![[:alnum:]_.])(?:",
+        paste(escaped, collapse = "|"),
+        ")(?![[:alnum:]_.])"
+      )
+      locations <- gregexpr(pattern, original, perl = TRUE)
+      matches <- regmatches(original, locations)[[1]]
+
+      # Matrix contrasts can carry arbitrary names. Relabel complete expressions.
+      masked <- original
+      regmatches(masked, locations) <- list(rep("0", length(matches)))
+      if (!setequal(matches, used) || !grepl("^[[:space:]0-9.eE+*/():<>=-]+$", masked)) {
+        return(original)
+      }
+      regmatches(original, locations) <- list(unname(labels[matches]))
+      original
+    },
+    character(1)
+  )
   out
 }
 

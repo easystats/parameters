@@ -27,6 +27,7 @@ format_p_adjust <- function(method) {
     scheffe = "Scheffe",
     sidak = "Sidak",
     `sup-t` = "Simultaneous confidence bands",
+    mvt = "Multivariate t",
     method
   )
 }
@@ -34,13 +35,47 @@ format_p_adjust <- function(method) {
 
 # p-value adjustment -----
 
+.p_adjust_methods <- function() {
+  c(stats::p.adjust.methods, "tukey", "scheffe", "sidak", "sup-t", "mvt")
+}
+
+
+# "mvt" is computed by emmeans, so it only works for emmeans objects
+.is_mvt_without_emmeans <- function(p_adjust, model) {
+  identical(tolower(p_adjust), "mvt") && !inherits(model, c("emmGrid", "emm_list"))
+}
+
+
+# returns `p_adjust` if it is a known method that is available for `model`,
+# else `NULL`, so that the footer does not name an unknown method, or "mvt"
+# for objects that are not from emmeans
+.valid_p_adjust <- function(p_adjust, model = NULL) {
+  if (
+    !is.character(p_adjust) ||
+      length(p_adjust) != 1 ||
+      !tolower(p_adjust) %in% tolower(.p_adjust_methods()) ||
+      .is_mvt_without_emmeans(p_adjust, model)
+  ) {
+    return(NULL)
+  }
+  p_adjust
+}
+
+
 .p_adjust <- function(params, p_adjust, model = NULL, verbose = TRUE) {
   # check if we have any adjustment at all, and a p-column
-  if (!is.null(p_adjust) && "p" %in% colnames(params) && p_adjust != "none") {
-    ## TODO add "mvt" method from emmeans
-
+  if (!is.null(p_adjust) && "p" %in% colnames(params) && tolower(p_adjust) != "none") {
     # prepare arguments
-    all_methods <- c(stats::p.adjust.methods, "tukey", "scheffe", "sidak", "sup-t")
+    all_methods <- .p_adjust_methods()
+
+    if (.is_mvt_without_emmeans(p_adjust, model)) {
+      if (verbose) {
+        insight::format_alert(
+          "`p_adjust = \"mvt\"` is only available for objects from package `emmeans`. P-values were not adjusted." # nolint
+        )
+      }
+      return(params)
+    }
 
     # for interaction terms, e.g. for "by" argument in emmeans
     # pairwise comparison, we have to adjust the rank resp. the
@@ -56,11 +91,22 @@ format_p_adjust <- function(method) {
       stat_column <- stat_column[!is.na(stat_column)]
 
       if (tolower(p_adjust) %in% tolower(stats::p.adjust.methods)) {
-        # base R adjustments
-        params$p <- stats::p.adjust(params$p, method = p_adjust)
+        # base R adjustments, which need the method name in the spelling of
+        # `stats::p.adjust.methods`, e.g. "BH" and not "bh"
+        base_methods <- stats::p.adjust.methods
+        params$p <- stats::p.adjust(
+          params$p,
+          method = base_methods[tolower(base_methods) == tolower(p_adjust)]
+        )
       } else if (tolower(p_adjust) == "tukey") {
         # tukey adjustment
-        result <- .p_adjust_tukey(params, stat_column, rank_adjust, verbose)
+        result <- .p_adjust_tukey(
+          params,
+          stat_column,
+          rank_adjust,
+          verbose,
+          model = model
+        )
         params <- result$params
         verbose <- result$verbose
       } else if (tolower(p_adjust) == "scheffe" && !is.null(model)) {
@@ -72,6 +118,9 @@ format_p_adjust <- function(method) {
       } else if (tolower(p_adjust) == "sup-t") {
         # sup-t adjustment
         params <- .p_adjust_supt(model, params)
+      } else if (tolower(p_adjust) == "mvt") {
+        # multivariate t adjustment, computed by emmeans
+        params <- .p_adjust_mvt(model, params)
       }
 
       if (
@@ -97,25 +146,36 @@ format_p_adjust <- function(method) {
   tryCatch(
     {
       correction <- 1
-      by_vars <- model@misc$by.vars
-      if (
-        !is.null(by_vars) && length(by_vars) > 0 && all(by_vars %in% colnames(params))
-      ) {
-        if (length(by_vars) == 1) {
-          correction <- insight::n_unique(params[[by_vars]])
+      if (identical(adjust, "tukey")) {
+        # For Tukey, ptukey() expects nmeans (the number of means compared in
+        # each family), not the number of "by" strata.
+        fam_size <- .safe(model@misc$famSize)
+        if (is.numeric(fam_size) && length(fam_size) == 1L && !is.na(fam_size)) {
+          correction <- fam_size
         } else {
-          # compute unique combinations of multiple by-variables
-          by_data <- params[by_vars]
-          by_groups <- interaction(by_data, drop = TRUE)
-          correction <- insight::n_unique(by_groups)
+          n_levels <- .safe(insight::n_unique(unlist(strsplit(
+            model@levels$contrast,
+            " - ",
+            fixed = TRUE
+          ))))
+          if (is.numeric(n_levels) && length(n_levels) == 1L && !is.na(n_levels)) {
+            correction <- n_levels
+          }
         }
-      } else if (identical(adjust, "tukey")) {
-        # correction <- .safe(prod(vapply(model@model.info$xlev, length, numeric(1))))
-        correction <- .safe(insight::n_unique(unlist(strsplit(
-          model@levels$contrast,
-          " - ",
-          fixed = TRUE
-        ))))
+      } else {
+        by_vars <- model@misc$by.vars
+        if (
+          !is.null(by_vars) && length(by_vars) > 0 && all(by_vars %in% colnames(params))
+        ) {
+          if (length(by_vars) == 1) {
+            correction <- insight::n_unique(params[[by_vars]])
+          } else {
+            # compute unique combinations of multiple by-variables
+            by_data <- params[by_vars]
+            by_groups <- interaction(by_data, drop = TRUE)
+            correction <- insight::n_unique(by_groups)
+          }
+        }
       }
 
       correction
@@ -129,7 +189,22 @@ format_p_adjust <- function(method) {
 
 # tukey adjustment -----
 
-.p_adjust_tukey <- function(params, stat_column, rank_adjust = 1, verbose = TRUE) {
+.p_adjust_tukey <- function(
+  params,
+  stat_column,
+  rank_adjust = 1,
+  verbose = TRUE,
+  model = NULL
+) {
+  # For pairwise emmeans objects, delegate to emmeans so each "by" stratum uses
+  # its own estimable family size (including varying family sizes with nonEst).
+  if (inherits(model, "emmGrid") && identical(.safe(model@misc$estType), "pairs")) {
+    p_tukey <- .safe(summary(model, adjust = "tukey", infer = c(FALSE, TRUE))$p.value)
+    if (!is.null(p_tukey) && length(p_tukey) == nrow(params)) {
+      params$p <- p_tukey
+      return(list(params = params, verbose = FALSE))
+    }
+  }
   df_column <- colnames(params)[stats::na.omit(match(
     c("df", "df_error"),
     colnames(params)
@@ -183,6 +258,20 @@ format_p_adjust <- function(method) {
       df2 = params[[df_column]],
       lower.tail = FALSE
     )
+  }
+  params
+}
+
+
+# mvt adjustment -----
+
+.p_adjust_mvt <- function(model, params) {
+  # emmeans adjusts each "by" group as a separate family. With
+  # `infer = c(FALSE, TRUE)`, no CIs are computed, so no random numbers are
+  # drawn for the CIs before the p-values
+  p_mvt <- .safe(summary(model, adjust = "mvt", infer = c(FALSE, TRUE))$p.value)
+  if (!is.null(p_mvt) && length(p_mvt) == nrow(params)) {
+    params$p <- p_mvt
   }
   params
 }

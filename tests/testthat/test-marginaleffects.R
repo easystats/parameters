@@ -216,7 +216,7 @@ test_that("digits and ci_digits for marginaleffects", {
   out <- lm(mpg ~ wt, data = mtcars) |>
     marginaleffects::hypotheses(hypothesis = "10*wt = 0") |>
     model_parameters(digits = 1)
-  expect_snapshot(out)
+  expect_snapshot(out, variant = snapshot_variant())
 })
 
 
@@ -413,5 +413,130 @@ test_that("predictions, don't remove Type column when it's a variable", {
   expect_named(
     out,
     c("Type", "Response", "Probability", "SE", "CI_low", "CI_high", "t", "df")
+  )
+})
+
+
+test_that("preserve focal terms with same name as reserved words", {
+  d <- iris
+  d$type <- factor(rep(c("a", "b", "c"), 50))
+  d$t <- d$type
+  m1 <- lm(Sepal.Width ~ type * Petal.Length, data = d)
+  m2 <- lm(Sepal.Width ~ t * Petal.Length, data = d)
+
+  out <- model_parameters(marginaleffects::predictions(m1, by = "type"))
+  expect_identical(as.character(out$type), c("a", "b", "c"))
+  expect_false("Type" %in% colnames(out))
+
+  out <- model_parameters(marginaleffects::avg_slopes(
+    m2,
+    variables = "Petal.Length",
+    by = "t"
+  ))
+  expect_identical(as.character(out$t), c("a", "b", "c"))
+  expect_false("Statistic.1" %in% colnames(out))
+
+  skip_if_not_installed("modelbased")
+  out <- model_parameters(modelbased::get_marginalmeans(m1, "type"))
+  expect_identical(as.character(out$type), c("a", "b", "c"))
+})
+
+
+# slopes and predictions with a "by" variable called `name`
+.by_variable_calls <- function(name) {
+  d <- iris
+  d$v <- factor(rep(c("a", "b", "c"), 50))
+  colnames(d)[colnames(d) == "v"] <- name
+  f <- stats::as.formula(paste0("Sepal.Width ~ `", name, "` * Petal.Length"))
+  m <- lm(f, data = d)
+  list(
+    slopes = marginaleffects::avg_slopes(m, variables = "Petal.Length", by = name),
+    predictions = marginaleffects::predictions(m, by = name)
+  )
+}
+
+
+test_that("by variables named like output columns get the suffix .1", {
+  reference <- lapply(.by_variable_calls("safe_var"), model_parameters)
+  clashing <- lapply(.by_variable_calls("p"), model_parameters)
+  for (call in names(reference)) {
+    out <- as.data.frame(clashing[[call]])
+    expected <- as.data.frame(reference[[call]])
+    colnames(expected)[colnames(expected) == "safe_var"] <- "p.1"
+    expect_identical(colnames(out), colnames(expected), info = call)
+    expect_equal(out, expected, ignore_attr = TRUE, info = call)
+  }
+})
+
+
+test_that("print with a by variable named p", {
+  withr::local_options(width = 300)
+  out <- model_parameters(.by_variable_calls("p")$slopes)
+  rows <- grep("|", capture.output(print(out)), fixed = TRUE, value = TRUE)
+  cells <- lapply(strsplit(rows, "|", fixed = TRUE), trimws)
+  header <- cells[[1]]
+  body <- cells[-1]
+  expect_identical(
+    vapply(body, function(x) x[header == "p.1"], character(1)),
+    c("a", "b", "c")
+  )
+  expect_match(
+    vapply(body, function(x) x[header == "p"], character(1)),
+    "^(< \\.001|> \\.999|0\\.\\d{3})$"
+  )
+})
+
+
+test_that("by variables named x and x.1 get unique names", {
+  d <- iris
+  d$p <- factor(rep(c("a", "b", "c"), 50))
+  d$p.1 <- factor(rep(c("x", "y"), 75))
+  m <- lm(Sepal.Width ~ p * p.1 * Petal.Length, data = d)
+  out <- model_parameters(marginaleffects::avg_slopes(
+    m,
+    variables = "Petal.Length",
+    by = c("p", "p.1")
+  ))
+  expect_true(is.numeric(out$p))
+  expect_identical(sort(unique(as.character(out$p.1))), c("x", "y"))
+  expect_identical(sort(unique(as.character(out$p.2))), c("a", "b", "c"))
+})
+
+
+test_that("grouped hypothesis with a by variable named p", {
+  d <- iris
+  d$p <- factor(rep(c("a", "b", "c"), 50))
+  d$g <- factor(rep(c("x", "y"), 75))
+  m <- lm(Sepal.Width ~ p * g * Petal.Length, data = d)
+  out <- model_parameters(marginaleffects::avg_predictions(
+    m,
+    by = c("g", "p"),
+    hypothesis = ~ pairwise | p
+  ))
+  expect_true(is.numeric(out$p))
+  expect_identical(as.character(out$p.1), c("a", "b", "c"))
+})
+
+
+test_that("modelbased bootstrapping non-Bayesian", {
+  skip_on_cran()
+  skip_if_not_installed("modelbased", minimum_version = "0.20.0")
+  data(iris)
+  m <- lm(Sepal.Length ~ Species, data = iris)
+
+  out <- modelbased::estimate_means(m, "Species", iterations = 20, centrality = "mean")
+  expect_named(
+    out,
+    c(
+      "Species",
+      "ROPE_CI",
+      "Mean",
+      "CI_low",
+      "CI_high",
+      "pd",
+      "ROPE_low",
+      "ROPE_high",
+      "ROPE_Percentage"
+    )
   )
 })

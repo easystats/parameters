@@ -99,13 +99,119 @@ test_that("model_parameters, emmeans, p-adjust", {
   expect_equal(mp$p, as.data.frame(emm)$p.value, tolerance = 1e-4)
 })
 
+test_that("model_parameters, emmeans, tukey p-adjust with by variables", {
+  skip_if_not_installed("emmeans")
+  data(warpbreaks)
+  warp.lm <- lm(breaks ~ wool * tension, data = warpbreaks)
+
+  pw1 <- pairs(emmeans::emmeans(warp.lm, ~ tension | wool))
+  mp1 <- model_parameters(pw1)
+  expect_equal(mp1$p, as.data.frame(pw1)$p.value, tolerance = 1e-6)
+
+  pw2 <- pairs(emmeans::emmeans(warp.lm, ~ wool | tension))
+  expect_no_warning(mp2 <- model_parameters(pw2))
+  expect_equal(mp2$p, as.data.frame(pw2)$p.value, tolerance = 1e-6)
+
+  # Multiple by variables
+  m_mt <- lm(mpg ~ factor(cyl) * factor(vs) * factor(am), data = mtcars)
+  pw3 <- pairs(emmeans::emmeans(m_mt, ~ cyl | vs + am))
+  mp3 <- model_parameters(pw3)
+  expect_equal(mp3$p, as.data.frame(pw3)$p.value, tolerance = 1e-6)
+})
+
+
+test_that("model_parameters, p-adjust, method names in any letter case", {
+  model <- lm(mpg ~ wt + cyl + gear + hp, data = mtcars)
+  p_raw <- coef(summary(model))[, 4]
+  mp <- model_parameters(model, p_adjust = "bh")
+  expect_equal(mp$p, stats::p.adjust(p_raw, "BH"), tolerance = 1e-10, ignore_attr = TRUE)
+
+  mp <- model_parameters(model, p_adjust = "NONE")
+  expect_equal(mp$p, p_raw, tolerance = 1e-10, ignore_attr = TRUE)
+  expect_false(any(grepl(
+    "p-value adjustment method",
+    capture.output(print(mp)),
+    fixed = TRUE
+  )))
+})
+
+
+test_that("model_parameters, emmeans, p-adjust mvt", {
+  skip_if_not_installed("emmeans")
+  skip_if_not_installed("mvtnorm")
+
+  m <- lm(mpg ~ factor(cyl) + hp, data = mtcars)
+  pw <- pairs(emmeans::emmeans(m, ~cyl))
+  set.seed(123)
+  mp <- model_parameters(pw, p_adjust = "mvt")
+  set.seed(123)
+  p_mvt <- summary(pw, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
+  expect_equal(mp$p, p_mvt, tolerance = 1e-10)
+  mp_none <- model_parameters(pw, p_adjust = "none")
+  expect_equal(mp$CI_low, mp_none$CI_low, tolerance = 1e-10)
+  out <- capture.output(print(mp))
+  expect_true(any(grepl("p-value adjustment method: Multivariate t", out, fixed = TRUE)))
+
+  # each "by" group is a separate family
+  w <- lm(breaks ~ wool * tension, data = warpbreaks)
+  pw_by <- pairs(emmeans::emmeans(w, ~ tension | wool))
+  set.seed(123)
+  mp <- model_parameters(pw_by, p_adjust = "mvt")
+  set.seed(123)
+  p_mvt <- summary(pw_by, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
+  expect_equal(mp$p, p_mvt, tolerance = 1e-10)
+})
+
+
+test_that("model_parameters, emmeans, p-adjust mvt stored in the object", {
+  skip_if_not_installed("emmeans")
+  skip_if_not_installed("mvtnorm")
+
+  m <- lm(mpg ~ factor(cyl) + hp, data = mtcars)
+  pw <- pairs(emmeans::emmeans(m, ~cyl), adjust = "mvt")
+  set.seed(123)
+  mp <- model_parameters(pw)
+  set.seed(123)
+  p_mvt <- summary(pw, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
+  expect_equal(mp$p, p_mvt, tolerance = 1e-10)
+})
+
+
+test_that("model_parameters, p-adjust, unsupported methods", {
+  model <- lm(mpg ~ wt + cyl + gear + hp, data = mtcars)
+  mp_none <- model_parameters(model)
+
+  expect_message(
+    mp <- model_parameters(model, p_adjust = "mvt"),
+    "only available for objects from package `emmeans`",
+    fixed = TRUE
+  )
+  expect_equal(mp$p, mp_none$p, tolerance = 1e-10)
+  expect_false(any(grepl(
+    "p-value adjustment method",
+    capture.output(print(mp)),
+    fixed = TRUE
+  )))
+
+  expect_message(
+    mp <- model_parameters(model, p_adjust = "foo"),
+    "`p_adjust` must be one of",
+    fixed = TRUE
+  )
+  expect_false(any(grepl(
+    "p-value adjustment method",
+    capture.output(print(mp)),
+    fixed = TRUE
+  )))
+})
+
 
 test_that("model_parameters, simultaenous confidence intervals", {
   skip_if_not_installed("mvtnorm")
   m <- lm(mpg ~ wt + hp, data = mtcars)
   set.seed(123)
   out <- model_parameters(m, p_adjust = "sup-t")
-  expect_snapshot(print(out, zap_small = TRUE))
+  expect_snapshot(print(out, zap_small = TRUE), variant = snapshot_variant())
 
   skip_if_not_installed("lme4")
   data("qol_cancer")

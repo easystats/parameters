@@ -249,11 +249,6 @@ standardize_parameters.default <- function(
   coefficient_name <- attr(pars, "coefficient_name")
 
   if (method %in% c("posthoc", "smart", "basic", "classic", "pseudo", "sdy")) {
-    if (m_info$is_multivariate) {
-      insight::format_error(
-        "Cannot post-hoc standardize multivariate models. Try using method \"refit\" instead."
-      )
-    }
     if (method == "sdy" && !m_info$is_binomial) {
       insight::format_error(
         "Method \"sdy\" is only applicable to logistic regression models."
@@ -705,6 +700,12 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   include_response,
   verbose
 ) {
+  if (isTRUE(mi$is_multivariate)) {
+    insight::format_error(
+      "Cannot post-hoc standardize multivariate models. Try using method \"refit\" instead."
+    )
+  }
+
   # validation check for "pseudo"
   method <- .should_pseudo(method, model, mi)
 
@@ -723,11 +724,20 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
     two_sd = two_sd,
     model_info = mi
   )
-  i_missing <- setdiff(seq_len(nrow(pars)), seq_len(nrow(deviations)))
-  unstd <- pars
-  if (length(i_missing)) {
-    deviations[i_missing, ] <- NA
+  # match rows by name, because `pars` can be filtered (e.g. `keep`)
+  matchable <- rep(TRUE, nrow(pars))
+  if (!is.null(pars$Effects)) {
+    matchable <- matchable & !is.na(pars$Effects) & pars$Effects == "fixed"
   }
+  # standardize_info() only covers the conditional component of these models
+  if (!is.null(pars$Component) && inherits(model, c("glmmTMB", "MixMod"))) {
+    matchable <- matchable & !is.na(pars$Component) & pars$Component == "conditional"
+  }
+  i_dev <- match(pars$Parameter, deviations$Parameter)
+  i_dev[!matchable] <- NA
+  deviations <- deviations[i_dev, , drop = FALSE]
+  i_missing <- which(is.na(i_dev))
+  unstd <- pars
 
   if (method == "basic") {
     # nolint
@@ -814,6 +824,11 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
       can_posthocsmart <- TRUE
     }
 
+    # brms names hide transformations (`I(wt^2)` is `b_IwtE2`), so check the terms
+    if (inherits(model, "brmsfit")) {
+      params <- c(params, .brms_fixed_terms(model))
+    }
+
     # factors are allowed
     if (
       !cant_posthocsmart &&
@@ -835,6 +850,22 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
     }
   }
   method
+}
+
+
+# Terms of the main formula, written as `lm()` would name them. Random terms,
+# nonlinear formulas and special terms such as `mo()` or `s()` are left out.
+#' @keywords internal
+.brms_fixed_terms <- function(model) {
+  f <- stats::formula(model)$formula
+  if (isTRUE(attr(f, "nl"))) {
+    return(NULL)
+  }
+  term_labels <- attr(stats::terms(f), "term.labels")
+  term_labels[
+    !grepl("|", term_labels, fixed = TRUE) &
+      !grepl("(^|:)(mo|s|t2|gp|mi)\\(", term_labels)
+  ]
 }
 
 

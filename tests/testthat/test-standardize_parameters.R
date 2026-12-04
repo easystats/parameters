@@ -33,7 +33,7 @@ test_that("Robust post hoc", {
 test_that("Preserve labels", {
   fit <- lm(Sepal.Length ~ Species, data = iris)
   out <- standardize_parameters(fit)
-  expect_snapshot(print(out))
+  expect_snapshot(print(out), variant = snapshot_variant())
 })
 
 # model_parameters -------------------------------
@@ -58,6 +58,51 @@ test_that("standardize_parameters (model_parameters)", {
   expect_equal(se1$Std_Coefficient, se2$Std_Coefficient, tolerance = 1e-4)
   expect_equal(se1$CI_low, se2$CI_low, tolerance = 1e-4)
   expect_equal(se1$CI_high, se2$CI_high, tolerance = 1e-4)
+})
+
+test_that("standardize_parameters (model_parameters, filtered rows)", {
+  model <- lm(mpg ~ cyl + am, data = mtcars)
+  full <- model_parameters(model, standardize = "posthoc")
+  kept <- model_parameters(model, standardize = "posthoc", keep = "am")
+  expect_equal(kept$Parameter, "am")
+  expect_equal(
+    kept$Std_Coefficient,
+    full$Std_Coefficient[full$Parameter == "am"],
+    tolerance = 1e-4
+  )
+
+  skip_if_not_installed("glmmTMB")
+  data(Salamanders, package = "glmmTMB")
+  model <- glmmTMB::glmmTMB(
+    count ~ mined + cover,
+    ziformula = ~mined,
+    family = poisson,
+    data = Salamanders
+  )
+  raw <- model_parameters(model, component = "zi")
+  zi <- suppressWarnings(suppressMessages(model_parameters(
+    model,
+    standardize = "posthoc",
+    component = "zi"
+  )))
+  expect_equal(zi$Std_Coefficient, raw$Coefficient, tolerance = 1e-4)
+})
+
+test_that("standardize_parameters (model_parameters, repeated names)", {
+  skip_if_not_installed("nnet")
+  model <- nnet::multinom(
+    Species ~ Sepal.Length + Petal.Width,
+    data = iris,
+    trace = FALSE
+  )
+  raw <- model_parameters(model)
+  std <- model_parameters(model, standardize = "basic")
+  i <- raw$Parameter == "Sepal.Length"
+  expect_equal(
+    std$Std_Coefficient[i],
+    raw$Coefficient[i] * sd(iris$Sepal.Length),
+    tolerance = 1e-4
+  )
 })
 
 # bootstrap_model ---------------------------------------------------------
@@ -129,14 +174,15 @@ test_that("standardize_parameters (lm with ci)", {
 
   data("mtcars")
   m0 <- lm(mpg ~ cyl + factor(am), mtcars)
+  # smart scales factor(am) by the SD of mpg at am = 0, so only cyl matches refit
   expect_equal(
-    standardize_parameters(m0, method = "refit")[[2]][-1],
-    standardize_parameters(m0, method = "smart")[[2]][-1],
+    standardize_parameters(m0, method = "refit")[[2]][2],
+    standardize_parameters(m0, method = "smart")[[2]][2],
     tolerance = 0.01
   )
   expect_equal(
-    standardize_parameters(m0, method = "refit", two_sd = TRUE)[[2]][-1],
-    standardize_parameters(m0, method = "smart", two_sd = TRUE)[[2]][-1],
+    standardize_parameters(m0, method = "refit", two_sd = TRUE)[[2]][2],
+    standardize_parameters(m0, method = "smart", two_sd = TRUE)[[2]][2],
     tolerance = 0.01
   )
 })
@@ -154,6 +200,33 @@ test_that("standardize_parameters (aov)", {
   expect_equal(
     standardize_parameters(m_aov),
     standardize_parameters(m_lm),
+    ignore_attr = TRUE
+  )
+})
+
+
+# smart, reference level --------------------------------
+test_that("standardize_parameters (smart, reference level)", {
+  # the first row of mtcars has cyl 6, not the reference level 4
+  m <- lm(mpg ~ factor(cyl), data = mtcars)
+  out <- standardize_parameters(m, method = "smart")
+  expect_equal(
+    out$Std_Coefficient[-1],
+    coef(m)[-1] / sd(mtcars$mpg[mtcars$cyl == 4]),
+    tolerance = 1e-8,
+    ignore_attr = TRUE
+  )
+
+  d <- mtcars
+  d$cyl <- relevel(factor(d$cyl), "8")
+  d$am <- d$am == 1
+  m <- lm(mpg ~ cyl + am, data = d)
+  out <- standardize_parameters(m, method = "smart")
+  sd_ref <- c(rep(sd(d$mpg[d$cyl == "8"]), 2), sd(d$mpg[!d$am]))
+  expect_equal(
+    out$Std_Coefficient[-1],
+    coef(m)[-1] / sd_ref,
+    tolerance = 1e-8,
     ignore_attr = TRUE
   )
 })
@@ -337,6 +410,139 @@ test_that("standardize_parameters (Bayes)", {
   expect_shape(pr2, nrow = 2L)
   expect_equal(pr2$Std_Median, c(NA, -0.5967393), tolerance = 0.01)
   expect_equal(pr2$pd, c(NA, 0.94025), tolerance = 0.01)
+})
+
+
+test_that("standardize_parameters (posthoc, brms)", {
+  skip_on_cran()
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  skip_if_not_installed("rstan")
+
+  m <- suppressWarnings(insight::download_model("brms_1"))
+  skip_if(is.null(m))
+
+  info <- standardize_info(m)
+  expect_equal(
+    info$Deviation_Smart[match(c("b_wt", "b_cyl"), info$Parameter)],
+    c(sd(mtcars$wt), sd(mtcars$cyl)),
+    tolerance = 1e-8
+  )
+
+  out <- standardize_parameters(m, method = "posthoc")
+  expect_equal(
+    out$Std_Median[out$Parameter == "b_wt"],
+    median(insight::get_parameters(m)$b_wt) * sd(mtcars$wt) / sd(mtcars$mpg),
+    tolerance = 1e-8
+  )
+
+  posts <- standardize_posteriors(m, method = "posthoc")
+  expect_equal(
+    median(posts$b_wt),
+    median(insight::get_parameters(m)$b_wt) * sd(mtcars$wt) / sd(mtcars$mpg),
+    tolerance = 1e-8
+  )
+
+  m <- suppressWarnings(insight::download_model("brms_4"))
+  skip_if(is.null(m))
+
+  info <- standardize_info(m)
+  expect_equal(
+    info$Deviation_Response_Smart[info$Parameter == "b_Speciesversicolor"],
+    sd(iris$Sepal.Length[iris$Species == "setosa"]),
+    tolerance = 1e-8
+  )
+
+  out <- standardize_parameters(m, method = "smart")
+  expect_equal(
+    out$Std_Median[out$Parameter == "b_Speciesversicolor"],
+    median(insight::get_parameters(m)$b_Speciesversicolor) /
+      sd(iris$Sepal.Length[iris$Species == "setosa"]),
+    tolerance = 1e-8
+  )
+
+  m <- suppressWarnings(insight::download_model("brms_ordinal_1"))
+  skip_if(is.null(m))
+
+  out <- standardize_parameters(m, method = "posthoc")
+  expect_equal(
+    out$Std_Median[out$Parameter == "b_Intercept[1]"],
+    median(insight::get_parameters(m)$`b_Intercept[1]`),
+    tolerance = 1e-8
+  )
+})
+
+
+test_that("standardize_parameters (brms, transformed terms revert to basic)", {
+  skip_on_cran()
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  skip_if_not_installed("rstan")
+
+  m <- suppressWarnings(insight::download_model("brms_1"))
+  skip_if(is.null(m))
+
+  # no downloadable fit has a transformed term, and the tests compile no Stan
+  # models, so only the formula is changed. This checks the revert, not the values.
+  m$formula <- brms::bf(mpg ~ I(wt^2) + cyl)
+  basic <- standardize_parameters(m, method = "basic")
+
+  expect_message(out <- standardize_parameters(m, method = "posthoc"), "Reverting")
+  expect_identical(attr(out, "std_method"), "basic")
+  expect_equal(out$Std_Median, basic$Std_Median, tolerance = 1e-8)
+
+  expect_message(out <- standardize_parameters(m, method = "smart"), "Reverting")
+  expect_equal(out$Std_Median, basic$Std_Median, tolerance = 1e-8)
+
+  expect_message(standardize_posteriors(m, method = "posthoc"), "Reverting")
+
+  # factors stay allowed, as for lm()
+  m <- suppressWarnings(insight::download_model("brms_5"))
+  skip_if(is.null(m))
+
+  expect_no_message(
+    out <- standardize_parameters(m, method = "posthoc"),
+    message = "Reverting"
+  )
+  expect_identical(attr(out, "std_method"), "posthoc")
+
+  # special terms have no `lm()` counterpart and keep the requested method
+  for (id in c("brms_mo2", "brms_smooth_1")) {
+    m <- suppressWarnings(insight::download_model(id))
+    skip_if(is.null(m))
+    out <- standardize_parameters(m, method = "posthoc")
+    expect_identical(attr(out, "std_method"), "posthoc")
+  }
+})
+
+
+test_that("standardize_parameters (brms, factor() terms)", {
+  skip_on_cran()
+  skip_if_not_installed("curl")
+  skip_if_offline()
+  skip_if_not_installed("httr2")
+  skip_if_not_installed("brms")
+  skip_if_not_installed("rstan")
+  skip_if(packageVersion("insight") < "1.7.0.2")
+
+  m <- suppressWarnings(insight::download_model("brms_5"))
+  skip_if(is.null(m))
+
+  b <- insight::get_parameters(m)
+  out <- standardize_parameters(m, method = "basic")
+  expect_equal(
+    out$Std_Median[match(c("b_factorcyl6", "b_factorcyl8"), out$Parameter)],
+    c(
+      median(b$b_factorcyl6) * sd(mtcars$cyl == 6),
+      median(b$b_factorcyl8) * sd(mtcars$cyl == 8)
+    ) /
+      sd(mtcars$mpg),
+    tolerance = 1e-8
+  )
 })
 
 
