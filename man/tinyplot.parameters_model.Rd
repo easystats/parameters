@@ -113,7 +113,7 @@ instead.
 
 Loading \emph{parameters} registers a dedicated \code{"easystats"}
 \code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}}, which mimics \code{see::theme_modern()} (L-shaped axes
-without tick marks, bold facet titles, and the \emph{see} colour palette). It is
+with small tick marks, bold facet titles, and the \emph{see} colour palette). It is
 used by default by the \code{tinyplot()} methods of this package. It can also be
 set globally for all plots, i.e. \code{tinytheme("easystats")}, or tweaked
 further, e.g. \code{tinytheme("easystats", cex.axis = 1.2)}.

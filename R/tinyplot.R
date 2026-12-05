@@ -68,7 +68,7 @@
 #' @section Theme:
 #' Loading *parameters* registers a dedicated `"easystats"`
 #' [`tinyplot::tinytheme()`], which mimics `see::theme_modern()` (L-shaped axes
-#' without tick marks, bold facet titles, and the *see* colour palette). It is
+#' with small tick marks, bold facet titles, and the *see* colour palette). It is
 #' used by default by the `tinyplot()` methods of this package. It can also be
 #' set globally for all plots, i.e. `tinytheme("easystats")`, or tweaked
 #' further, e.g. `tinytheme("easystats", cex.axis = 1.2)`.
@@ -642,17 +642,15 @@ tinyplot.parameters_simulate <- function(
 # `.onLoad()`) so that users can also set it globally via `tinytheme("easystats")`
 #' @keywords internal
 .register_tinytheme <- function(...) {
-  # mimics `see::theme_modern()`: L-shaped axes without tick marks (and without
-  # the axis line, which would double up with the box), unboxed bold facet
-  # strips, slightly larger text, and the see "contrast" palette, extended with
-  # further see colours to cover more groups. `col.default = 1` draws ungrouped
-  # plots in the first colour, without dropping it from grouped ones.
+  # mimics `see::theme_modern()`: L-shaped axes (but with small tick marks),
+  # unboxed bold facet strips, slightly larger text, and the see "contrast"
+  # palette, extended with further see colours to cover more groups.
+  # `col.default = 1` draws ungrouped plots in the first colour, without
+  # dropping it from grouped ones.
   tinyplot::tinytheme_register(
     "easystats",
     theme = "classic",
-    tcl = 0,
-    lwd.axis = 0,
-    gap.axis = 0.3,
+    tcl = -0.3,
     cex.axis = 1,
     cex.lab = 1.1,
     facet.border = NA,

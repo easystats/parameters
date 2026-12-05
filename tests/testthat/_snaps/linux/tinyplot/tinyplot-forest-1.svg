@@ -18,32 +18,44 @@
   </clipPath>
 </defs>
 <g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
-<text x='384.68' y='571.39' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='62.37px' lengthAdjust='spacingAndGlyphs'>Coefficient</text>
-<text transform='translate(13.82,271.66) rotate(-90)' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='61.63px' lengthAdjust='spacingAndGlyphs'>Parameter</text>
-<text x='89.43' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-5</text>
-<text x='187.86' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-4</text>
-<text x='286.29' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-3</text>
-<text x='384.72' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-2</text>
-<text x='483.15' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-1</text>
-<text x='581.59' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
-<text x='680.02' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>1</text>
-<text x='46.48' y='486.20' text-anchor='end' style='font-size: 12.00px; font-family: sans;' textLength='24.02px' lengthAdjust='spacingAndGlyphs'>gear</text>
-<text x='46.48' y='275.79' text-anchor='end' style='font-size: 12.00px; font-family: sans;' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>cyl</text>
-<text x='46.48' y='65.37' text-anchor='end' style='font-size: 12.00px; font-family: sans;' textLength='12.00px' lengthAdjust='spacingAndGlyphs'>wt</text>
-<polyline points='58.00,8.64 58.00,534.67 711.36,534.67 ' style='stroke-width: 0.75;' />
+<text x='383.24' y='571.39' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='62.37px' lengthAdjust='spacingAndGlyphs'>Coefficient</text>
+<text transform='translate(13.82,273.10) rotate(-90)' text-anchor='middle' style='font-size: 13.20px; font-family: sans;' textLength='61.63px' lengthAdjust='spacingAndGlyphs'>Parameter</text>
+<line x1='86.69' y1='537.55' x2='679.88' y2='537.55' style='stroke-width: 0.75;' />
+<line x1='86.69' y1='537.55' x2='86.69' y2='541.87' style='stroke-width: 0.75;' />
+<line x1='185.55' y1='537.55' x2='185.55' y2='541.87' style='stroke-width: 0.75;' />
+<line x1='284.42' y1='537.55' x2='284.42' y2='541.87' style='stroke-width: 0.75;' />
+<line x1='383.28' y1='537.55' x2='383.28' y2='541.87' style='stroke-width: 0.75;' />
+<line x1='482.15' y1='537.55' x2='482.15' y2='541.87' style='stroke-width: 0.75;' />
+<line x1='581.01' y1='537.55' x2='581.01' y2='541.87' style='stroke-width: 0.75;' />
+<line x1='679.88' y1='537.55' x2='679.88' y2='541.87' style='stroke-width: 0.75;' />
+<text x='86.69' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-5</text>
+<text x='185.55' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-4</text>
+<text x='284.42' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-3</text>
+<text x='383.28' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-2</text>
+<text x='482.15' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='10.67px' lengthAdjust='spacingAndGlyphs'>-1</text>
+<text x='581.01' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>0</text>
+<text x='679.88' y='557.71' text-anchor='middle' style='font-size: 12.00px; font-family: sans;' textLength='6.67px' lengthAdjust='spacingAndGlyphs'>1</text>
+<line x1='55.12' y1='61.53' x2='55.12' y2='484.66' style='stroke-width: 0.75;' />
+<line x1='55.12' y1='61.53' x2='50.80' y2='61.53' style='stroke-width: 0.75;' />
+<line x1='55.12' y1='273.10' x2='50.80' y2='273.10' style='stroke-width: 0.75;' />
+<line x1='55.12' y1='484.66' x2='50.80' y2='484.66' style='stroke-width: 0.75;' />
+<text x='46.48' y='488.79' text-anchor='end' style='font-size: 12.00px; font-family: sans;' textLength='24.02px' lengthAdjust='spacingAndGlyphs'>gear</text>
+<text x='46.48' y='277.23' text-anchor='end' style='font-size: 12.00px; font-family: sans;' textLength='14.67px' lengthAdjust='spacingAndGlyphs'>cyl</text>
+<text x='46.48' y='65.66' text-anchor='end' style='font-size: 12.00px; font-family: sans;' textLength='12.00px' lengthAdjust='spacingAndGlyphs'>wt</text>
+<polyline points='55.12,8.64 55.12,537.55 711.36,537.55 ' style='stroke-width: 0.75;' />
 </g>
 <defs>
-  <clipPath id='cpNTguMDB8NzExLjM2fDguNjR8NTM0LjY3'>
-    <rect x='58.00' y='8.64' width='653.36' height='526.03' />
+  <clipPath id='cpNTUuMTJ8NzExLjM2fDguNjR8NTM3LjU1'>
+    <rect x='55.12' y='8.64' width='656.24' height='528.91' />
   </clipPath>
 </defs>
-<g clip-path='url(#cpNTguMDB8NzExLjM2fDguNjR8NTM0LjY3)'>
-<line x1='581.59' y1='534.67' x2='581.59' y2='8.64' style='stroke-width: 0.75; stroke-dasharray: 1.00,3.00;' />
-<line x1='82.20' y1='61.24' x2='413.19' y2='61.24' style='stroke-width: 0.75; stroke: #1B6CA8;' />
-<line x1='346.55' y1='271.66' x2='515.82' y2='271.66' style='stroke-width: 0.75; stroke: #1B6CA8;' />
-<line x1='373.08' y1='482.07' x2='687.16' y2='482.07' style='stroke-width: 0.75; stroke: #1B6CA8;' />
-<circle cx='247.70' cy='61.24' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #1B6CA8;' />
-<circle cx='431.18' cy='271.66' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #1B6CA8;' />
-<circle cx='530.12' cy='482.07' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #1B6CA8;' />
+<g clip-path='url(#cpNTUuMTJ8NzExLjM2fDguNjR8NTM3LjU1)'>
+<line x1='581.01' y1='537.55' x2='581.01' y2='8.64' style='stroke-width: 0.75; stroke-dasharray: 1.00,3.00;' />
+<line x1='79.43' y1='61.53' x2='411.88' y2='61.53' style='stroke-width: 0.75; stroke: #1B6CA8;' />
+<line x1='344.94' y1='273.10' x2='514.95' y2='273.10' style='stroke-width: 0.75; stroke: #1B6CA8;' />
+<line x1='371.59' y1='484.66' x2='687.05' y2='484.66' style='stroke-width: 0.75; stroke: #1B6CA8;' />
+<circle cx='245.65' cy='61.53' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #1B6CA8;' />
+<circle cx='429.95' cy='273.10' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #1B6CA8;' />
+<circle cx='529.32' cy='484.66' r='2.70' style='stroke-width: 0.75; stroke: none; fill: #1B6CA8;' />
 </g>
 </svg>
