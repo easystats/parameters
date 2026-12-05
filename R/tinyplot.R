@@ -59,8 +59,9 @@
 #' faceted, so that a variance component is never drawn on the same axis as a
 #' coefficient. When both vary the facets are laid out as a grid, with the
 #' effects down the side and the components across the top; otherwise they are
-#' stacked in a single column. Each panel is scaled independently, and the strip
-#' labels use the same wording as the equivalent *see* plot. Use `component` and
+#' stacked in a single column. Each panel is scaled independently and only lists
+#' its own parameters, and the strip labels use the same wording as the
+#' equivalent *see* plot. Use `component` and
 #' `effects` to restrict the plot to a single panel's worth of parameters
 #' instead.
 #'
@@ -194,9 +195,11 @@ tinyplot.parameters_model <- function(
   if (length(facet_by)) {
     out <- .tinyplot_facet_labels(out, facet_by)
     # `drop` leaves out combinations that no parameter uses, e.g. the random
-    # zero-inflated effects that no model has. `ncol` is meaningless for a grid,
-    # where the levels fix the layout.
-    facet_args <- list(free = TRUE, drop = TRUE)
+    # zero-inflated effects that no model has. `drop.levels` likewise keeps only
+    # the parameters of each panel on its axis, rather than every parameter of
+    # the model. `ncol` is meaningless for a grid, where the levels fix the
+    # layout.
+    facet_args <- list(free = TRUE, drop = TRUE, drop.levels = TRUE)
     facet <- switch(paste(facet_by, collapse = "+"),
       "Effects+Component" = Effects ~ Component,
       Effects = ~Effects,

@@ -103,8 +103,9 @@ Models with several components, or with both fixed and random effects, are
 faceted, so that a variance component is never drawn on the same axis as a
 coefficient. When both vary the facets are laid out as a grid, with the
 effects down the side and the components across the top; otherwise they are
-stacked in a single column. Each panel is scaled independently, and the strip
-labels use the same wording as the equivalent \emph{see} plot. Use \code{component} and
+stacked in a single column. Each panel is scaled independently and only lists
+its own parameters, and the strip labels use the same wording as the
+equivalent \emph{see} plot. Use \code{component} and
 \code{effects} to restrict the plot to a single panel's worth of parameters
 instead.
 }

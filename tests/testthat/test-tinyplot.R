@@ -127,7 +127,7 @@ test_that("tinyplot.parameters_model gives variance components their own facet",
   model <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
   captured <- grab(model_parameters(model))
   expect_equal(deparse(captured$facet), "~Effects")
-  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, ncol = 1))
+  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, drop.levels = TRUE, ncol = 1))
   expect_equal(levels(captured$data$Effects), c("Fixed Effects", "Random Effects"))
 
   # both vary, so the facets are gridded: effects down the side, components
@@ -144,7 +144,7 @@ test_that("tinyplot.parameters_model gives variance components their own facet",
   captured <- grab(result)
   expect_equal(deparse(captured$facet), "Effects ~ Component")
   # `ncol` would fight the grid layout, so it is not set
-  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE))
+  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, drop.levels = TRUE))
   expect_equal(levels(captured$data$Effects), c("Fixed Effects", "Random Effects"))
   expect_equal(levels(captured$data$Component), c("Conditional", "Zero-Inflated"))
 
@@ -164,9 +164,9 @@ test_that("tinyplot.parameters_model gives variance components their own facet",
   # user-supplied `facet.args` are merged over the defaults, not replaced, so
   # `drop` survives unless it is the thing being overridden
   captured <- grab(result, facet.args = list(bg = "white"))
-  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, bg = "white"))
+  expect_equal(captured$facet.args, list(free = TRUE, drop = TRUE, drop.levels = TRUE, bg = "white"))
   captured <- grab(result, facet.args = list(drop = FALSE))
-  expect_equal(captured$facet.args, list(free = TRUE, drop = FALSE))
+  expect_equal(captured$facet.args, list(free = TRUE, drop = FALSE, drop.levels = TRUE))
 })
 
 
