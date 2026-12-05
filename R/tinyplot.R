@@ -66,11 +66,11 @@
 #'
 #' @section Theme:
 #' Loading *parameters* registers a dedicated `"easystats"`
-#' [`tinyplot::tinytheme()`]. It is based on the `"float"` theme, with boxed
-#' facet strips and a `"Tableau 10"` palette, and is used by default by the
-#' `tinyplot()` methods of this package. It can also be set globally for all
-#' plots, i.e. `tinytheme("easystats")`, or tweaked further, e.g.
-#' `tinytheme("easystats", cex.axis = 1.2)`.
+#' [`tinyplot::tinytheme()`], which mimics `see::theme_modern()` (L-shaped axes
+#' without tick marks, bold facet titles, and the *see* colour palette). It is
+#' used by default by the `tinyplot()` methods of this package. It can also be
+#' set globally for all plots, i.e. `tinytheme("easystats")`, or tweaked
+#' further, e.g. `tinytheme("easystats", cex.axis = 1.2)`.
 #'
 #' This method requires *tinyplot* version 0.8.0 or later.
 #'
@@ -121,11 +121,11 @@
 #'
 #' # the "easystats" theme is used by default; pass any other theme instead, or
 #' # set one globally via tinytheme()
-#' plt(res_lm, theme = "classic")
-#' plt(res_lm, theme = "default")
+#' plt(res_lm, theme = "float")
+#' plt(res_lm, theme = "web")
 #'
 #' # text and point sizes can be adjusted on top of any theme
-#' plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean")
+#' plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean2")
 #' }
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_model <- function(
@@ -339,9 +339,10 @@ tinyplot.parameters_model <- function(
 #'   - `"ridge"` draws a ridgeline plot where each parameter distribution is
 #'     displayed vertically along a shared x-axis density (also known as a joy
 #'     plot).
-#'   - `"violin"`, `"boxplot"`, `"jitter"`, variations that all draw the
-#'     parameter distributions along the y-axis, against the categorical
-#'     parameter names on the x-axis.
+#'   - `"violin"`, `"boxplot"`, `"jitter"`, `"sina"`, variations that all draw
+#'     the parameter distributions along the y-axis, against the categorical
+#'     parameter names on the x-axis. (`"sina"` is a jitter plot whose spread
+#'     follows the density of the draws.)
 #' - the _functional_ equivalents of the above plot types, e.g.
 #'   [`tinyplot::type_density()`], [`tinyplot::type_ridge()`], etc. These forms
 #'   are useful for (safely) passing type-specific customizatons, e.g.
@@ -360,7 +361,8 @@ tinyplot.parameters_model <- function(
 #' @param xlim,ylim the axes limits of the plot. The estimate axis defaults to
 #' the range of the simulated draws, inclusive of zero (if `zero = TRUE`).
 #' Note that the estimate is the x-axis for the `"density"` and `"ridge"` types,
-#' but the y-axis for the `"violin"`, `"boxplot"` and `"jitter"` types.
+#' but the y-axis for the `"violin"`, `"boxplot"`, `"jitter"` and `"sina"`
+#' types.
 #' @param xlab,ylab the title labels for axes. Set to `NA` to remove. The axis
 #' holding the estimate is labelled by the coefficient type (e.g. `"Odds Ratio"`)
 #' unless overridden here.
@@ -405,8 +407,9 @@ tinyplot.parameters_model <- function(
 #'   theme = "ridge2"
 #' )
 #'
-#' # violin plots are another alternative
+#' # violin and sina plots are other alternatives
 #' plt(sim_lm, type = "violin")
+#' plt(sim_lm, type = "sina", alpha = 0.3)
 #'
 #' # fancy version, making use of additional tinyplot features via arg passing
 #' plt(
@@ -430,7 +433,7 @@ tinyplot.parameters_model <- function(
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_simulate <- function(
   x,
-  type = c("density", "ridge", "violin", "boxplot", "jitter"),
+  type = c("density", "ridge", "violin", "boxplot", "jitter", "sina"),
   data = NULL,
   zero = FALSE,
   show_intercept = FALSE,
@@ -463,11 +466,14 @@ tinyplot.parameters_simulate <- function(
   if (inherits(type, "tinyplot_type")) {
     type_name <- type$name
   } else {
-    type_name <- match.arg(tolower(type), c("density", "ridge", "violin", "boxplot", "jitter"))
+    type_name <- match.arg(
+      tolower(type),
+      c("density", "ridge", "violin", "boxplot", "jitter", "sina")
+    )
     type <- type_name
   }
   is_ridge <- identical(type_name, "ridge")
-  is_vioboxjit <- type_name %in% c("violin", "boxplot", "jitter")
+  is_vioboxjit <- type_name %in% c("violin", "boxplot", "jitter", "sina")
 
   # which side of the plotting formula the estimate ends up on. `tinyplot`
   # interprets axis limits and labels in formula space and applies `flip` itself,
@@ -545,10 +551,12 @@ tinyplot.parameters_simulate <- function(
     insight::format_error("Cannot plot this object. All simulated values are missing.")
   }
 
-  # keep parameters in model order. for ridge plots the first level lands at the
-  # bottom, so reverse them to put the first parameter on top.
+  # keep parameters in model order. whenever the parameters end up on the
+  # vertical axis (ridge plots, or flipped violin/boxplot/jitter/sina plots) the
+  # first level lands at the bottom, so reverse them to put the first parameter
+  # on top. this matches our forest plot, and the forest plot of *see*.
   levels_in_order <- unique(out$Parameter)
-  if (is_ridge) {
+  if (is_ridge || (is_vioboxjit && isTRUE(dots[["flip"]]))) {
     levels_in_order <- rev(levels_in_order)
   }
   out$Parameter <- factor(out$Parameter, levels = levels_in_order)
@@ -631,12 +639,26 @@ tinyplot.parameters_simulate <- function(
 # `.onLoad()`) so that users can also set it globally via `tinytheme("easystats")`
 #' @keywords internal
 .register_tinytheme <- function(...) {
+  # mimics `see::theme_modern()`: L-shaped axes without tick marks (and without
+  # the axis line, which would double up with the box), unboxed bold facet
+  # strips, slightly larger text, and the see "contrast" palette, extended with
+  # further see colours to cover more groups. `col.default = 1` draws ungrouped
+  # plots in the first colour, without dropping it from grouped ones.
   tinyplot::tinytheme_register(
     "easystats",
-    theme = "float",
-    facet.bg = NULL,
-    facet.border = "black",
-    palette.qualitative = "Tableau 10"
+    theme = "classic",
+    tcl = 0,
+    lwd.axis = 0,
+    gap.axis = 0.3,
+    cex.axis = 1,
+    cex.lab = 1.1,
+    facet.border = NA,
+    facet.font = 2,
+    col.default = 1,
+    palette.qualitative = c(
+      "#1b6ca8", "#fb7813", "#fbd46d", "#438a5e",
+      "#d32626", "#5c2a9d", "#0a97b0", "#b5076b"
+    )
   )
   invisible(NULL)
 }

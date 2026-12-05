@@ -396,13 +396,36 @@ test_that("tinyplot.parameters_simulate supports all plot types", {
   model <- lm(mpg ~ wt + drat, data = mtcars)
   result <- simulate_parameters(model)
 
-  for (plot_type in c("density", "ridge", "violin", "boxplot", "jitter")) {
+  for (plot_type in c("density", "ridge", "violin", "boxplot", "jitter", "sina")) {
     expect_no_error(tinyplot::tinyplot(result, type = plot_type))
   }
 
   # the functional equivalents of the type strings are also accepted
   expect_no_error(tinyplot::tinyplot(result, type = tinyplot::type_density()))
   expect_no_error(tinyplot::tinyplot(result, type = tinyplot::type_ridge(scale = 1)))
+  expect_no_error(tinyplot::tinyplot(result, type = tinyplot::type_sina()))
+})
+
+
+test_that("tinyplot.parameters_simulate puts the first parameter on top", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
+
+  model <- lm(mpg ~ wt + drat, data = mtcars)
+  result <- simulate_parameters(model)
+  grab <- function(...) {
+    .grab_tinyplot_args(tinyplot.parameters_simulate, result, data = model, ...)
+  }
+
+  # parameters on the horizontal axis keep model order, left to right
+  expect_identical(levels(grab(type = "sina")$data$Parameter), c("wt", "drat"))
+  # on the vertical axis, they are reversed so that the first one is on top
+  expect_identical(levels(grab(type = "ridge")$data$Parameter), c("drat", "wt"))
+  for (plot_type in c("violin", "boxplot", "jitter", "sina")) {
+    expect_identical(
+      levels(grab(type = plot_type, flip = TRUE)$data$Parameter),
+      c("drat", "wt")
+    )
+  }
 })
 
 
@@ -425,7 +448,7 @@ test_that("tinyplot.parameters_simulate arguments work", {
   expect_no_error(tinyplot::tinyplot(result, data = model))
 
   # axis limits and labels can be set explicitly. the estimate is on the y-axis
-  # for violin/boxplot/jitter, but on the x-axis for density/ridge
+  # for violin/boxplot/jitter/sina, but on the x-axis for density/ridge
   expect_no_error(tinyplot::tinyplot(result, type = "violin", ylim = c(-10, 10), ylab = "Effect"))
   expect_no_error(tinyplot::tinyplot(result, type = "ridge", xlim = c(-10, 10), xlab = "Effect"))
   expect_no_error(tinyplot::tinyplot(result, xlab = NA, ylab = NA))

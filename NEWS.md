@@ -15,7 +15,7 @@
 
 * New `tinyplot()` method for `parameters_simulate` objects (returned by
   `simulate_parameters()`), which draws the distribution of the simulated draws
-  as density, ridgeline, violin, boxplot or jitter plots.
+  as density, ridgeline, violin, boxplot, jitter or sina plots.
 
 * New `"easystats"` *tinyplot* theme, registered when *parameters* is loaded,
   and used by default by its `tinyplot()` methods (unless the user has set

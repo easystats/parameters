@@ -111,11 +111,11 @@ instead.
 \section{Theme}{
 
 Loading \emph{parameters} registers a dedicated \code{"easystats"}
-\code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}}. It is based on the \code{"float"} theme, with boxed
-facet strips and a \code{"Tableau 10"} palette, and is used by default by the
-\code{tinyplot()} methods of this package. It can also be set globally for all
-plots, i.e. \code{tinytheme("easystats")}, or tweaked further, e.g.
-\code{tinytheme("easystats", cex.axis = 1.2)}.
+\code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}}, which mimics \code{see::theme_modern()} (L-shaped axes
+without tick marks, bold facet titles, and the \emph{see} colour palette). It is
+used by default by the \code{tinyplot()} methods of this package. It can also be
+set globally for all plots, i.e. \code{tinytheme("easystats")}, or tweaked
+further, e.g. \code{tinytheme("easystats", cex.axis = 1.2)}.
 
 This method requires \emph{tinyplot} version 0.8.0 or later.
 }
@@ -162,11 +162,11 @@ if (require(MASS)) {
 
 # the "easystats" theme is used by default; pass any other theme instead, or
 # set one globally via tinytheme()
-plt(res_lm, theme = "classic")
-plt(res_lm, theme = "default")
+plt(res_lm, theme = "float")
+plt(res_lm, theme = "web")
 
 # text and point sizes can be adjusted on top of any theme
-plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean")
+plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean2")
 }
 \dontshow{\}) # examplesIf}
 }

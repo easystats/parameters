@@ -6,7 +6,7 @@
 \usage{
 \method{tinyplot}{parameters_simulate}(
   x,
-  type = c("density", "ridge", "violin", "boxplot", "jitter"),
+  type = c("density", "ridge", "violin", "boxplot", "jitter", "sina"),
   data = NULL,
   zero = FALSE,
   show_intercept = FALSE,
@@ -31,9 +31,10 @@ facet.
 \item \code{"ridge"} draws a ridgeline plot where each parameter distribution is
 displayed vertically along a shared x-axis density (also known as a joy
 plot).
-\item \code{"violin"}, \code{"boxplot"}, \code{"jitter"}, variations that all draw the
-parameter distributions along the y-axis, against the categorical
-parameter names on the x-axis.
+\item \code{"violin"}, \code{"boxplot"}, \code{"jitter"}, \code{"sina"}, variations that all draw
+the parameter distributions along the y-axis, against the categorical
+parameter names on the x-axis. (\code{"sina"} is a jitter plot whose spread
+follows the density of the draws.)
 }
 \item the \emph{functional} equivalents of the above plot types, e.g.
 \code{\link[tinyplot:type_density]{tinyplot::type_density()}}, \code{\link[tinyplot:type_ridge]{tinyplot::type_ridge()}}, etc. These forms
@@ -59,7 +60,8 @@ distinguishable via a suffix on the parameter name (e.g. \code{"_zi"}).}
 \item{xlim, ylim}{the axes limits of the plot. The estimate axis defaults to
 the range of the simulated draws, inclusive of zero (if \code{zero = TRUE}).
 Note that the estimate is the x-axis for the \code{"density"} and \code{"ridge"} types,
-but the y-axis for the \code{"violin"}, \code{"boxplot"} and \code{"jitter"} types.}
+but the y-axis for the \code{"violin"}, \code{"boxplot"}, \code{"jitter"} and \code{"sina"}
+types.}
 
 \item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. The axis
 holding the estimate is labelled by the coefficient type (e.g. \code{"Odds Ratio"})
@@ -117,8 +119,9 @@ plt(
   theme = "ridge2"
 )
 
-# violin plots are another alternative
+# violin and sina plots are other alternatives
 plt(sim_lm, type = "violin")
+plt(sim_lm, type = "sina", alpha = 0.3)
 
 # fancy version, making use of additional tinyplot features via arg passing
 plt(
