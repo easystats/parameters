@@ -6,45 +6,78 @@
 \usage{
 \method{tinyplot}{parameters_model}(
   x,
+  type = c("pointrange", "errorbar"),
   flip = TRUE,
   zero = TRUE,
   sort = FALSE,
+  show_intercept = FALSE,
+  component = NULL,
+  effects = NULL,
+  xlim = NULL,
+  ylim = NULL,
+  xlab = NULL,
+  ylab = NULL,
   size_title = NULL,
   size_axis_title = NULL,
   size_axis_text = NULL,
   size_point = NULL,
   size_line = NULL,
+  theme = NULL,
   ...
 )
 }
 \arguments{
 \item{x}{An object returned by \code{\link[=model_parameters]{model_parameters()}}.}
 
+\item{type}{String denoting the plot type. Only \code{"pointrange"} (default) or
+\code{"errorbar"} are supported.}
+
 \item{flip}{Logical, if \code{TRUE} (default), coefficients are plotted
 horizontally, with parameter names on the vertical axis.}
 
-\item{zero}{Logical, if \code{TRUE} (default), a dashed reference line is drawn
+\item{zero}{Logical, if \code{TRUE} (default), a dotted reference line is drawn
 at zero (resp. at one for exponentiated coefficients), and the estimate
 axis is extended to include that value.}
 
 \item{sort}{Logical, if \code{TRUE}, coefficients are sorted by size, largest
 on top. If \code{FALSE} (default), parameters appear in model order.}
 
-\item{size_title, size_axis_title, size_axis_text}{Numeric, set the size of
-plot title, axis title or axis labels. If not \code{NULL}, \code{par()} is called
-temporarily to set \code{cex.main}, \code{cex.axis} and \code{cex.lab}. The original values
-are restored afterwards. The default size is \code{1}. Larger values increase text
-sizes and vice versa.}
+\item{show_intercept}{Should the intercept be shown? (default: \code{FALSE})}
 
-\item{size_point, size_line}{Size of points and lines in the plot. Default is
-\code{1}. Larger values increase point/line sizes and vice versa. If argument
-\code{cex} is used, \code{size_point} will be ignored. Same for argument \code{lwd}, which
-overrides \code{size_line}.}
+\item{component, effects}{Character strings restricting the plot to a subset
+of the parameters: \code{component} names a model component, e.g. \code{"conditional"}
+or \code{"zero_inflated"}, and \code{effects} is either \code{"fixed"} or \code{"random"} for a
+mixed model. Both default to \code{NULL}, which keeps everything and instead
+facets over whichever of the two varies. (Tip: coerce your \code{parameters_model}
+object to a \code{\link{data.frame}} to view the available subsets.) See Examples.}
 
-\item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, e.g. \code{theme}
-or \code{palette}. User-supplied \code{xlim}, \code{ylim} or \code{ylab} override the defaults
-set by this method. The \code{type}, \code{data}, \code{ymin} and \code{ymax} arguments are
-fixed by this method and will be ignored.}
+\item{xlim, ylim}{the axes limits of the plot.  Defaults to the range of input
+coefficients, inclusive of zero (if set above). Recall that the axes will
+appear swapped by default, unless the user overrides with \code{flip = FALSE}
+above.}
+
+\item{xlab, ylab}{the title labels for axes. Set to \code{NA} to remove. Again,
+recall that the axes will appear flipped by default (above).}
+
+\item{size_title, size_axis_title, size_axis_text}{Text size multipliers for
+the plot title, axis titles and axis (tick) labels, respectively. These are
+passed on as the \code{cex.main}, \code{cex.lab} and \code{cex.axis} parameters of the plot
+\code{theme} (see below), so they apply on top of whichever theme is in use.}
+
+\item{size_point, size_line}{Aliases for the \code{cex} (point size) and \code{lwd}
+(line width) arguments of \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}}, kept for consistency with
+the \emph{see} plotting methods. If both an alias and its \code{tinyplot} equivalent
+are supplied, the latter takes precedence (with a message).}
+
+\item{theme}{A \code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}} name or list. Defaults to the
+\code{"easystats"} theme, unless a global theme has already been set via
+\code{tinytheme()}, in which case that one is respected. Use \code{theme = "default"} to
+opt out of any theming. See Details.}
+
+\item{...}{Other arguments passed to \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} such as
+\code{palette}, \code{main}, etc. Note that the \code{data}, \code{ymin}, \code{ymax} and \code{facet}
+arguments are reserved by this method and will be ignored (with a message)
+if supplied.}
 }
 \value{
 The input \code{x}, invisibly. The function is called for its side
@@ -53,35 +86,87 @@ effect of drawing a plot.
 \description{
 Draws a forest plot (coefficients as points, confidence
 intervals as ranges) from a \code{parameters_model} object, using the
-lightweight base-graphics package \code{tinyplot} instead of \code{ggplot2}. The
-method is registered for \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} and its shorthand alias
-\code{tinyplot::plt()}.
+lightweight base-graphics package \code{tinyplot} instead of \code{ggplot2} (via the
+\code{see} package). The method is registered for \code{\link[tinyplot:tinyplot]{tinyplot::tinyplot()}} and its
+shorthand alias \code{tinyplot::plt()}.
 }
 \details{
-Random effects parameters are dropped from the plot, and for
-models with a zero-inflation component, only the conditional (count)
-component is shown. A message is printed in these cases.
+Coefficients are drawn as a point with a range, so rows that have no
+confidence interval bounds cannot be drawn and are silently dropped by
+\code{tinyplot}. Note that it is the interval that matters here, not the standard
+error: a row with a missing \code{SE} but a valid interval is still plotted. In
+practice this affects the variance components of mixed models, which \emph{lme4}
+and \emph{nlme} report without an interval. Packages that do supply one, such as
+\emph{glmmTMB}, keep those rows.
 
-This method requires \emph{tinyplot} version 0.7.0 or later, which supports
-extending axis limits to cover the reference value.
+Models with several components, or with both fixed and random effects, are
+faceted, so that a variance component is never drawn on the same axis as a
+coefficient. When both vary the facets are laid out as a grid, with the
+effects down the side and the components across the top; otherwise they are
+stacked in a single column. Each panel is scaled independently, and the strip
+labels use the same wording as the equivalent \emph{see} plot. Use \code{component} and
+\code{effects} to restrict the plot to a single panel's worth of parameters
+instead.
 }
+\section{Theme}{
+
+Loading \emph{parameters} registers a dedicated \code{"easystats"}
+\code{\link[tinyplot:tinytheme]{tinyplot::tinytheme()}}, which mimics \code{see::theme_modern()} (L-shaped axes
+without tick marks, bold facet titles, and the \emph{see} colour palette). It is
+used by default by the \code{tinyplot()} methods of this package. It can also be
+set globally for all plots, i.e. \code{tinytheme("easystats")}, or tweaked
+further, e.g. \code{tinytheme("easystats", cex.axis = 1.2)}.
+
+This method requires \emph{tinyplot} version 0.8.0 or later.
+}
+
 \examples{
-\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.7.0", quietly = TRUE)) withAutoprint(\{ # examplesIf}
+\dontshow{if (insight::check_if_installed("tinyplot", minimum_version = "0.8.0", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 library(tinyplot)
 data(mtcars)
 
-model <- lm(mpg ~ wt + cyl + gear, data = mtcars)
-result <- model_parameters(model)
-plt(result)
+mod_lm <- lm(mpg ~ wt + drat + factor(am) + factor(vs), data = mtcars)
+res_lm <- model_parameters(mod_lm)
+plt(res_lm)
+plt(res_lm, sort = TRUE)
+plt(res_lm, flip = FALSE)
 
-# sorted by coefficient size, using a theme
-plt(result, sort = TRUE, theme = "classic")
+# you can also pass other tinyplot args; e.g. a dictionary for renaming
+# label names via x/yaxl, a main title, etc.
+dict <- c(
+  wt = "Weight", drat = "Rear axle ratio",
+  `am [1]` = "Automatic", `vs [1]` = "V-shaped"
+)
+plt(
+  res_lm,
+  xaxl = dict,
+  xlab = NA,
+  main = "Effect on fuel efficiency (Miles per Gallon)",
+  sub = "Brought to you by parameters and tinyplot"
+)
 
 # exponentiated coefficients place the reference line at 1
-model <- glm(am ~ wt + hp, data = mtcars, family = "binomial")
-result <- model_parameters(model, exponentiate = TRUE)
-plt(result)
+mod_logit <- glm(am ~ disp + hp, data = mtcars, family = "binomial")
+res_logit <- model_parameters(mod_logit, exponentiate = TRUE)
+plt(res_logit)
+
+# example of a model with multiple components
+if (require(MASS)) {
+  data("housing", package = "MASS")
+  mod_polr <- polr(Sat ~ Infl + Type + Cont, weights = Freq, data = housing)
+  res_polr <- model_parameters(mod_polr)
+  plt(res_polr)
+  plt(res_polr, component = "beta")
+}
+
+# the "easystats" theme is used by default; pass any other theme instead, or
+# set one globally via tinytheme()
+plt(res_lm, theme = "float")
+plt(res_lm, theme = "web")
+
+# text and point sizes can be adjusted on top of any theme
+plt(res_lm, size_axis_text = 1.2, size_point = 1.5, theme = "clean2")
 }
 \dontshow{\}) # examplesIf}
 }

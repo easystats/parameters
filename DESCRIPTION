@@ -223,7 +223,7 @@ Suggests:
     svylme,
     testthat (>= 3.2.1),
     tidyselect,
-    tinyplot (>= 0.7.0),
+    tinyplot (>= 0.8.0),
     tinytable (>= 0.13.0),
     TMB,
     truncreg,
