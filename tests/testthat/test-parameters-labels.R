@@ -79,6 +79,9 @@ test_that("random-effect group labels are available at print time", {
 for (engine in c("glmmTMB", "lme4", "nlme")) {
   test_that(paste(engine, "distinguishes a Residual grouping variable from the residual SD"), {
     skip_if_not_installed(engine)
+    if (engine == "nlme") {
+      skip_if_not_installed("lme4")
+    }
     dat <- mtcars
     dat$Residual <- factor(dat$gear)
     attr(dat$Residual, "label") <- "Gear group label"
