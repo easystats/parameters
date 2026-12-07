@@ -131,7 +131,7 @@
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_model <- function(
   x,
-  type = c("pointrange", "errorbar"),
+  type = "pointrange",
   flip = TRUE,
   zero = TRUE,
   sort = FALSE,
@@ -153,7 +153,7 @@ tinyplot.parameters_model <- function(
   insight::check_if_installed("tinyplot", minimum_version = "0.8.0")
 
   out <- as.data.frame(x)
-  type <- match.arg(type)
+  type <- insight::validate_argument(type, c("pointrange", "errorbar"))
   dots <- list(...)
 
   # `size_point`/`size_line` are aliases for `cex`/`lwd`; the text sizes are
@@ -200,7 +200,8 @@ tinyplot.parameters_model <- function(
     # the model. `ncol` is meaningless for a grid, where the levels fix the
     # layout.
     facet_args <- list(free = TRUE, drop = TRUE, drop.levels = TRUE)
-    facet <- switch(paste(facet_by, collapse = "+"),
+    facet <- switch(
+      paste(facet_by, collapse = "+"),
       "Effects+Component" = Effects ~ Component,
       Effects = ~Effects,
       Component = ~Component
@@ -254,7 +255,10 @@ tinyplot.parameters_model <- function(
   if (any(repeated) && "Group" %in% colnames(out)) {
     grouped <- repeated & !is.na(out$Group) & nzchar(out$Group)
     out$Parameter[grouped] <- paste0(
-      out$Parameter[grouped], " (", out$Group[grouped], ")"
+      out$Parameter[grouped],
+      " (",
+      out$Group[grouped],
+      ")"
     )
     keys <- paste(panels, out$Parameter)
   }
@@ -286,7 +290,9 @@ tinyplot.parameters_model <- function(
     is_exponentiated <- isTRUE(exponentiate) ||
       (identical(exponentiate, "nongaussian") && !isTRUE(attr(x, "linear_model")))
     reference <- if (is_exponentiated) 1 else 0
-    if (is.null(ylim)) ylim <- reference
+    if (is.null(ylim)) {
+      ylim <- reference
+    }
     refline <- if (isTRUE(flip)) {
       substitute(graphics::abline(v = reference, lty = 3))
     } else {
@@ -436,7 +442,7 @@ tinyplot.parameters_model <- function(
 #' @exportS3Method tinyplot::tinyplot
 tinyplot.parameters_simulate <- function(
   x,
-  type = c("density", "ridge", "violin", "boxplot", "jitter", "sina"),
+  type = "density",
   data = NULL,
   zero = FALSE,
   show_intercept = FALSE,
@@ -469,7 +475,7 @@ tinyplot.parameters_simulate <- function(
   if (inherits(type, "tinyplot_type")) {
     type_name <- type$name
   } else {
-    type_name <- match.arg(
+    type_name <- insight::validate_argument(
       tolower(type),
       c("density", "ridge", "violin", "boxplot", "jitter", "sina")
     )
@@ -501,7 +507,9 @@ tinyplot.parameters_simulate <- function(
     check.names = FALSE
   ))
   if (is.null(draws) || !ncol(draws)) {
-    insight::format_error("Cannot plot this object. Simulating draws from the model failed.")
+    insight::format_error(
+      "Cannot plot this object. Simulating draws from the model failed."
+    )
   }
 
   summary_stats <- as.data.frame(x)
@@ -657,8 +665,14 @@ tinyplot.parameters_simulate <- function(
     facet.font = 2,
     col.default = 1,
     palette.qualitative = c(
-      "#1b6ca8", "#fb7813", "#fbd46d", "#438a5e",
-      "#d32626", "#5c2a9d", "#0a97b0", "#b5076b"
+      "#1b6ca8",
+      "#fb7813",
+      "#fbd46d",
+      "#438a5e",
+      "#d32626",
+      "#5c2a9d",
+      "#0a97b0",
+      "#b5076b"
     )
   )
   invisible(NULL)
@@ -706,12 +720,20 @@ tinyplot.parameters_simulate <- function(
   aliases <- list(...)
   arg_names <- c(cex = "size_point", lwd = "size_line")
   for (i in names(aliases)) {
-    if (is.null(aliases[[i]])) next
+    if (is.null(aliases[[i]])) {
+      next
+    }
     if (is.null(dots[[i]])) {
       dots[[i]] <- aliases[[i]]
     } else {
       insight::format_alert(paste0(
-        "Both `", i, "` and `", arg_names[[i]], "` were supplied. Using `", i, "`."
+        "Both `",
+        i,
+        "` and `",
+        arg_names[[i]],
+        "` were supplied. Using `",
+        i,
+        "`."
       ))
     }
   }

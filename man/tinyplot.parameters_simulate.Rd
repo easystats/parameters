@@ -6,7 +6,7 @@
 \usage{
 \method{tinyplot}{parameters_simulate}(
   x,
-  type = c("density", "ridge", "violin", "boxplot", "jitter", "sina"),
+  type = "density",
   data = NULL,
   zero = FALSE,
   show_intercept = FALSE,

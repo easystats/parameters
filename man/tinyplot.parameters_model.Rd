@@ -6,7 +6,7 @@
 \usage{
 \method{tinyplot}{parameters_model}(
   x,
-  type = c("pointrange", "errorbar"),
+  type = "pointrange",
   flip = TRUE,
   zero = TRUE,
   sort = FALSE,
