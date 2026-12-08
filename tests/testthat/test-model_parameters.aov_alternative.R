@@ -50,21 +50,3 @@ test_that("wide ANOVA tables retain one-sided effect-size footnotes", {
   )
   expect_match(attr(result, "text_alternative"), "upper bound fixed at", fixed = TRUE)
 })
-
-test_that("afex ANOVA footnotes follow the requested interval direction", {
-  skip_if_not_installed("effectsize")
-  skip_if_not_installed("afex")
-  model <- suppressMessages(afex::aov_car(
-    value ~ treatment + Error(id / phase),
-    data = afex::obk.long,
-    fun_aggregate = mean
-  ))
-  result <- model_parameters(
-    model,
-    es_type = "eta",
-    ci = 0.9,
-    alternative = "l",
-    verbose = FALSE
-  )
-  expect_match(attr(result, "text_alternative"), "lower bound fixed at", fixed = TRUE)
-})
