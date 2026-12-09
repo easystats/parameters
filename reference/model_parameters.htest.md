@@ -222,6 +222,13 @@ A data frame of indices related to the model's parameters.
 **For statistical models it is recommended to directly use the listed
 functions, for the full range of options they provide.**
 
+## Wilcoxon rank-sum tests
+
+For tests called with two vectors, `Median_Parameter1` and
+`Median_Parameter2` report the group medians when the original vectors
+are still available by name and reproduce the reported `W` statistic.
+This includes qualified columns such as `data$score`.
+
 ## Circular tests
 
 The Rayleigh, Kuiper, Watson, and Rao spacing tests from **circular**
@@ -287,6 +294,16 @@ model_parameters(model, es_type = "cohens_d")
 #> iris$Sepal.Width |  57.81 | < .001
 #> 
 #> Alternative hypothesis: true mean is not equal to 1
+
+model <- wilcox.test(iris$Sepal.Length, iris$Sepal.Width, exact = FALSE)
+model_parameters(model)
+#> Wilcoxon rank sum test
+#> 
+#> Parameter1        |       Parameter2 |        W |      p | Median_Parameter1 | Median_Parameter2
+#> ------------------------------------------------------------------------------------------------
+#> iris$Sepal.Length | iris$Sepal.Width | 22497.50 | < .001 |              5.80 |                 3
+#> 
+#> Alternative hypothesis: true location shift is not equal to 0
 
 data(airquality)
 airquality$Month <- factor(airquality$Month, labels = month.abb[5:9])

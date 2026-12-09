@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.5</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -223,6 +223,15 @@ names.</p></dd>
 functions, for the full range of options they provide.</strong></p>
     </div>
     <div class="section level2">
+    <h2 id="wilcoxon-rank-sum-tests">Wilcoxon rank-sum tests<a class="anchor" aria-label="anchor" href="#wilcoxon-rank-sum-tests"></a></h2>
+
+
+<p>For tests called with two vectors, <code>Median_Parameter1</code> and
+<code>Median_Parameter2</code> report the group medians when the original vectors
+are still available by name and reproduce the reported <code>W</code> statistic.
+This includes qualified columns such as <code>data$score</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="circular-tests">Circular tests<a class="anchor" aria-label="anchor" href="#circular-tests"></a></h2>
 
 
@@ -289,6 +298,16 @@ include the p-value in a <code>p</code> column.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> iris$Sepal.Width |  57.81 | &lt; .001</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Alternative hypothesis: true mean is not equal to 1</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/wilcox.test.html" class="external-link">wilcox.test</a></span><span class="op">(</span><span class="va">iris</span><span class="op">$</span><span class="va">Sepal.Length</span>, <span class="va">iris</span><span class="op">$</span><span class="va">Sepal.Width</span>, exact <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="model_parameters.html">model_parameters</a></span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Wilcoxon rank sum test</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter1        |       Parameter2 |        W |      p | Median_Parameter1 | Median_Parameter2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------------------------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> iris$Sepal.Length | iris$Sepal.Width | 22497.50 | &lt; .001 |              5.80 |                 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Alternative hypothesis: true location shift is not equal to 0</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">airquality</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">airquality</span><span class="op">$</span><span class="va">Month</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">airquality</span><span class="op">$</span><span class="va">Month</span>, labels <span class="op">=</span> <span class="va">month.abb</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="fl">9</span><span class="op">]</span><span class="op">)</span></span></span>
