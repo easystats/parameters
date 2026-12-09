@@ -157,8 +157,8 @@ functions, for the full range of options they provide.}
 
 For tests called with two vectors, \code{Median_Parameter1} and
 \code{Median_Parameter2} report the group medians when the original vectors
-are still available by name. This includes qualified columns such as
-\code{data$score}.
+are still available by name and reproduce the reported \code{W} statistic.
+This includes qualified columns such as \code{data$score}.
 }
 
 \section{Circular tests}{

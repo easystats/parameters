@@ -16,8 +16,8 @@
 #' @section Wilcoxon rank-sum tests:
 #'   For tests called with two vectors, `Median_Parameter1` and
 #'   `Median_Parameter2` report the group medians when the original vectors
-#'   are still available by name. This includes qualified columns such as
-#'   `data$score`.
+#'   are still available by name and reproduce the reported `W` statistic.
+#'   This includes qualified columns such as `data$score`.
 #'
 #' @section Circular tests:
 #'   The Rayleigh, Kuiper, Watson, and Rao spacing tests from
@@ -85,7 +85,7 @@ model_parameters.htest <- function(
 
   if (!is.null(model$method) && startsWith(model$method, "Wilcoxon rank sum")) {
     envir <- parent.frame()
-    medians <- .safe(.rank_sum_medians(model$data.name, envir))
+    medians <- .safe(.rank_sum_medians(model, envir))
     if (!is.null(medians)) {
       parameters$Median_Parameter1 <- medians[[1]]
       parameters$Median_Parameter2 <- medians[[2]]
@@ -433,8 +433,8 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
 
 
 #' @keywords internal
-.rank_sum_medians <- function(data_name, envir) {
-  vars <- strsplit(data_name, " and ", fixed = TRUE)[[1]]
+.rank_sum_medians <- function(model, envir) {
+  vars <- strsplit(model$data.name, " and ", fixed = TRUE)[[1]]
   symbol <- "[[:alpha:].][[:alnum:]_.]*"
   reference <- paste0("^", symbol, "(\\$", symbol, ")?$")
   if (length(vars) != 2L || !all(grepl(reference, vars))) {
@@ -454,6 +454,19 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     value
   })
   if (!all(vapply(columns, function(column) is.numeric(column) && !all(is.na(column)), logical(1)))) {
+    return(NULL)
+  }
+
+  # The test object stores no input data. Report medians only when the
+  # recovered vectors reproduce the recorded W statistic.
+  x <- columns[[1]]
+  y <- columns[[2]]
+  x <- x[is.finite(x)]
+  y <- y[is.finite(y)]
+  mu <- if (is.null(model$null.value)) 0 else model$null.value[[1]]
+  n_x <- length(x)
+  w <- sum(rank(c(x - mu, y))[seq_len(n_x)]) - n_x * (n_x + 1) / 2
+  if (!isTRUE(all.equal(w, model$statistic[[1]]))) {
     return(NULL)
   }
 

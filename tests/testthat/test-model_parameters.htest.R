@@ -72,6 +72,18 @@ test_that("Wilcoxon medians are omitted when formula subsets cannot be recovered
 })
 
 
+test_that("Wilcoxon medians are omitted when inputs were reassigned after the test", {
+  x <- c(1, 3, 5, 7)
+  y <- c(10, 20, 30, 40)
+  test <- wilcox.test(x, y)
+  expect_identical(model_parameters(test)$Median_Parameter1, 4)
+
+  x <- c(100, 300, 500, 700)
+  y <- c(-10, -20, -30, -40)
+  expect_false("Median_Parameter1" %in% names(model_parameters(test)))
+})
+
+
 test_that("Wilcoxon medians are omitted when input vectors cannot be recovered", {
   test <- local({
     unseen_x <- c(1, 3, 5)

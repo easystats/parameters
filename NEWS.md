@@ -3,7 +3,8 @@
 ## Changes
 
 * `model_parameters()` reports group medians for Wilcoxon rank-sum tests
-  when the two original input vectors are still available by name (#492).
+  when the two original input vectors are still available by name and
+  reproduce the reported `W` statistic (#492).
 
 ## Bug fixes
 
