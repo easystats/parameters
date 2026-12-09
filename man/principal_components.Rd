@@ -76,7 +76,13 @@ closest_component(x)
 \item{x}{A data frame or a statistical model. For \code{closest_component()}, the
 output of the \code{principal_components()} function.}
 
-\item{...}{Arguments passed to or from other methods.}
+\item{...}{Arguments passed to or from other methods. For \code{rotation} other
+than \code{"none"}, further arguments are passed to \code{\link[psych:fa]{psych::fa()}} (also in
+\code{principal_components()}, which calls \code{psych::principal()}). Use
+\code{n.rotations} to rotate from several random starting values and keep the
+best solution, which protects against local minima of the rotation
+criterion. The default is a single start. Results then depend on the
+random seed, so call \code{\link[=set.seed]{set.seed()}} before.}
 
 \item{n}{Number of components to extract. If \code{n="all"}, then \code{n} is set as
 the number of variables minus 1 (\code{ncol(x)-1}). If \code{n="auto"} (default) or
@@ -315,6 +321,10 @@ closest_component(pca)
 factor_analysis(mtcars[, 1:7], n = "all", threshold = 0.2, rotation = "Promax")
 factor_analysis(mtcars[, 1:7], n = 2, threshold = "max", sort = TRUE)
 factor_analysis(mtcars[, 1:7], n = 2, rotation = "none", threshold = 2, sort = TRUE)
+
+# Rotate from 20 random starting values to avoid local minima
+set.seed(123)
+factor_analysis(mtcars[, 1:7], n = 3, rotation = "oblimin", n.rotations = 20)
 
 efa <- factor_analysis(mtcars[, 1:5], n = 2)
 summary(efa)
