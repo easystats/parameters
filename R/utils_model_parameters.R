@@ -400,12 +400,12 @@
   ) {
     coef_col <- "Odds Ratio"
   } else if (info$is_binomial && !info$is_logit) {
-    if (info$link_function == "identity") {
+    if (identical(info$link_function, "identity")) {
       coef_col <- "Exp. Risk"
-    } else {
+    } else if (identical(info$link_function, "log")) {
       coef_col <- "Risk Ratio"
     }
-  } else if (info$is_count) {
+  } else if (info$is_count && (is.null(info$link_function) || identical(info$link_function, "log"))) {
     coef_col <- "IRR"
   }
   coef_col
