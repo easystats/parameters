@@ -42,8 +42,9 @@
         value = TRUE
       ))
     } else if (any(grepl(pattern[j], x, fixed = TRUE))) {
-      p <- paste0(pattern[j], "\\(((\\w|\\.)*)\\)(.*)")
-      x <- insight::trim_ws(sub(p, "\\1\\3", x))
+      # replace all occurrences, e.g. for interactions of two factors
+      p <- paste0(pattern[j], "\\(((\\w|\\.)*)\\)")
+      x <- insight::trim_ws(gsub(p, "\\1", x))
     }
   }
 

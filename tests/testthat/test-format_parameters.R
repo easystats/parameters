@@ -411,5 +411,14 @@ withr::with_options(
       expect_identical(fp[["f(log(hp), 1:2)1"]], "f(log(hp), 1:2)1")
       expect_identical(fp[["f(log(hp), 1:2)1:vs"]], "f(log(hp), 1:2)1 * vs")
     })
+    test_that("format_parameters, interaction of two as.factor() terms", {
+      # https://github.com/easystats/report/issues/166
+      model <- lm(wt ~ as.factor(am) * as.factor(cyl), data = mtcars)
+      fp <- format_parameters(model)
+      expect_identical(
+        unname(fp[c("as.factor(am)1:as.factor(cyl)6", "as.factor(am)1:as.factor(cyl)8")]),
+        c("am [1] * cyl [6]", "am [1] * cyl [8]")
+      )
+    })
   }
 )
