@@ -62,13 +62,15 @@
 #' @param keep_na Logical, if `TRUE`, predictions also return observations
 #'   with missing values from the original data, hence the number of rows of
 #'   predicted data and original data is equal.
-#' @param ... Arguments passed to or from other methods. For `rotation` other
-#'   than `"none"`, further arguments are passed to [`psych::fa()`] (also in
-#'   `principal_components()`, which calls `psych::principal()`). Use
-#'   `n.rotations` to rotate from several random starting values and keep the
-#'   best solution, which protects against local minima of the rotation
-#'   criterion. The default is a single start. Results then depend on the
-#'   random seed, so call [`set.seed()`] before.
+#' @param ... Arguments passed to or from other methods. `factor_analysis()`
+#'   passes them to [`psych::fa()`], and `principal_components()` passes them
+#'   to [`psych::principal()`] when `rotation` is not `"none"`. For example,
+#'   `n.rotations` sets the number of random starting values for the rotation,
+#'   and **psych** returns the best of the rotated solutions. More starts reduce
+#'   the risk of a local minimum of the rotation criterion. Since **psych**
+#'   2.6.5, `psych::fa()` uses 20 starts by default and `psych::principal()`
+#'   uses one. With more than one start, results can depend on the random
+#'   seed, so call [`set.seed()`] first for reproducible results.
 #' @param digits Argument for `print()`, indicates the number of digits
 #'   (rounding) to be used.
 #' @param labels Argument for `print()`, character vector of same length as
@@ -225,6 +227,10 @@
 #' )
 #' principal_components(mtcars[, 1:7], n = 2, threshold = 2, sort = TRUE)
 #'
+#' # Rotate from 20 random starting values (see `n.rotations` under `...`)
+#' set.seed(123)
+#' principal_components(mtcars[, 1:7], n = 3, rotation = "oblimin", n.rotations = 20)
+#'
 #' pca <- principal_components(mtcars[, 1:5], n = 2, rotation = "varimax")
 #' pca # Print loadings
 #' summary(pca) # Print information about the factors
@@ -239,10 +245,6 @@
 #' factor_analysis(mtcars[, 1:7], n = "all", threshold = 0.2, rotation = "Promax")
 #' factor_analysis(mtcars[, 1:7], n = 2, threshold = "max", sort = TRUE)
 #' factor_analysis(mtcars[, 1:7], n = 2, rotation = "none", threshold = 2, sort = TRUE)
-#'
-#' # Rotate from 20 random starting values to avoid local minima
-#' set.seed(123)
-#' factor_analysis(mtcars[, 1:7], n = 3, rotation = "oblimin", n.rotations = 20)
 #'
 #' efa <- factor_analysis(mtcars[, 1:5], n = 2)
 #' summary(efa)
