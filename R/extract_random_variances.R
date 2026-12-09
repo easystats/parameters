@@ -195,20 +195,14 @@
     character(1)
   )
 
-  # extract parameters from SD and COR separately, for sorting
-  re_sd_intercept <- re_data$var1 == "(Intercept)" &
-    is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_sd_slope <- re_data$var1 != "(Intercept)" &
-    is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_cor_intercept <- re_data$var1 == "(Intercept)" &
-    !is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_cor_slope <- re_data$var1 != "(Intercept)" &
-    !is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_sigma <- re_data$grp == "Residual"
+  # The residual has no associated term in the variance table.
+  re_sigma <- re_data$grp == "Residual" & is.na(re_data$var1) & is.na(re_data$var2)
+
+  # Extract parameters from SD and COR separately, for sorting.
+  re_sd_intercept <- re_data$var1 == "(Intercept)" & is.na(re_data$var2) & !re_sigma
+  re_sd_slope <- re_data$var1 != "(Intercept)" & is.na(re_data$var2) & !re_sigma
+  re_cor_intercept <- re_data$var1 == "(Intercept)" & !is.na(re_data$var2) & !re_sigma
+  re_cor_slope <- re_data$var1 != "(Intercept)" & !is.na(re_data$var2) & !re_sigma
 
   # for special covariance structures, we now update the rows we want to keep
   # therefore, we first iterate all elements of cov_struct and check whether it
@@ -280,7 +274,7 @@
   }
 
   # rename sigma
-  sigma_res <- out$grp == "Residual"
+  sigma_res <- out$grp == "Residual" & is.na(out$var1) & is.na(out$var2)
   if (any(sigma_res)) {
     out$Parameter[sigma_res] <- "SD (Observations)"
   }
@@ -458,9 +452,9 @@ as.data.frame.VarCorr.lme <- function(x, row.names = NULL, optional = FALSE, ...
     }
   }
 
-  out_sd$grp[out_sd$var1 == "Residual"] <- "Residual"
-  out_sd$var1[out_sd$grp == "Residual"] <- NA_character_
-  out_sd$var2[out_sd$grp == "Residual"] <- NA_character_
+  residual <- which(out_sd$var1 == "Residual")
+  out_sd$grp[residual] <- "Residual"
+  out_sd$var1[residual] <- NA_character_
   out_cor <- out_cor[!is.na(out_cor$sdcor), ]
 
   rbind(out_sd, out_cor)
@@ -652,7 +646,7 @@ as.data.frame.VarCorr.coxme <- function(x, row.names = NULL, optional = FALSE, .
             vv <- vv[cov_columns, cov_columns, drop = FALSE]
 
             # iterate random effect variables
-            re_groups <- setdiff(unique(out$Group), "Residual")
+            re_groups <- unique(out$Group[!sigma_param])
             # create data frame with group and parameter names and SE
             var_ci <- do.call(
               rbind,
@@ -699,7 +693,7 @@ as.data.frame.VarCorr.coxme <- function(x, row.names = NULL, optional = FALSE, .
             # term names from our prepared data frame, then match vcov-names
             rnd_slope_corr <- grepl("^Cor \\((?!Intercept~)", out$Parameter, perl = TRUE)
             if (any(rnd_slope_corr)) {
-              for (gr in setdiff(unique(out$Group), "Residual")) {
+              for (gr in re_groups) {
                 rnd_slope_corr_grp <- rnd_slope_corr & out$Group == gr
                 dummy <- gsub(
                   "Cor \\((.*)~(.*)\\)",

@@ -55,3 +55,51 @@ test_that("labelled works", {
     )
   )
 })
+
+
+test_that("random-effect group labels are available at print time", {
+  skip_if_not_installed("glmmTMB")
+  withr::local_options(list(parameters_labels = FALSE))
+  dat <- mtcars
+  dat$gear <- factor(dat$gear)
+  attr(dat$gear, "label") <- "Number of forward gears"
+  attr(dat$mpg, "label") <- "Miles per gallon"
+  model <- glmmTMB::glmmTMB(cyl ~ mpg + (1 | gear), data = dat)
+  params <- model_parameters(model, effects = "all", ci_random = FALSE)
+
+  output <- paste(capture.output(print(params, pretty_names = "labels")), collapse = "\n")
+  expect_match(output, "SD (Intercept: Number of forward gears)", fixed = TRUE)
+  expect_match(output, "Miles per gallon", fixed = TRUE)
+  expect_match(output, "SD (Residual)", fixed = TRUE)
+
+  output <- paste(capture.output(print(params)), collapse = "\n")
+  expect_match(output, "SD (Intercept: gear)", fixed = TRUE)
+})
+
+for (engine in c("glmmTMB", "lme4", "nlme")) {
+  test_that(paste(engine, "distinguishes a Residual grouping variable from the residual SD"), {
+    skip_if_not_installed(engine)
+    if (engine == "nlme") {
+      skip_if_not_installed("lme4")
+    }
+    dat <- mtcars
+    dat$Residual <- factor(dat$gear)
+    attr(dat$Residual, "label") <- "Gear group label"
+    model <- switch(
+      engine,
+      glmmTMB = glmmTMB::glmmTMB(cyl ~ mpg + (1 | Residual), data = dat),
+      lme4 = lme4::lmer(cyl ~ mpg + (1 | Residual), data = dat),
+      nlme = nlme::lme(cyl ~ mpg, random = ~1 | Residual, data = dat)
+    )
+    params <- model_parameters(
+      model,
+      effects = "random",
+      pretty_names = "labels",
+      ci_random = FALSE,
+      verbose = FALSE
+    )
+
+    expect_identical(params$Group[params$Parameter == "SD (Intercept)"], "Gear group label")
+    expect_identical(params$Group[params$Parameter == "SD (Observations)"], "Residual")
+  })
+}
