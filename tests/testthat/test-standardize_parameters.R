@@ -773,3 +773,22 @@ test_that("include_response | bayes", {
     tolerance = 0.1
   )
 })
+
+test_that("standardize_parameters() works for terms of unknown type, e.g. `df$x`", {
+  m <- lm(iris$Sepal.Length ~ iris$Petal.Length)
+  expect_identical(
+    parameters_type(m)$Type[2],
+    "unknown"
+  )
+
+  out <- standardize_parameters(m, method = "basic")
+  expect_equal(
+    out$Std_Coefficient[2],
+    unname(coef(m)[2] * sd(iris$Petal.Length) / sd(iris$Sepal.Length)),
+    tolerance = 1e-6
+  )
+  expect_no_error(standardize_parameters(m, method = "smart"))
+  expect_no_error(standardize_parameters(m, method = "posthoc"))
+  expect_no_error(suppressMessages(standardize_parameters(m, method = "pseudo")))
+  expect_no_error(standardize_info(m))
+})

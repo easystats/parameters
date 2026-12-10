@@ -387,7 +387,8 @@ standardize_info.default <- function(
       if (inherits(model, "brmsfit")) {
         is_variable <- is_variable & seq_along(type_names) == i & !is.na(types$Link)
       }
-      if (any(is_variable) && types$Link[is_variable] == "Difference") {
+      # `Link` is `NA` for terms of unknown type, e.g., `lm(y$a ~ x$b)`
+      if (any(is_variable) && isTRUE(types$Link[is_variable] == "Difference")) {
         parent_var <- types$Variable[is_variable]
         factor_columns <- type_names[which(
           types$Variable == parent_var & types$Type %in% c("factor", "logical")
