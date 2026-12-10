@@ -12,6 +12,11 @@
 
 ## Bug fixes
 
+* `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
+  linear mixed models showed the hint to set `ci_method = "satterthwaite"`
+  even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
+  Internal calls no longer show the hint.
+
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
   count models with non-log links, such as `poisson("sqrt")`. These models now
