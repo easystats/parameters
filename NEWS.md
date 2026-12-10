@@ -8,9 +8,10 @@
 
 ## Bug fixes
 
-* `format_parameters()` and `model_parameters()` printed labels such as `am [1] * as cyl6`
-  for interactions of two `as.factor()` terms. They now show `am [1] * cyl [6]`
-  (easystats/report#166).
+* `format_parameters()` and `model_parameters()` cleaned only the first
+  `as.factor()`, `factor()` or similar term in a parameter name. Interactions
+  of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
+  instead of `cyl [6]` (easystats/report#166).
 
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
