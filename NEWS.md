@@ -2,6 +2,10 @@
 
 ## Changes
 
+* The documentation of `principal_components()` and `factor_analysis()` describes
+  the `n.rotations` argument of **psych**, which sets the number of random
+  starting values for the rotation (#489).
+
 * `model_parameters()` reports group medians for Wilcoxon rank-sum tests
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic (#492).
