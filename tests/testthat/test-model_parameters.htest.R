@@ -264,6 +264,20 @@ test_that("model_parameters-htests does not fail for fisher test > 2x3", {
   expect_equal(out$p, 8e-05, tolerance = 1e-4)
 })
 
+test_that("model_parameters-htests, difference of two proportions has the sign of its CI", {
+  x <- prop.test(c(15, 25), c(50, 50))
+  out <- model_parameters(x)
+  expect_equal(out$Difference, -0.2, tolerance = 1e-8)
+  expect_equal(out$CI_low, x$conf.int[1], tolerance = 1e-8)
+  expect_equal(out$CI_high, x$conf.int[2], tolerance = 1e-8)
+  expect_true(out$CI_low < out$Difference && out$Difference < out$CI_high)
+  printed <- capture.output(out)
+  expect_true(any(grepl("30.00% / 50.00%", printed, fixed = TRUE)))
+  expect_true(any(grepl("-0.20", printed, fixed = TRUE)))
+  expect_true(any(grepl("[-0.41, 0.01]", printed, fixed = TRUE)))
+  expect_false(any(grepl("20.00%", printed, fixed = TRUE)))
+})
+
 test_that("model_parameters-htests no hard-coded formatting for proportions tests", {
   smokers <- c(83, 90, 129, 70)
   patients <- c(86, 93, 136, 82)

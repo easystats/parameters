@@ -22,6 +22,12 @@
 * ANOVA and hypothesis-test tables identify one-sided effect-size confidence
   intervals using the direction and bounds of the computed intervals (#584).
 
+* `model_parameters()` for `prop.test()` with two groups returned the absolute
+  difference of the proportions, while the confidence interval is that of the
+  first minus the second proportion. For `prop.test(c(15, 25), c(50, 50))`,
+  it printed a difference of 20.00% with the CI [-0.41, 0.01]. The difference
+  now has the sign of its CI and is printed in the same units (-0.20).
+
 # parameters 0.31.0
 
 ## Breaking Changes

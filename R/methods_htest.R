@@ -791,9 +791,11 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     colnames(out) <- "Estimate"
   }
 
-  # If we have exactly two estimates, we may be interested in their difference
+  # If we have exactly two estimates, we may be interested in their difference.
+  # The CI of `prop.test()` is the CI of the first minus the second proportion,
+  # so the difference has the same direction.
   if (length(model$estimate) == 2) {
-    out$Difference <- abs(model$estimate[1] - model$estimate[2])
+    out$Difference <- unname(model$estimate[1] - model$estimate[2])
   }
 
   if (!is.null(model$conf.int)) {
