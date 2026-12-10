@@ -137,6 +137,7 @@ standardize_info.default <- function(
       data = model_data,
       params,
       types,
+      model_matrix = model_matrix,
       robust = robust,
       two_sd = two_sd,
       w = wgts
@@ -207,6 +208,7 @@ standardize_info.default <- function(
   data,
   params,
   types,
+  model_matrix = NULL,
   robust = FALSE,
   two_sd = FALSE,
   w = NULL,
@@ -216,6 +218,14 @@ standardize_info.default <- function(
   means <- deviations <- rep(NA_real_, times = length(params))
   for (i in seq_along(params)) {
     variable <- params[i]
+    # Terms of unknown type (e.g., `df$x`) that are not binary cannot be
+    # factor dummies, so an SD of 1 would be wrong. We return `NA`.
+    if (isTRUE(types$Type[types$Parameter == variable] == "unknown")) {
+      column <- model_matrix[[variable]]
+      if (is.numeric(column) && length(unique(stats::na.omit(column))) > 2L) {
+        next
+      }
+    }
     info <- .std_info_predictor_smart(
       data = data,
       variable = types[types$Parameter == variable, "Variable"],

@@ -787,8 +787,18 @@ test_that("standardize_parameters() works for terms of unknown type, e.g. `df$x`
     unname(coef(m)[2] * sd(iris$Petal.Length) / sd(iris$Sepal.Length)),
     tolerance = 1e-6
   )
-  expect_no_error(standardize_parameters(m, method = "smart"))
-  expect_no_error(standardize_parameters(m, method = "posthoc"))
   expect_no_error(suppressMessages(standardize_parameters(m, method = "pseudo")))
   expect_no_error(standardize_info(m))
+
+  # "smart" and "posthoc" cannot standardize these terms
+  for (me in c("smart", "posthoc")) {
+    expect_warning(
+      out <- standardize_parameters(m, method = me),
+      "iris$Petal.Length",
+      fixed = TRUE
+    )
+    expect_true(is.na(out$Std_Coefficient[2]))
+    expect_true(all(is.na(out[2, c("CI_low", "CI_high")])))
+    expect_no_warning(standardize_parameters(m, method = me, verbose = FALSE))
+  }
 })

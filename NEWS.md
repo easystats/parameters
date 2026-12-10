@@ -8,7 +8,7 @@
 
 ## Bug fixes
 
-* `standardize_parameters()` and `standardize_info()` no longer fail with "missing value where TRUE/FALSE needed" for models with terms of unknown type, e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`.
+* `standardize_parameters()` and `standardize_info()` no longer fail with "missing value where TRUE/FALSE needed" for models with terms of unknown type, e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns the standardized coefficients. Methods `"smart"` and `"posthoc"` cannot assume a standard deviation for non-binary terms of unknown type and return `NA` with a warning.
 
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
