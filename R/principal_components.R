@@ -321,7 +321,9 @@ principal_components.data.frame <- function(x,
       ...
     )
 
-    attr(pca_loadings, "data") <- data_name
+    attr(pca_loadings, "data") <- original_data
+    attr(pca_loadings, "data_name") <- data_name
+    # kept for backward compatibility, same as "data"
     attr(pca_loadings, "dataset") <- original_data
 
     return(pca_loadings)
@@ -444,7 +446,9 @@ principal_components.data.frame <- function(x,
     loadings_columns = loading_cols,
     variable_names = colnames(x)
   )
-  attr(pca_loadings, "data") <- data_name
+  attr(pca_loadings, "data") <- original_data
+  attr(pca_loadings, "data_name") <- data_name
+  # kept for backward compatibility, same as "data"
   attr(pca_loadings, "dataset") <- original_data
 
   # add class-attribute for printing
