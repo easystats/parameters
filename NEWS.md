@@ -8,6 +8,11 @@
 
 ## Bug fixes
 
+* `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
+  binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
+  count models with non-log links, such as `poisson("sqrt")`. These models now
+  use the generic label "Coefficient".
+
 * `format_parameters()` and `model_parameters()` cleaned only the first
   `as.factor()`, `factor()` or similar term in a parameter name. Interactions
   of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
