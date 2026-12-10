@@ -17,6 +17,11 @@
   count models with non-log links, such as `poisson("sqrt")`. These models now
   use the generic label "Coefficient".
 
+* `format_parameters()` and `model_parameters()` cleaned only the first
+  `as.factor()`, `factor()` or similar term in a parameter name. Interactions
+  of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
+  instead of `cyl [6]` (easystats/report#166).
+
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
   SDs and correlations labeled as for *lme4*, e.g. `SD (Intercept: Subject)`.
