@@ -19,6 +19,9 @@
   Tukey adjustment of `pairs()`. Methods for which *emmeans* has no
   CI adjustment, such as `"holm"`, use its Bonferroni CIs. Before, only the
   p-values were adjusted (#854).
+  With `by` groups, the CIs use the family of the p-values: all rows for the
+  methods of `stats::p.adjust()`, and each `by` group for `"tukey"`,
+  `"scheffe"`, `"sidak"` and `"mvt"`.
 
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows

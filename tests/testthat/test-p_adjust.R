@@ -336,3 +336,21 @@ test_that("model_parameters, simultaenous confidence intervals", {
     tolerance = 1e-3
   )
 })
+
+test_that("emmeans CIs with `by` groups use the family of the p-values", {
+  skip_if_not_installed("emmeans")
+  m <- lm(mpg ~ factor(cyl) * factor(am), data = mtcars)
+  contr <- emmeans::emmeans(m, pairwise ~ cyl | am)$contrasts
+  # methods of `stats::p.adjust()` treat all rows as one family
+  out <- model_parameters(contr, p_adjust = "bonferroni")
+  ref <- as.data.frame(summary(contr, infer = TRUE, adjust = "bonferroni", by = NULL))
+  expect_equal(out$p, ref$p.value, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_low, ref$lower.CL, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_high, ref$upper.CL, tolerance = 1e-6, ignore_attr = TRUE)
+  # Tukey adjusts within each `by` group
+  out <- model_parameters(contr, p_adjust = "tukey")
+  ref <- as.data.frame(summary(contr, infer = TRUE, adjust = "tukey"))
+  expect_equal(out$p, ref$p.value, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_low, ref$lower.CL, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_high, ref$upper.CL, tolerance = 1e-6, ignore_attr = TRUE)
+})
