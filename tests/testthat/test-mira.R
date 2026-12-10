@@ -7,7 +7,7 @@ mp1 <- model_parameters(fit)
 mp2 <- summary(mice::pool(fit))
 
 test_that("param", {
-  expect_equal(mp1$Parameter, as.vector(mp2$term))
+  expect_identical(mp1$Parameter, as.vector(mp2$term))
 })
 
 test_that("coef", {
@@ -23,11 +23,15 @@ test_that("model_parameters.mira ignores arguments that are set internally", {
   imp <- mice::mice(mice::nhanes2, printFlag = FALSE, seed = 1)
   fit <- with(imp, lm(chl ~ age + bmi))
   mp <- model_parameters(fit)
-  expect_no_error(mp2 <- model_parameters(fit, bootstrap = FALSE))
+  expect_no_error({
+    mp2 <- model_parameters(fit, bootstrap = FALSE)
+  })
   expect_equal(mp2$Coefficient, mp$Coefficient, tolerance = 1e-8)
   expect_no_error(model_parameters(fit, iterations = 5, merge_by = "Parameter", standardize = NULL))
   expect_message(
-    mp3 <- model_parameters(fit, bootstrap = TRUE),
+    {
+      mp3 <- model_parameters(fit, bootstrap = TRUE)
+    },
     "Bootstrapping is not available",
     fixed = TRUE
   )
