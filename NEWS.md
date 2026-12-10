@@ -6,6 +6,10 @@
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).
 
+* `principal_components()` stores the data in the `"data"` attribute and the name of
+  the data in the new `"data_name"` attribute. Previously, `"data"` held the name.
+  The `"dataset"` attribute still holds the data (#350).
+
 * `model_parameters()` reports group medians for Wilcoxon rank-sum tests
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic (#492).
