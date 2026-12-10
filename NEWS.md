@@ -10,6 +10,10 @@
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic (#492).
 
+* `model_parameters()` with `standardize = "posthoc"`, `"basic"`, `"smart"`,
+  `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
+  model is no longer deparsed to look it up.
+
 ## Bug fixes
 
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
