@@ -126,6 +126,10 @@ model_parameters.lmerMod <- function(
     verbose = verbose,
     fallback = NULL # this is the default for merMod
   )
+  # the method is set, or the hint was shown, so internal calls of `ci()` or
+  # `standard_error()` must not show the hint
+  old_opts <- options(.suggest_satterthwaite_for_lmerMod = FALSE)
+  on.exit(options(old_opts), add = TRUE)
   eval.parent(cl)
 }
 
@@ -151,6 +155,10 @@ ci.lmerMod <- function(
     verbose = verbose,
     fallback = "wald" # this is the default for merMod
   )
+  # the method is set, or the hint was shown, so internal calls of `ci()` or
+  # `standard_error()` must not show the hint
+  old_opts <- options(.suggest_satterthwaite_for_lmerMod = FALSE)
+  on.exit(options(old_opts), add = TRUE)
   eval.parent(cl)
 }
 
@@ -173,6 +181,10 @@ standard_error.lmerMod <- function(
     verbose = verbose,
     fallback = NULL # this is the default for merMod
   )
+  # the method is set, or the hint was shown, so internal calls of `ci()` or
+  # `standard_error()` must not show the hint
+  old_opts <- options(.suggest_satterthwaite_for_lmerMod = FALSE)
+  on.exit(options(old_opts), add = TRUE)
   eval.parent(cl)
 }
 
@@ -196,6 +208,10 @@ p_value.lmerMod <- function(
     verbose = verbose,
     fallback = "wald" # this is the default for merMod
   )
+  # the method is set, or the hint was shown, so internal calls of `ci()` or
+  # `standard_error()` must not show the hint
+  old_opts <- options(.suggest_satterthwaite_for_lmerMod = FALSE)
+  on.exit(options(old_opts), add = TRUE)
   eval.parent(cl)
 }
 
