@@ -8,6 +8,11 @@
 
 ## Bug fixes
 
+* `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
+  binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
+  count models with non-log links, such as `poisson("sqrt")`. These models now
+  use the generic label "Coefficient".
+
 * `model_parameters()` for *emmeans* objects now adjusts confidence intervals
   with the same method as the p-values, as `summary(x, infer = TRUE, adjust =
   )` does. This also applies to an adjustment stored in the object, e.g. the

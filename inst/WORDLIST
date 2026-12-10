@@ -76,6 +76,7 @@ HDI
 HEXACO
 HLM
 Heisig
+Helmert
 Hesketh
 Heteroskedasticity
 Higgs
@@ -225,12 +226,14 @@ brmsfit
 btergm
 cAIC
 cMDS
+cauchit
 censReg
 centre
 centred
 centroid
 cet
 ci
+cloglog
 clubSandwich
 cmprsk
 codecov
@@ -257,6 +260,7 @@ epiR
 eps
 equivariance
 ergm
+errored
 et
 exponentiate
 exponentiating
@@ -315,6 +319,7 @@ mjoint
 meaned
 merDeriv
 merMod
+merTools
 metaBMA
 metacluster
 metaclustering
@@ -377,6 +382,7 @@ unicode
 unreplicable
 varEST
 varimax
+vcov
 vincentab
 www
 ’
