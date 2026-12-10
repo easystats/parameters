@@ -85,3 +85,19 @@ test_that("lmerMod with lme4 give a warning once", {
   expect_message(ci(m), "satterthwaite")
   expect_no_message(ci(m))
 })
+
+test_that("lmerMod: no hint if the method is set or verbose = FALSE", {
+  data("sleepstudy", package = "lme4")
+  m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+  withr::local_options(.suggest_satterthwaite_for_lmerMod = TRUE)
+  expect_no_message(
+    model_parameters(m, ci_method = "satterthwaite", effects = "fixed")
+  )
+  expect_no_message(model_parameters(m, ci_method = "wald", effects = "fixed"))
+  expect_no_message(model_parameters(m, effects = "fixed", verbose = FALSE))
+  expect_no_message(ci(m, method = "satterthwaite"))
+  expect_no_message(p_value(m, method = "satterthwaite"))
+  # without a method, the hint is shown once
+  expect_message(model_parameters(m, effects = "fixed"), "satterthwaite")
+  expect_no_message(model_parameters(m, effects = "fixed"))
+})

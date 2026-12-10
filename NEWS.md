@@ -2,16 +2,30 @@
 
 ## Changes
 
+* The documentation of `principal_components()` and `factor_analysis()` describes
+  the `n.rotations` argument of **psych**, which sets the number of random
+  starting values for the rotation (#489).
+
 * `model_parameters()` reports group medians for Wilcoxon rank-sum tests
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic (#492).
 
 ## Bug fixes
 
+* `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
+  linear mixed models showed the hint to set `ci_method = "satterthwaite"`
+  even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
+  Internal calls no longer show the hint.
+
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
   count models with non-log links, such as `poisson("sqrt")`. These models now
   use the generic label "Coefficient".
+
+* `format_parameters()` and `model_parameters()` cleaned only the first
+  `as.factor()`, `factor()` or similar term in a parameter name. Interactions
+  of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
+  instead of `cyl [6]` (easystats/report#166).
 
 * `model_parameters()` for *emmeans* objects now adjusts confidence intervals
   with the same method as the p-values, as `summary(x, infer = TRUE, adjust =
