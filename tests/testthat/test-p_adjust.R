@@ -148,7 +148,11 @@ test_that("model_parameters, emmeans, p-adjust mvt", {
   p_mvt <- summary(pw, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
   expect_equal(mp$p, p_mvt, tolerance = 1e-10)
   mp_none <- model_parameters(pw, p_adjust = "none")
-  expect_equal(mp$CI_low, mp_none$CI_low, tolerance = 1e-10)
+  # "mvt" CIs are simulated, so they match emmeans only approximately
+  ci_mvt <- summary(pw, adjust = "mvt", infer = c(TRUE, FALSE))
+  expect_equal(mp$CI_low, ci_mvt$lower.CL, tolerance = 0.02)
+  expect_true(all(mp$CI_low < mp_none$CI_low))
+  expect_true(all(mp$CI_high > mp_none$CI_high))
   out <- capture.output(print(mp))
   expect_true(any(grepl("p-value adjustment method: Multivariate t", out, fixed = TRUE)))
 
@@ -160,6 +164,37 @@ test_that("model_parameters, emmeans, p-adjust mvt", {
   set.seed(123)
   p_mvt <- summary(pw_by, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
   expect_equal(mp$p, p_mvt, tolerance = 1e-10)
+})
+
+
+test_that("model_parameters, emmeans, CIs are adjusted like p-values", {
+  skip_if_not_installed("emmeans")
+
+  m <- lm(mpg ~ factor(cyl), data = mtcars)
+  em <- emmeans::emmeans(m, pairwise ~ cyl)
+  for (method in c("bonferroni", "tukey", "sidak", "scheffe", "holm")) {
+    mp <- model_parameters(em$contrasts, p_adjust = method)
+    s <- summary(em$contrasts, infer = TRUE, adjust = method)
+    expect_equal(mp$CI_low, s$lower.CL, tolerance = 1e-8, info = method)
+    expect_equal(mp$CI_high, s$upper.CL, tolerance = 1e-8, info = method)
+    expect_equal(mp$p, s$p.value, tolerance = 1e-8, info = method)
+  }
+
+  # adjustment stored in the object
+  mp <- model_parameters(em$contrasts)
+  s <- summary(em$contrasts, infer = TRUE)
+  expect_equal(mp$CI_low, s$lower.CL, tolerance = 1e-8)
+  expect_equal(mp$CI_high, s$upper.CL, tolerance = 1e-8)
+
+  # no adjustment
+  mp <- model_parameters(em$contrasts, p_adjust = "none")
+  s <- summary(em$contrasts, infer = TRUE, adjust = "none")
+  expect_equal(mp$CI_low, s$lower.CL, tolerance = 1e-8)
+
+  # emm_list
+  mp <- model_parameters(em, p_adjust = "bonferroni")
+  s <- summary(em$contrasts, infer = TRUE, adjust = "bonferroni")
+  expect_equal(mp$CI_low[mp$Component == "contrasts"], s$lower.CL, tolerance = 1e-8)
 })
 
 

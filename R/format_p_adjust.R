@@ -277,6 +277,37 @@ format_p_adjust <- function(method) {
 }
 
 
+# adjusted CIs for emmeans objects -----
+
+# `emmeans` adjusts CIs with the same method as p-values for "tukey",
+# "scheffe", "sidak", "bonferroni", and "mvt". For the other methods of
+# `stats::p.adjust()`, it uses a Bonferroni adjustment for CIs. We use the
+# CIs of `emmeans`, so that they match `summary(x, infer = TRUE, adjust = )`.
+.ci_adjust_emmeans <- function(model, params, p_adjust, ci, verbose = TRUE) {
+  all_methods <- c(stats::p.adjust.methods, "tukey", "scheffe", "sidak", "mvt")
+  method <- all_methods[match(tolower(p_adjust), tolower(all_methods))]
+  if (is.na(method) || method == "none" || !all(c("CI_low", "CI_high") %in% colnames(params))) {
+    return(params)
+  }
+  s <- .safe(as.data.frame(
+    summary(model, level = ci, adjust = method, infer = c(TRUE, FALSE))
+  ))
+  ci_low <- if (is.null(s)) NULL else s[[grep("lower.CL|LCL", colnames(s))[1]]]
+  ci_high <- if (is.null(s)) NULL else s[[grep("upper.CL|UCL", colnames(s))[1]]]
+  if (is.null(ci_low) || is.null(ci_high) || length(ci_low) != nrow(params)) {
+    if (verbose) {
+      insight::format_warning(
+        paste0("Could not apply ", p_adjust, "-adjustment to confidence intervals.")
+      )
+    }
+    return(params)
+  }
+  params$CI_low <- ci_low
+  params$CI_high <- ci_high
+  params
+}
+
+
 # sup-t adjustment -----
 
 .p_adjust_supt <- function(model, params) {

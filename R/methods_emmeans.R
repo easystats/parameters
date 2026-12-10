@@ -102,6 +102,11 @@ model_parameters.emmGrid <- function(model,
     params$CI_high <- params$Estimate + fac * params$SE
   }
 
+  # adjust CIs like emmeans does, so that CIs and p-values agree
+  if (!is.null(p_adjust) && !.is_bayesian_emmeans(model)) {
+    params <- .ci_adjust_emmeans(model, params, p_adjust, ci, verbose)
+  }
+
   # rename if necessary
   if ("df" %in% colnames(params)) {
     colnames(params)[colnames(params) == "df"] <- "df_error"
