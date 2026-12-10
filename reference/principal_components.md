@@ -551,17 +551,17 @@ closest_component(pca)
 factor_analysis(mtcars[, 1:7], n = "all", threshold = 0.2, rotation = "Promax")
 #> # Rotated loadings from Factor Analysis (Promax-rotation)
 #> 
-#> Variable |   MR2 |   MR1 |   MR3 |   MR4 |  MR6 |   MR5 | Complexity | Uniqueness
-#> ---------------------------------------------------------------------------------
-#> mpg      | -0.61 |       |       |       | 0.34 |       |       1.93 |       0.08
-#> cyl      |  0.30 | -0.32 | -0.45 | -0.20 |      |  0.30 |       4.03 |       0.01
-#> disp     |  0.65 |       |       |  0.37 |      | -0.27 |       2.39 |       0.03
-#> hp       |       | -0.41 |       |  0.37 |      |       |       2.48 |       0.12
-#> drat     |       |       |  0.83 |       |      |       |       1.15 |       0.24
-#> wt       |  1.12 |  0.20 |       |       |      |       |       1.10 |   5.00e-03
-#> qsec     |       |  0.99 |       |       |      |       |       1.04 |       0.14
+#> Variable |   MR1 |   MR5 |   MR3 |  MR2 |  MR4 | MR6 | Complexity | Uniqueness
+#> ------------------------------------------------------------------------------
+#> mpg      | -0.64 |       |       |      | 0.31 |     |       1.77 |       0.08
+#> cyl      |  0.32 | -0.33 | -0.47 |      |      |     |       2.80 |       0.01
+#> disp     |  0.69 |       |       |      |      |     |       1.47 |       0.03
+#> hp       |       | -0.43 |       | 0.47 |      |     |       2.19 |       0.12
+#> drat     |       |       |  0.86 |      |      |     |       1.15 |       0.24
+#> wt       |  1.19 |  0.21 |       |      |      |     |       1.09 |   5.00e-03
+#> qsec     |       |  1.03 |       |      |      |     |       1.04 |       0.14
 #> 
-#> The 6 latent factors (Promax rotation) accounted for 90.99% of the total variance of the original data (MR2 = 38.15%, MR1 = 22.64%, MR3 = 17.57%, MR4 = 7.09%, MR6 = 2.85%, MR5 = 2.68%).
+#> The 6 latent factors (Promax rotation) accounted for 90.99% of the total variance of the original data (MR1 = 40.55%, MR5 = 23.61%, MR3 = 18.39%, MR2 = 6.00%, MR4 = 1.72%, MR6 = 0.72%).
 #> 
 factor_analysis(mtcars[, 1:7], n = 2, threshold = "max", sort = TRUE)
 #> # Rotated loadings from Factor Analysis (oblimin-rotation)
