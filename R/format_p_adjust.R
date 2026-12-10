@@ -361,7 +361,7 @@ format_p_adjust <- function(method) {
   params$CI_low <- params$Coefficient - crit * params$SE
   params$CI_high <- params$Coefficient + crit * params$SE
   # udpate p-values
-  for (i in 1:nrow(params)) {
+  for (i in seq_len(nrow(params))) {
     params$p[i] <- 1 -
       mvtnorm::pmvt(
         lower = rep(

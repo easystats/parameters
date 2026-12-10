@@ -30,12 +30,14 @@ test_that("model_parameters, p-adjust after keep/drop", {
   )
 
   expect_message(
-    mp <- model_parameters(
-      model,
-      include_info = TRUE,
-      keep = c("wt", "hp"),
-      p_adjust = "bonferroni"
-    ),
+    {
+      mp <- model_parameters(
+        model,
+        include_info = TRUE,
+        keep = c("wt", "hp"),
+        p_adjust = "bonferroni"
+      )
+    },
     "more than 1 element"
   )
   expect_equal(
@@ -46,12 +48,14 @@ test_that("model_parameters, p-adjust after keep/drop", {
   )
 
   expect_message(
-    mp <- model_parameters(
-      model,
-      include_info = TRUE,
-      keep = c("cyl", "gear"),
-      p_adjust = "bonferroni"
-    ),
+    {
+      mp <- model_parameters(
+        model,
+        include_info = TRUE,
+        keep = c("cyl", "gear"),
+        p_adjust = "bonferroni"
+      )
+    },
     "more than 1 element"
   )
   expect_equal(
@@ -109,7 +113,9 @@ test_that("model_parameters, emmeans, tukey p-adjust with by variables", {
   expect_equal(mp1$p, as.data.frame(pw1)$p.value, tolerance = 1e-6)
 
   pw2 <- pairs(emmeans::emmeans(warp.lm, ~ wool | tension))
-  expect_no_warning(mp2 <- model_parameters(pw2))
+  expect_no_warning({
+    mp2 <- model_parameters(pw2)
+  })
   expect_equal(mp2$p, as.data.frame(pw2)$p.value, tolerance = 1e-6)
 
   # Multiple by variables
@@ -217,7 +223,9 @@ test_that("model_parameters, p-adjust, unsupported methods", {
   mp_none <- model_parameters(model)
 
   expect_message(
-    mp <- model_parameters(model, p_adjust = "mvt"),
+    {
+      mp <- model_parameters(model, p_adjust = "mvt")
+    },
     "only available for objects from package `emmeans`",
     fixed = TRUE
   )
@@ -229,7 +237,9 @@ test_that("model_parameters, p-adjust, unsupported methods", {
   )))
 
   expect_message(
-    mp <- model_parameters(model, p_adjust = "foo"),
+    {
+      mp <- model_parameters(model, p_adjust = "foo")
+    },
     "`p_adjust` must be one of",
     fixed = TRUE
   )
