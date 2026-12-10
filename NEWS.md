@@ -2,11 +2,28 @@
 
 ## Changes
 
+* The documentation of `principal_components()` and `factor_analysis()` describes
+  the `n.rotations` argument of **psych**, which sets the number of random
+  starting values for the rotation (#489).
+
+* `principal_components()` stores the data in the `"data"` attribute and the name of
+  the data in the new `"data_name"` attribute. Previously, `"data"` held the name.
+  The `"dataset"` attribute still holds the data (#350).
+
 * `model_parameters()` reports group medians for Wilcoxon rank-sum tests
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic (#492).
 
+* `model_parameters()` with `standardize = "posthoc"`, `"basic"`, `"smart"`,
+  `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
+  model is no longer deparsed to look it up.
+
 ## Bug fixes
+
+* `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
+  linear mixed models showed the hint to set `ci_method = "satterthwaite"`
+  even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
+  Internal calls no longer show the hint.
 
 * `standardize_parameters()` and `standardize_info()` no longer fail with "missing value where TRUE/FALSE needed" for models with terms of unknown type, e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns the standardized coefficients. Methods `"smart"` and `"posthoc"` cannot assume a standard deviation for non-binary terms of unknown type and return `NA` with a warning.
 
@@ -14,6 +31,11 @@
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
   count models with non-log links, such as `poisson("sqrt")`. These models now
   use the generic label "Coefficient".
+
+* `format_parameters()` and `model_parameters()` cleaned only the first
+  `as.factor()`, `factor()` or similar term in a parameter name. Interactions
+  of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
+  instead of `cyl [6]` (easystats/report#166).
 
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
