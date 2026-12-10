@@ -320,6 +320,9 @@ withr::with_options(list(parameters_interaction = "*", easystats_table_width = I
         "gear [5] * vs |      2.59 (4.54)"
       )
     )
+    # the CI level in the column name of `select` layouts needs insight 1.7.0.1
+    # (easystats/insight#1306)
+    skip_if_not_installed("insight", minimum_version = "1.7.0.1")
     expect_identical(
       capture.output(print(out, select = "{coef}{stars}|[{ci}]")),
       c(
