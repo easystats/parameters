@@ -405,7 +405,9 @@
     } else if (identical(info$link_function, "log")) {
       coef_col <- "Risk Ratio"
     }
-  } else if (info$is_count && (is.null(info$link_function) || identical(info$link_function, "log"))) {
+  } else if (
+    info$is_count && (is.null(info$link_function) || identical(info$link_function, "log"))
+  ) {
     coef_col <- "IRR"
   }
   coef_col
@@ -425,12 +427,14 @@
   ) {
     coef_col <- "Log-Odds"
   } else if (info$is_binomial && !info$is_logit) {
-    if (info$link_function == "identity") {
+    if (identical(info$link_function, "identity")) {
       coef_col <- "Risk"
-    } else {
+    } else if (identical(info$link_function, "log")) {
       coef_col <- "Log-Risk"
     }
-  } else if (info$is_count) {
+  } else if (
+    info$is_count && (is.null(info$link_function) || identical(info$link_function, "log"))
+  ) {
     coef_col <- "Log-Mean"
   }
   coef_col

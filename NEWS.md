@@ -8,9 +8,10 @@
 
 ## Bug fixes
 
-* `model_parameters(exponentiate = TRUE)` labeled coefficients "Risk Ratio" for
-  binomial models with cloglog or cauchit links, and "IRR" for count models with
-  non-log links. These models now use the generic label "Coefficient".
+* `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
+  binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
+  count models with non-log links, such as `poisson("sqrt")`. These models now
+  use the generic label "Coefficient".
 
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
