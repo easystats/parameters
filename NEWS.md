@@ -8,6 +8,12 @@
 
 ## Bug fixes
 
+* `model_parameters()` for `mira` objects no longer fails with "formal argument
+  matched by multiple actual arguments" when `bootstrap`, `iterations`,
+  `merge_by`, or `standardize` is passed. This fixes `sjPlot::tab_model()` for
+  `mira` objects (strengejacke/sjPlot#811). `bootstrap = TRUE` gives a message,
+  because bootstrapping is not available for pooled models.
+
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
   SDs and correlations labeled as for *lme4*, e.g. `SD (Intercept: Subject)`.
