@@ -8,6 +8,11 @@
 
 ## Bug fixes
 
+* `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
+  binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
+  count models with non-log links, such as `poisson("sqrt")`. These models now
+  use the generic label "Coefficient".
+
 * `model_parameters()` for `mira` objects no longer fails with "formal argument
   matched by multiple actual arguments" when `bootstrap`, `iterations`,
   `merge_by`, or `standardize` is passed. This fixes `sjPlot::tab_model()` for
