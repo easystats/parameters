@@ -20,6 +20,11 @@
 
 ## Bug fixes
 
+* `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
+  explicitly. `model_parameters()` now uses robust standard errors, confidence
+  intervals, and p-values for these models, where it previously ignored `vcov`
+  with a warning (#1259).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.

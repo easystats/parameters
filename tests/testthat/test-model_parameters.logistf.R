@@ -22,3 +22,13 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     expect_snapshot(params, variant = snapshot_variant())
   })
 })
+
+test_that("logistf: vcov is not supported and ignored with a warning", {
+  data(sex2, package = "logistf")
+  m <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = sex2)
+  expect_warning(
+    out <- model_parameters(m, vcov = "HC3"),
+    regex = "not supported"
+  )
+  expect_equal(out$SE, model_parameters(m)$SE, tolerance = 1e-6)
+})
