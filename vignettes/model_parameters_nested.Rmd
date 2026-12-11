@@ -1,0 +1,148 @@
+---
+title: "Interactions and Nested Effects in Model Parameters"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Interactions and Nested Effects in Model Parameters}
+  \usepackage[utf8]{inputenc}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  comment = "#>",
+  out.width = "100%"
+)
+
+can_run <- requireNamespace("parameters", quietly = TRUE) &&
+  requireNamespace("lme4", quietly = TRUE)
+```
+
+This article explains how `model_parameters()` reports interaction terms and nested terms, and how to write the model formula so that the parameters answer the intended question.
+
+```{r eval=can_run}
+library(parameters)
+```
+
+## Notation
+
+R formulas use three operators for combining predictors `a` and `b`.
+
+| Formula | Expands to | Meaning |
+|---|---|---|
+| `a * b` | `a + b + a:b` | main effects and interaction |
+| `a + a:b` | `a + a:b` | effect of `a` and a term for `b` within each level of `a` |
+| `a / b` | `a + a:b` | `b` nested in `a` |
+
+The expansion of `a / b` and `a + a:b` is identical, so both formulas fit the same model.
+R has no separate term type for nesting.
+A nested term is an `a:b` term in the fitted model.
+`model_parameters()` receives the term labels of the fitted model.
+It cannot tell whether the user wrote `a / b` or `a + a:b`.
+
+`model_parameters()` prints every `a:b` term with the symbol `×`, for interactions and nested terms alike.
+The symbol does not identify the type of the term.
+The type follows from the formula and from which main effects are in the model.
+This is the notation of this package.
+The alternatives for printing nested terms are `/`, `|` or `within`.
+The package keeps `×`, because the symbol is the same for all `a:b` terms and the printed names stay identical to the coefficient names of `lm()`.
+Use the formula, as shown below, to state the type of a term.
+
+## Factor and numeric predictor
+
+The model `Species * Petal.Length` estimates the slope of `Petal.Length` for the reference level of `Species` and the difference of the slope in the other levels.
+
+```{r eval=can_run}
+m_inter <- lm(Sepal.Length ~ Species * Petal.Length, data = iris)
+model_parameters(m_inter)
+```
+
+The model `Species / Petal.Length` has the same fit, because `Species + Species:Petal.Length` spans the same space as `Species * Petal.Length`.
+The coefficients differ.
+Each `Species × Petal Length` row is the slope of `Petal.Length` within one level of `Species`.
+The slope of the reference level `setosa` appears as its own row.
+No row is a difference between slopes.
+
+```{r eval=can_run}
+m_nested <- lm(Sepal.Length ~ Species / Petal.Length, data = iris)
+model_parameters(m_nested)
+all.equal(fitted(m_inter), fitted(m_nested))
+```
+
+The slope of `versicolor` in the interaction model is the sum of the `Petal Length` row and the `versicolor` interaction row (0.54 + 0.29 = 0.83).
+This value is the `versicolor` row of the nested model.
+Use the nested formula when the slopes per level are the quantities of interest.
+Use the interaction formula when the differences between slopes are the quantities of interest.
+
+## Nesting in the other direction
+
+The order of the predictors in `a / b` matters.
+The formula `Petal.Length / Species` expands to `Petal.Length + Petal.Length:Species`.
+It has no main effect of `Species`.
+All regression lines share one intercept, and the slopes differ by level.
+The fitted values of this model differ from the previous two.
+
+```{r eval=can_run}
+m_numeric_first <- lm(Sepal.Length ~ Petal.Length / Species, data = iris)
+model_parameters(m_numeric_first)
+all.equal(fitted(m_inter), fitted(m_numeric_first))
+```
+
+## Nested factors
+
+Nested notation applies to two factors in the same way.
+The model `a / b` contains a main effect of `a` and a term for `b` within each level of `a`.
+
+```{r eval=can_run}
+set.seed(123)
+d <- data.frame(
+  a = gl(3, 40, labels = c("a1", "a2", "a3")),
+  b = gl(2, 20, 120, labels = c("b1", "b2")),
+  y = rnorm(120)
+)
+m_factors <- lm(y ~ a / b, data = d)
+model_parameters(m_factors)
+```
+
+The `a × b` rows are the differences between `b2` and `b1` within each level of `a`.
+The printed name of these rows combines the variable name and the level of `b` (`bb2`).
+The model `a * b` reports the difference between `b2` and `b1` in `a1`, and the changes of this difference in the other levels of `a`.
+
+```{r eval=can_run}
+model_parameters(lm(y ~ a * b, data = d))
+```
+
+## Nested random effects
+
+Mixed models use the same operator for grouping factors.
+The formula `(1 | batch / cask)` expands to `(1 | batch) + (1 | batch:cask)`.
+Both formulas give the same fit.
+The random effects block of `model_parameters()` labels the nested grouping factor with both variables (`cask:batch` for the nested notation and `batch:cask` for the expanded notation).
+
+```{r eval=can_run}
+library(lme4)
+m_nested_re <- lmer(strength ~ 1 + (1 | batch / cask), data = Pastes)
+m_expanded_re <- lmer(strength ~ 1 + (1 | batch) + (1 | batch:cask), data = Pastes)
+all.equal(logLik(m_nested_re), logLik(m_expanded_re))
+model_parameters(m_nested_re, effects = "random")
+```
+
+Use the `batch / cask` notation when the levels of `cask` are labeled within `batch`, for example `a`, `b` and `c` in each batch.
+The levels are then not unique across batches, and the nested notation creates the unique combination.
+When the levels of `cask` are unique across batches, `(1 | batch) + (1 | cask)` gives the same fit.
+
+## Summary
+
+- Write `a / b` to estimate the effect of `b` within each level of `a`.
+- Write `a * b` to estimate the effect of `b` and its change across the levels of `a`.
+- `a / b` and `a + a:b` are the same formula.
+- `model_parameters()` prints all `a:b` terms with `×`.
+- The order in `a / b` matters, because `a` is the only predictor with a main effect.
