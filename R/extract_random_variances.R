@@ -155,6 +155,70 @@
 }
 
 
+# spaMM -------------------
+
+.extract_random_variances.HLfit <- function(model, ci = 0.95, effects = "random", ...) {
+  vc <- spaMM::VarCorr(model)
+  is_resid <- vc$Group == "Residual"
+  # standard deviations of random intercepts, slopes and the residual
+  sds <- data.frame(
+    Parameter = paste0("SD (", gsub("(Intercept)", "Intercept", vc$Term, fixed = TRUE), ")"),
+    Coefficient = vc$Std.Dev.,
+    Group = vc$Group,
+    stringsAsFactors = FALSE
+  )
+  sds$Parameter[is_resid] <- "SD (Observations)"
+  # correlations between random effects within a group, if available
+  cor_cols <- grep("^Cor[.]", colnames(vc), value = TRUE)
+  cors <- NULL
+  if (length(cor_cols)) {
+    cors <- do.call(rbind, lapply(unique(vc$Group[!is_resid]), function(g) {
+      rows <- which(vc$Group == g)
+      terms <- gsub("(Intercept)", "Intercept", vc$Term[rows], fixed = TRUE)
+      out <- NULL
+      # the k-th "Cor" column holds correlations with the k-th term
+      for (k in seq_along(cor_cols)) {
+        for (j in seq_along(rows)) {
+          value <- vc[[cor_cols[k]]][rows[j]]
+          if (j > k && !is.na(value)) {
+            out <- rbind(out, data.frame(
+              Parameter = paste0("Cor (", terms[k], "~", terms[j], ")"),
+              Coefficient = value,
+              Group = g,
+              stringsAsFactors = FALSE
+            ))
+          }
+        }
+      }
+      out
+    }))
+  }
+  sds_re <- sds[!is_resid, , drop = FALSE]
+  out <- rbind(sds_re, cors, sds[is_resid, , drop = FALSE])
+  stat_column <- gsub("-statistic", "", insight::find_statistic(model), fixed = TRUE)
+  out <- data.frame(
+    Parameter = out$Parameter,
+    Level = NA,
+    Coefficient = out$Coefficient,
+    SE = NA,
+    CI_low = NA,
+    CI_high = NA,
+    Stat = NA,
+    df_error = NA,
+    p = NA,
+    Effects = "random",
+    Group = out$Group,
+    stringsAsFactors = FALSE
+  )
+  colnames(out)[colnames(out) == "Stat"] <- stat_column
+  if (effects == "random") {
+    out[c("CI_low", "CI_high", stat_column, "df_error", "p")] <- NULL
+  }
+  rownames(out) <- NULL
+  out
+}
+
+
 # workhorse ------------------------
 
 .extract_random_variances_helper <- function(
