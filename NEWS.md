@@ -2,6 +2,10 @@
 
 ## Changes
 
+* New article "Getting Started with the parameters Package". The article carries the
+  name of the package, so the website shows it as the "Get started" page
+  (easystats/easystats#196).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).

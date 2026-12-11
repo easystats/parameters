@@ -1,0 +1,81 @@
+---
+title: "Getting Started with the parameters Package"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Getting Started with the parameters Package}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  message = FALSE,
+  warning = FALSE
+)
+options(digits = 2)
+```
+
+The **parameters** package provides utilities for processing the parameters of statistical models. It computes standard errors, confidence intervals, p-values, and Bayesian indices for a wide range of models. It also provides tools for parameter bootstrapping, standardization, and dimension reduction (cluster analysis, factor analysis, and principal component analysis). The package gives one syntax for models from many different packages. Its model access builds on the **insight** package.
+
+**parameters** is part of the [*easystats*](https://easystats.github.io/easystats/) ecosystem. The package is described in the paper cited at the end of this article.
+
+## Model parameters
+
+`model_parameters()` extracts the parameters of a model and returns them as a data frame. `parameters()` is a shortcut for the same function.
+
+```{r}
+library(parameters)
+
+model <- lm(Sepal.Length ~ Species, data = iris)
+model_parameters(model)
+```
+
+The same call works for other model classes, for example generalized linear models.
+
+```{r}
+model <- glm(vs ~ wt + cyl, data = mtcars, family = "binomial")
+model_parameters(model)
+```
+
+The `exponentiate` argument returns odds ratios instead of log-odds.
+
+## Confidence intervals and p-values
+
+The `ci` argument sets the confidence level. The `ci_method` argument selects how confidence intervals and p-values are computed. For linear mixed models, small-sample corrections for the degrees of freedom such as Satterthwaite and Kenward-Roger are available. Robust standard errors are available through the `vcov` argument. See `vignette("model_parameters_robust")` for details.
+
+```{r}
+model <- lm(mpg ~ wt + cyl, data = mtcars)
+model_parameters(model, ci = 0.90)
+```
+
+## Standardized parameters
+
+`standardize_parameters()` returns coefficients on a standardized scale.
+
+```{r}
+standardize_parameters(model)
+```
+
+See `vignette("standardize_parameters_effsize")` for the available methods.
+
+## Parameter selection and reduction
+
+`select_parameters()` selects the predictors of a model by stepwise elimination. `reduce_parameters()` reduces a set of variables to fewer components or factors, and `principal_components()` and `factor_analysis()` provide the underlying methods. See `vignette("parameters_selection")` and `vignette("parameters_reduction")`.
+
+## Plotting
+
+Most functions have a `plot()` method that is provided by the **see** package. See the [plotting vignette of see](https://easystats.github.io/see/articles/parameters.html) for examples.
+
+## Further reading
+
+The [overview of vignettes](https://easystats.github.io/parameters/articles/overview_of_vignettes.html) lists all articles. The [function reference](https://easystats.github.io/parameters/reference/index.html) lists all functions.
+
+## Citation
+
+Lüdecke, D., Ben-Shachar, M. S., Patil, I., & Makowski, D. (2020). Extracting, computing and exploring the parameters of statistical models using R. *Journal of Open Source Software*, *5*(53), 2445. <https://doi.org/10.21105/joss.02445>
