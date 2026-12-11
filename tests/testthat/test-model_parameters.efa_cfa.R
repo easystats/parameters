@@ -42,7 +42,7 @@ test_that("efa-cfa", {
   params <- parameters::model_parameters(m1)
   expect_identical(c(nrow(params), ncol(params)), c(10L, 10L))
 
-  expect_message(parameters::model_parameters(m1, ci = c(0.8, 0.9)))
+  expect_message(parameters::model_parameters(m1, ci = c(0.8, 0.9)), regexp = "lavaan models")
 
   params <- parameters::model_parameters(m1, standardize = TRUE, component = "all")
   expect_identical(c(nrow(params), ncol(params)), c(20L, 10L))

@@ -11,7 +11,7 @@ test_that("model_parameters.mixed", {
   expect_identical(dim(params), c(1L, 10L))
   expect_message({
     params <- model_parameters(m3, keep = "^abc", effects = "fixed")
-  })
+  }, regexp = "pattern defined")
   expect_identical(dim(params), c(3L, 10L))
 
   params <- model_parameters(m1, ci_method = "normal", effects = "fixed")

@@ -123,8 +123,8 @@ test_that("standardize_parameters (bootstrap_model)", {
 
   expect_equal(out_boot1$Std_Coefficient, out_true$Std_Coefficient, tolerance = 0.05)
   expect_equal(out_boot1, out_boot2, ignore_attr = TRUE)
-  expect_error(standardize_parameters(bm_draws, method = "refit"))
-  expect_error(standardize_parameters(bm_tab, method = "refit"))
+  expect_error(standardize_parameters(bm_draws, method = "refit"), regexp = "supported for")
+  expect_error(standardize_parameters(bm_tab, method = "refit"), regexp = "supported for")
 })
 
 
@@ -268,7 +268,7 @@ test_that("standardize_parameters (with functions /  interactions)", {
 
   expect_message({
     stdX <- standardize_parameters(m1, method = "refit")
-  })
+  }, regexp = "Formula contains")
   expect_false(isTRUE(all.equal(
     stdX[[2]],
     standardize_parameters(m2, method = "refit")[[2]]
@@ -280,8 +280,8 @@ test_that("standardize_parameters (with functions /  interactions)", {
   )
 
   # posthoc / smart don't support data transformation
-  expect_message(standardize_parameters(m1, method = "smart"))
-  expect_message(standardize_parameters(m1, method = "posthoc"))
+  expect_message(standardize_parameters(m1, method = "smart"), regexp = "currently support")
+  expect_message(standardize_parameters(m1, method = "posthoc"), regexp = "currently support")
 })
 
 
@@ -659,7 +659,7 @@ test_that("standardize_parameters (pscl)", {
   sm1 <- standardize_parameters(m, method = "refit")
   expect_message({
     sm2 <- standardize_parameters(m, method = "posthoc")
-  })
+  }, regexp = "refit parameter")
   suppressMessages({
     sm3 <- standardize_parameters(m, method = "basic")
     sm4 <- standardize_parameters(m, method = "smart")
@@ -757,10 +757,10 @@ test_that("include_response | bayes", {
 
   expect_warning({
     m_z <- datawizard::standardize(m, include_response = FALSE)
-  })
+  }, regexp = "Standardizing variables")
   expect_warning({
     par_z1 <- standardize_posteriors(m, include_response = FALSE)
-  })
+  }, regexp = "Standardizing variables")
   par_z0 <- standardize_posteriors(m, method = "basic")
   par_z2 <- standardize_posteriors(m, method = "basic", include_response = FALSE)
 
