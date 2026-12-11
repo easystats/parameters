@@ -164,13 +164,13 @@ model_parameters.mira <- function(model,
 
   # these arguments are set below, so they must not be passed again via `...`
   dot_args <- list(...)
-  if (isTRUE(dot_args$bootstrap) && verbose) {
+  if (isTRUE(dot_args[["bootstrap"]]) && verbose) {
     insight::format_alert(
       "Bootstrapping is not available for pooled `mira` models. `bootstrap` is ignored."
     )
   }
   fixed_args <- c("bootstrap", "iterations", "merge_by", "standardize")
-  dot_args <- dot_args[setdiff(names(dot_args), fixed_args)]
+  dot_args[names(dot_args) %in% fixed_args] <- NULL
 
   fun_args <- c(
     list(

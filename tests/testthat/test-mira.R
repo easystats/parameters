@@ -27,6 +27,11 @@ test_that("model_parameters.mira ignores arguments that are set internally", {
     mp2 <- model_parameters(fit, bootstrap = FALSE)
   })
   expect_equal(mp2$Coefficient, mp$Coefficient, tolerance = 1e-8)
+  positional <- model_parameters(
+    fit, 0.95, FALSE, NULL, NULL, NULL, TRUE, "all",
+    bootstrap = FALSE
+  )
+  expect_identical(positional, model_parameters(fit, effects = "all"))
   expect_no_error(model_parameters(fit, iterations = 5, merge_by = "Parameter", standardize = NULL))
   expect_message(
     {
