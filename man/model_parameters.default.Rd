@@ -19,6 +19,7 @@
   keep = NULL,
   drop = NULL,
   verbose = TRUE,
+  standardize_both = FALSE,
   ...
 )
 }
@@ -150,6 +151,19 @@ names.}
 \item{drop}{See \code{keep}.}
 
 \item{verbose}{Toggle warnings and messages.}
+
+\item{standardize_both}{Logical, if \code{TRUE} and \code{standardize} is not \code{NULL},
+the table keeps the raw \code{Coefficient}, \code{SE}, \code{CI}, test statistic and \code{p}
+columns and adds the columns \code{Std_Coefficient}, \code{Std_CI_low} and
+\code{Std_CI_high}. Inference (SE, \code{p}) always refers to the raw coefficients.
+The confidence interval of the standardized coefficient is the one
+returned by \code{standardize_parameters()} or the refitted model. For
+\code{standardize = "refit"}, interaction terms are formed after
+standardizing the predictors, so a standardized interaction coefficient
+does not equal the raw interaction coefficient rescaled by the SDs.
+Parameters that exist only in one of the two tables (for example, factor
+terms of refitted models) get \code{NA} in the missing columns. Currently
+supported by the default and \code{glm} methods when \code{bootstrap = FALSE}.}
 
 \item{...}{Arguments passed to or from other methods. For instance, when
 \code{bootstrap = TRUE}, arguments like \code{type} or \code{parallel} are passed down to

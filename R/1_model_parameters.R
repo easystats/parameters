@@ -453,6 +453,18 @@ parameters <- model_parameters
 #'     effects will be standardized.
 #'   - Robust estimation (i.e., `vcov` set to a value other than `NULL`) of
 #'     standardized parameters only works when `standardize="refit"`.
+#' @param standardize_both Logical, if `TRUE` and `standardize` is not `NULL`,
+#'   the table keeps the raw `Coefficient`, `SE`, `CI`, test statistic and `p`
+#'   columns and adds the columns `Std_Coefficient`, `Std_CI_low` and
+#'   `Std_CI_high`. Inference (SE, `p`) always refers to the raw coefficients.
+#'   The confidence interval of the standardized coefficient is the one
+#'   returned by `standardize_parameters()` or the refitted model. For
+#'   `standardize = "refit"`, interaction terms are formed after
+#'   standardizing the predictors, so a standardized interaction coefficient
+#'   does not equal the raw interaction coefficient rescaled by the SDs.
+#'   Parameters that exist only in one of the two tables (for example, factor
+#'   terms of refitted models) get `NA` in the missing columns. Currently
+#'   supported by the default and `glm` methods when `bootstrap = FALSE`.
 #' @param exponentiate Logical, indicating whether or not to exponentiate the
 #'   coefficients (and related confidence intervals). This is typical for
 #'   logistic regression, or more generally speaking, for models with log or
@@ -592,6 +604,7 @@ model_parameters.default <- function(
   keep = NULL,
   drop = NULL,
   verbose = TRUE,
+  standardize_both = FALSE,
   ...
 ) {
   # validation check for inputs
@@ -623,6 +636,7 @@ model_parameters.default <- function(
     vcov = vcov,
     vcov_args = vcov_args,
     verbose = verbose,
+    standardize_both = standardize_both,
     ...
   )
 
@@ -657,6 +671,46 @@ model_parameters.default <- function(
 }
 
 
+# adds the standardized coefficient and its CI from `std_params` to the raw
+# parameters table `params`. Rows are matched by Parameter and, if present,
+# Component, Effects and Response.
+
+.merge_standardized_parameters <- function(params, std_params) {
+  coef_col <- intersect(c("Std_Coefficient", "Coefficient"), colnames(std_params))[1]
+  if (is.na(coef_col)) {
+    return(params)
+  }
+  keys <- intersect(
+    c("Parameter", "Component", "Effects", "Response"),
+    intersect(colnames(params), colnames(std_params))
+  )
+  make_key <- function(d) {
+    do.call(paste, c(unname(as.list(d[keys])), sep = "\r"))
+  }
+  idx <- match(make_key(params), make_key(std_params))
+
+  new_cols <- list(
+    Std_Coefficient = std_params[[coef_col]][idx],
+    Std_CI_low = if ("CI_low" %in% colnames(std_params)) std_params$CI_low[idx],
+    Std_CI_high = if ("CI_high" %in% colnames(std_params)) std_params$CI_high[idx]
+  )
+  new_cols <- new_cols[!vapply(new_cols, is.null, logical(1))]
+
+  # insert after the p-column, if present
+  pos <- match("p", colnames(params), nomatch = ncol(params))
+  attrs <- attributes(params)
+  for (i in seq_along(new_cols)) {
+    params[[names(new_cols)[i]]] <- new_cols[[i]]
+  }
+  col_order <- append(setdiff(colnames(params), names(new_cols)), names(new_cols), after = pos)
+  params <- params[col_order]
+  for (a in setdiff(names(attrs), c("names", "row.names", "class"))) {
+    attr(params, a) <- attrs[[a]]
+  }
+  params
+}
+
+
 # helper function for the composition of the parameters table,
 # including a bunch of attributes required for further processing
 # (like printing etc.)
@@ -679,9 +733,41 @@ model_parameters.default <- function(
   vcov = NULL,
   vcov_args = NULL,
   verbose = TRUE,
+  standardize_both = FALSE,
   ...
 ) {
   dots <- list(...)
+
+  # keep raw and standardized coefficients in one table?
+  std_params <- NULL
+  if (isTRUE(standardize_both) && !is.null(standardize) && !isTRUE(bootstrap)) {
+    std_ci_method <- ci_method
+    if (is.null(std_ci_method)) {
+      std_ci_method <- "wald"
+    }
+    std_params <- do.call(
+      ".extract_parameters_generic",
+      c(
+        list(
+          model,
+          ci = ci,
+          component = component,
+          merge_by = merge_by,
+          standardize = standardize,
+          effects = effects,
+          ci_method = std_ci_method,
+          p_adjust = p_adjust,
+          keep_parameters = keep_parameters,
+          drop_parameters = drop_parameters,
+          verbose = verbose,
+          vcov = vcov,
+          vcov_args = vcov_args
+        ),
+        dots
+      )
+    )
+    standardize <- NULL
+  }
 
   out <- tryCatch(
     {
@@ -728,6 +814,11 @@ model_parameters.default <- function(
 
       # exponentiate coefficients and SE/CI, if requested
       params <- .exponentiate_parameters(params, model, exponentiate)
+
+      # add standardized coefficients next to the raw ones
+      if (!is.null(std_params)) {
+        params <- .merge_standardized_parameters(params, std_params)
+      }
 
       # ==== 3. third step, add information as attributes -------
 
@@ -783,6 +874,7 @@ model_parameters.glm <- function(
   keep = NULL,
   drop = NULL,
   verbose = TRUE,
+  standardize_both = FALSE,
   ...
 ) {
   dots <- list(...)
@@ -833,7 +925,8 @@ model_parameters.glm <- function(
     drop_parameters = drop,
     vcov = vcov,
     vcov_args = vcov_args,
-    verbose = verbose
+    verbose = verbose,
+    standardize_both = standardize_both
   )
   fun_args <- c(fun_args, dots)
   out <- do.call(".model_parameters_generic", fun_args)
