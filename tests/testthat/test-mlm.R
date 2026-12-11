@@ -41,16 +41,51 @@ test_that("model_parameters,mlm", {
 
 test_that("model_parameters,mlm,standardize", {
   model <- lm(cbind(mpg, wt) ~ hp + factor(cyl), data = mtcars)
+  m_mpg <- lm(mpg ~ hp + factor(cyl), data = mtcars)
+  m_wt <- lm(wt ~ hp + factor(cyl), data = mtcars)
 
-  for (method in c("posthoc", "basic", "smart", "pseudo", "sdy")) {
-    expect_error(
-      model_parameters(model, standardize = method),
-      regexp = "Cannot post-hoc standardize"
+  # each response is standardized with its own SD
+  for (method in c("posthoc", "basic", "smart")) {
+    mp <- model_parameters(model, standardize = method)
+    expect_identical(mp$Response, rep(c("mpg", "wt"), each = 4))
+    ref <- list(
+      suppressMessages(model_parameters(m_mpg, standardize = method)),
+      suppressMessages(model_parameters(m_wt, standardize = method))
+    )
+    expect_equal(
+      mp$Coefficient,
+      c(ref[[1]]$Coefficient, ref[[2]]$Coefficient),
+      tolerance = 1e-8
+    )
+    expect_equal(
+      mp$CI_low,
+      c(ref[[1]]$CI_low, ref[[2]]$CI_low),
+      tolerance = 1e-8
     )
   }
   expect_error(
-    standardize_parameters(model, method = "posthoc"),
-    regexp = "Cannot post-hoc standardize"
+    standardize_parameters(model, method = "sdy"),
+    regexp = "only applicable to logistic"
+  )
+
+  # post hoc standardization equals refitting for continuous predictors
+  sp <- standardize_parameters(model, method = "posthoc")
+  expect_equal(
+    sp$Std_Coefficient[sp$Parameter == "hp"],
+    c(
+      coef(lm(scale(mpg) ~ scale(hp) + factor(cyl), data = mtcars))[["scale(hp)"]],
+      coef(lm(scale(wt) ~ scale(hp) + factor(cyl), data = mtcars))[["scale(hp)"]]
+    ),
+    tolerance = 1e-3
+  )
+
+  # without response standardization
+  sp <- standardize_parameters(model, method = "posthoc", include_response = FALSE)
+  expect_equal(
+    sp$Std_Coefficient[sp$Parameter == "hp"],
+    coef(model)["hp", ] * sd(mtcars$hp),
+    ignore_attr = TRUE,
+    tolerance = 1e-8
   )
 
   mp <- model_parameters(model, standardize = "refit")
