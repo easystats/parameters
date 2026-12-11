@@ -2,6 +2,12 @@
 
 ## Changes
 
+* `standardize_parameters()` and `model_parameters(standardize = )` support
+  post hoc standardization (`"posthoc"`, `"basic"`, `"smart"`, `"pseudo"`) of
+  multivariate linear models, such as `lm(cbind(y1, y2) ~ x)`. Each response is
+  standardized with its own standard deviation. Multivariate models of other
+  classes still give an error (#707).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).
