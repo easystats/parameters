@@ -3,7 +3,8 @@
 #' This function performs an automated selection of the 'best' parameters,
 #' updating and returning the "best" model.
 #'
-#' @param model A statistical model (of class `lm`, `glm`, or `merMod`).
+#' @param model A statistical model (of class `lm`, `glm`, `merMod` or
+#'   `stanreg`).
 #' @param ... Arguments passed to or from other methods.
 #'
 #' @section Classical lm and glm:
@@ -15,6 +16,17 @@
 #' [`cAIC4::stepcAIC()`]. This step function only searches the "best" model
 #' based on the random-effects structure, i.e. `select_parameters()` adds or
 #' excludes random-effects until the cAIC can't be improved further.
+#'
+#' @section Bayesian models:
+#' For models of class `stanreg` (**rstanarm**), `select_parameters()` uses
+#' a projection predictive variable selection with the **projpred** package
+#' ([`projpred::varsel()`] or, with `cross_validation = TRUE`,
+#' [`projpred::cv_varsel()`]). The size of the submodel is chosen by
+#' [`projpred::suggest_size()`]. By default, the model is refitted with the
+#' selected predictor terms. With `refit = FALSE`, the function returns the
+#' projection ([`projpred::project()`]), which contains the projected posterior
+#' draws of the submodel. In contrast to a refit, the projected draws keep the
+#' uncertainty of the reference model.
 #'
 #' @examplesIf requireNamespace("lme4")
 #' model <- lm(mpg ~ ., data = mtcars)
@@ -116,4 +128,47 @@ select_parameters.merMod <- function(model,
   # summary(MuMIn::get.models(MuMIn::dredge(model), 1)[[1]])
 
   best
+}
+
+
+#' @rdname select_parameters
+#' @param method The search method of the projection predictive selection. Can
+#'   be `NULL` (the default of **projpred**), `"forward"` or `"L1"`. See
+#'   [`projpred::varsel()`].
+#' @param cross_validation Logical, if `TRUE`, the selection is cross-validated
+#'   with [`projpred::cv_varsel()`].
+#' @param refit Logical. If `TRUE`, the model is refitted with the selected
+#'   predictor terms. If `FALSE`, the projection from [`projpred::project()`]
+#'   is returned.
+#' @export
+select_parameters.stanreg <- function(model,
+                                      method = NULL,
+                                      cross_validation = FALSE,
+                                      refit = TRUE,
+                                      ...) {
+  insight::check_if_installed("projpred")
+
+  if (cross_validation) {
+    selection <- projpred::cv_varsel(model, method = method, ...)
+  } else {
+    selection <- projpred::varsel(model, method = method, ...)
+  }
+
+  # submodel of the suggested size and its projected posterior draws
+  projection <- projpred::project(selection, nterms = projpred::suggest_size(selection))
+  if (!refit) {
+    return(projection)
+  }
+
+  # refit the model with the selected predictor terms
+  selected_terms <- projpred::predictor_terms(projection)
+  if (!length(selected_terms)) {
+    selected_terms <- "1"
+  }
+  new_formula <- stats::as.formula(paste(
+    insight::find_response(model, combine = TRUE),
+    "~",
+    paste(selected_terms, collapse = " + ")
+  ))
+  suppressWarnings(stats::update(model, formula = new_formula, refresh = 0))
 }
