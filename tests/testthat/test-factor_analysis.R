@@ -145,3 +145,57 @@ test_that("omega", {
   expect_snapshot(print(summary(out)), variant = snapshot_variant())
   expect_snapshot(print_md(summary(out)), variant = snapshot_variant())
 })
+
+
+test_that("factor_analysis keeps the best rotation of several starts (#489)", {
+  skip_on_cran()
+  skip_if_not_installed("GPArotation")
+  skip_if_not_installed("psych")
+
+  # criterion of the rotated pattern loadings, computed independently of the
+  # rotation call
+  geomin_criterion <- function(x) {
+    loadings <- as.matrix(x[, grep("^MR", names(x))])
+    utils::getFromNamespace("vgQ.geomin", "GPArotation")(loadings)$f
+  }
+
+  # 5-factor solution of the Harman74 data has local minima for "geominQ"
+  r <- datasets::Harman74.cor$cov
+  args <- list(r, n = 5, rotation = "geominQ", n_obs = 145, verbose = FALSE)
+  default <- do.call(factor_analysis, c(args, list(n.rotations = 1)))
+  set.seed(2)
+  best <- do.call(factor_analysis, c(args, list(rotation_starts = 30)))
+
+  # best of the starts has a lower criterion than the default start
+  expect_lt(geomin_criterion(best), geomin_criterion(default) - 1e-4)
+
+  # the selected start is the minimum of the criterion over all starts
+  set.seed(2)
+  unrotated <- suppressWarnings(psych::fa(r, nfactors = 5, n.obs = 145, rotate = "none"))
+  starts <- parameters:::.rotation_best_start(unrotated$loadings, "geominQ", 30)
+  expect_length(starts$criterion, 30)
+  expect_equal(min(starts$criterion), geomin_criterion(best), tolerance = 1e-4)
+  expect_lt(min(starts$criterion), starts$criterion[1] - 1e-4)
+
+  # default stays the same without the argument
+  expect_equal(
+    do.call(factor_analysis, c(args, list(n.rotations = 1, rotation_starts = 1))),
+    default,
+    ignore_attr = TRUE
+  )
+})
+
+
+test_that("rotation_starts checks its input (#489)", {
+  skip_on_cran()
+  skip_if_not_installed("GPArotation")
+  skip_if_not_installed("psych")
+  expect_error(
+    factor_analysis(mtcars[, 1:7], n = 2, rotation = "promax", rotation_starts = 5),
+    regexp = "only available"
+  )
+  expect_error(
+    factor_analysis(mtcars[, 1:7], n = 2, rotation = "oblimin", rotation_starts = 0),
+    regexp = "rotation_starts"
+  )
+})
