@@ -149,3 +149,18 @@ test_that("equivalence_test, unequal rope-range, plots", {
     variant = snapshot_variant()
   )
 })
+
+test_that("equivalence_test, SGPV uses probability mass of a normal CI (#849)", {
+  # CI [-0.76, 2.53] and ROPE [-2, 2]: the uniform approximation gives 83.9%
+  uniform <- 100 * diff(c(-0.76, 2)) / diff(c(-0.76, 2.53))
+  expect_equal(uniform, 83.89, tolerance = 1e-3)
+  out <- parameters:::.rope_coverage(
+    ci = 0.95,
+    range_rope = c(-2, 2),
+    ci_range = c(-0.76, 2.53)
+  )
+  # normal mass inside the ROPE differs from the uniform share
+  expect_gt(abs(out - uniform / 100), 0.01)
+  expect_gt(out, 0)
+  expect_lt(out, 1)
+})
