@@ -4,6 +4,8 @@
 \alias{select_parameters}
 \alias{select_parameters.lm}
 \alias{select_parameters.merMod}
+\alias{select_parameters.gamsel}
+\alias{select_parameters.cv.gamsel}
 \title{Automated selection of model parameters}
 \usage{
 select_parameters(model, ...)
@@ -11,9 +13,14 @@ select_parameters(model, ...)
 \method{select_parameters}{lm}(model, direction = "both", steps = 1000, k = 2, ...)
 
 \method{select_parameters}{merMod}(model, direction = "backward", steps = 1000, ...)
+
+\method{select_parameters}{gamsel}(model, index = NULL, variable_names = NULL, ...)
+
+\method{select_parameters}{cv.gamsel}(model, lambda = "lambda.1se", variable_names = NULL, ...)
 }
 \arguments{
-\item{model}{A statistical model (of class \code{lm}, \code{glm}, or \code{merMod}).}
+\item{model}{A statistical model (of class \code{lm}, \code{glm}, \code{merMod}, \code{gamsel},
+or \code{cv.gamsel}).}
 
 \item{...}{Arguments passed to or from other methods.}
 
@@ -33,9 +40,23 @@ select_parameters(model, ...)
 \item{k}{The multiple of the number of degrees of freedom used for the penalty.
 Only \code{k = 2} gives the genuine AIC: \code{k = log(n)} is sometimes referred to as
 BIC or SBC.}
+
+\item{index}{Index of the lambda value on the regularization path of a
+\code{gamsel} model. If \code{NULL}, the last (least penalized) index is used.}
+
+\item{variable_names}{Optional character vector with the names of the
+predictors. \strong{gamsel} does not store the column names of the predictor
+matrix. If \code{NULL}, the names are \code{"V1"}, \code{"V2"}, ...}
+
+\item{lambda}{For \code{cv.gamsel} models, the value of lambda used for the
+selection. Either \code{"lambda.1se"} (largest lambda with a cross-validated error
+within one standard error of the minimum) or \code{"lambda.min"} (lambda with the
+minimum cross-validated error).}
 }
 \value{
-The model refitted with optimal number of parameters.
+The model refitted with optimal number of parameters. For \code{gamsel}
+and \code{cv.gamsel} models, a data frame of the selected type of each predictor
+(see section 'Generalized additive models (gamsel)').
 }
 \description{
 This function performs an automated selection of the 'best' parameters,
@@ -55,6 +76,19 @@ based on the random-effects structure, i.e. \code{select_parameters()} adds or
 excludes random-effects until the cAIC can't be improved further.
 }
 
+\section{Generalized additive models (gamsel)}{
+
+For models from \code{\link[gamsel:gamsel]{gamsel::gamsel()}} and \code{\link[gamsel:cv.gamsel]{gamsel::cv.gamsel()}}, the
+selection is part of the fit. \strong{gamsel} fits a regularization path and sets
+the linear and nonlinear components of predictors to zero. Neither \code{gamsel}
+nor \code{cv.gamsel} models store the data, so \code{select_parameters()} does not
+refit a model. It returns a data frame with one row per predictor and the
+selected \code{Type} at one point of the path: \code{"excluded"}, \code{"linear"} (only the
+linear component is non-zero) or \code{"nonlinear"} (the nonlinear component is
+non-zero). For \code{cv.gamsel} models, the point is \code{lambda.1se} or \code{lambda.min}
+(argument \code{lambda}). For \code{gamsel} models, the point is the argument \code{index}.
+}
+
 \examples{
 \dontshow{if (requireNamespace("lme4")) withAutoprint(\{ # examplesIf}
 model <- lm(mpg ~ ., data = mtcars)
@@ -69,6 +103,15 @@ model <- lme4::lmer(
   data = iris
 )
 select_parameters(model)
+
+# gamsel -----------------------------------------
+if (requireNamespace("gamsel", quietly = TRUE)) {
+  set.seed(123)
+  x <- matrix(rnorm(300 * 6), ncol = 6)
+  y <- 2 * x[, 1] + sin(2 * x[, 2]) + rnorm(300, sd = 0.5)
+  cv_fit <- gamsel::cv.gamsel(x, y, nfolds = 5)
+  select_parameters(cv_fit, variable_names = paste0("x", 1:6))
+}
 }
 \dontshow{\}) # examplesIf}
 }
