@@ -782,3 +782,31 @@ test_that("model stored as object_name attribute is returned directly", {
   x <- structure(list(), object_name = m)
   expect_identical(parameters:::.get_object(x), m)
 })
+
+test_that("standardize_parameters, delta method", {
+  # simple regression, normal theory: SE of r is (1 - r^2) / sqrt(n)
+  m <- lm(mpg ~ hp, data = mtcars)
+  r <- cor(mtcars$mpg, mtcars$hp)
+  out <- standardize_parameters(m, method = "basic", delta_method = "normal")
+  expect_equal(attr(out, "standard_error")[2], (1 - r^2) / sqrt(nrow(mtcars)), tolerance = 1e-4)
+  expect_equal(out$Std_Coefficient[2], r, tolerance = 1e-6)
+
+  # defaults are unchanged
+  m <- lm(mpg ~ hp * wt + factor(cyl), data = mtcars)
+  expect_equal(
+    standardize_parameters(m, method = "basic"),
+    standardize_parameters(m, method = "basic", delta_method = NULL)
+  )
+  adf <- standardize_parameters(m, method = "basic", delta_method = "adf")
+  expect_true(all(adf$CI_low[-1] < adf$Std_Coefficient[-1]))
+  expect_false(isTRUE(all.equal(
+    adf$CI_low,
+    standardize_parameters(m, method = "basic")$CI_low
+  )))
+
+  expect_error(standardize_parameters(m, method = "refit", delta_method = "adf"), "basic")
+  expect_error(
+    standardize_parameters(glm(am ~ hp, binomial(), mtcars), method = "basic", delta_method = "adf"),
+    "class `lm`"
+  )
+})

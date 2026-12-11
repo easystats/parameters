@@ -6,6 +6,15 @@
 #' @param method The method used for standardizing the parameters. Can be
 #'   `"refit"` (default), `"posthoc"`, `"smart"`, `"basic"`, `"pseudo"` or
 #'   `"sdy"`. See Details'.
+#' @param delta_method Can be `NULL` (default), `"normal"` or `"adf"`. If not
+#'   `NULL`, the standard errors and confidence intervals of the standardized
+#'   coefficients are computed with the delta method, which accounts for the
+#'   uncertainty in the standard deviations of the variables (Jones & Waller,
+#'   2015). `"normal"` assumes multivariate normal variables, `"adf"` is
+#'   asymptotically distribution-free. Only available for linear models of
+#'   class `lm` with `method = "basic"`, and not with `robust = TRUE` or weights.
+#'   The intervals use the critical value of the `t` distribution with the
+#'   residual degrees of freedom. P-values are not changed.
 #' @param include_response If `TRUE` (default), the response value will also be
 #'   standardized. If `FALSE`, only the predictors will be standardized. For
 #'   GLMs the response value will never be standardized (see *Generalized Linear
@@ -98,7 +107,10 @@
 #' ## Confidence Intervals
 #' The returned confidence intervals are re-scaled versions of the
 #' unstandardized confidence intervals, and not "true" confidence intervals of
-#' the standardized coefficients (cf. Jones & Waller, 2015).
+#' the standardized coefficients (cf. Jones & Waller, 2015). Set `delta_method`
+#' to `"normal"` or `"adf"` to obtain delta-method intervals for linear models
+#' with `method = "basic"`. They treat the predictors as random and include the
+#' uncertainty in their standard deviations.
 #'
 #' ## Generalized Linear Models
 #' Standardization for generalized linear models (GLM, GLMM, etc) is done only
@@ -186,6 +198,7 @@ standardize_parameters <- function(
   two_sd = FALSE,
   include_response = TRUE,
   verbose = TRUE,
+  delta_method = NULL,
   ...
 ) {
   UseMethod("standardize_parameters")
@@ -203,10 +216,14 @@ standardize_parameters.default <- function(
   two_sd = FALSE,
   include_response = TRUE,
   verbose = TRUE,
+  delta_method = NULL,
   ...
 ) {
   # check for valid input
   .is_model_valid(model)
+  if (!is.null(delta_method)) {
+    delta_method <- match.arg(delta_method, c("normal", "adf"))
+  }
 
   object_name <- insight::safe_deparse_symbol(substitute(model))
   method <- match.arg(
@@ -269,6 +286,19 @@ standardize_parameters.default <- function(
 
     method <- attr(pars, "std_method")
     robust <- attr(pars, "robust")
+  }
+
+  if (!is.null(delta_method)) {
+    pars <- .standardize_parameters_delta(
+      pars,
+      model,
+      method,
+      delta_method,
+      ci,
+      two_sd,
+      include_response,
+      robust
+    )
   }
 
   ## clean cols
@@ -804,6 +834,107 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   attr(pars, "two_sd") <- two_sd
   attr(pars, "robust") <- robust
 
+  pars
+}
+
+
+# Delta-method standard errors and CIs of the standardized coefficients of
+# `method = "basic"` (Jones & Waller, 2015). The model matrix columns and the
+# response are treated as random variables with covariance matrix S. The
+# standardized coefficients are a function of S, and the covariance matrix of
+# vech(S) is estimated either under normality or distribution-free (ADF).
+#' @keywords internal
+.standardize_parameters_delta <- function(
+  pars,
+  model,
+  method,
+  delta_method,
+  ci,
+  two_sd,
+  include_response,
+  robust
+) {
+  if (!inherits(model, "lm") || inherits(model, c("glm", "mlm"))) {
+    insight::format_error("`delta_method` is only available for models of class `lm`.")
+  }
+  if (method != "basic") {
+    insight::format_error("`delta_method` requires `method = \"basic\"`.")
+  }
+  if (robust || length(insight::get_weights(model, remove_na = TRUE))) {
+    insight::format_error("`delta_method` is not available for `robust = TRUE` or weighted models.")
+  }
+
+  mf <- stats::model.frame(model)
+  y <- stats::model.response(mf)
+  X <- insight::get_modelmatrix(model)
+  X <- X[, colnames(X) != "(Intercept)", drop = FALSE]
+  if (!is.numeric(y) || is.matrix(y) || nrow(X) != length(y)) {
+    insight::format_error("`delta_method` is not available for this model.")
+  }
+  W <- cbind(X, y)
+  p <- ncol(X)
+  n <- nrow(W)
+  Wc <- sweep(W, 2, colMeans(W))
+  S <- crossprod(Wc) / (n - 1)
+
+  # asymptotic covariance matrix of vech(S)
+  idx <- which(lower.tri(S, diag = TRUE), arr.ind = TRUE)
+  if (delta_method == "adf") {
+    Gamma <- stats::cov(Wc[, idx[, 1], drop = FALSE] * Wc[, idx[, 2], drop = FALSE])
+  } else {
+    m <- nrow(idx)
+    Gamma <- matrix(0, m, m)
+    for (a in seq_len(m)) {
+      for (b in seq_len(m)) {
+        i <- idx[a, 1]
+        j <- idx[a, 2]
+        k <- idx[b, 1]
+        l <- idx[b, 2]
+        Gamma[a, b] <- S[i, k] * S[j, l] + S[i, l] * S[j, k]
+      }
+    }
+  }
+
+  # standardized coefficients as a function of vech(S)
+  scale_factor <- if (two_sd) 2 else 1
+  beta_std <- function(v) {
+    S2 <- matrix(0, p + 1, p + 1)
+    S2[idx] <- v
+    S2 <- S2 + t(S2) - diag(diag(S2), p + 1)
+    b <- solve(S2[seq_len(p), seq_len(p), drop = FALSE], S2[seq_len(p), p + 1])
+    out <- scale_factor * b * sqrt(diag(S2)[seq_len(p)])
+    if (include_response) {
+      out <- out / sqrt(S2[p + 1, p + 1])
+    }
+    out
+  }
+  v0 <- S[idx]
+  jac <- vapply(
+    seq_along(v0),
+    function(i) {
+      h <- 1e-6 * max(abs(v0[i]), 1e-3)
+      up <- down <- v0
+      up[i] <- v0[i] + h
+      down[i] <- v0[i] - h
+      (beta_std(up) - beta_std(down)) / (2 * h)
+    },
+    numeric(p)
+  )
+  jac <- matrix(jac, nrow = p)
+  se <- stats::setNames(sqrt(diag(jac %*% Gamma %*% t(jac)) / n), colnames(X))
+
+  # Wald-type intervals with the critical value of the unstandardized model
+  p_crit <- 1 - (1 - ci) / 2
+  df_error <- stats::df.residual(model)
+  crit <- if (is.finite(df_error) && df_error > 0) {
+    stats::qt(p_crit, df_error)
+  } else {
+    stats::qnorm(p_crit)
+  }
+  i <- match(pars$Parameter, names(se))
+  pars$SE <- unname(se[i])
+  pars$CI_low <- pars$Coefficient - crit * pars$SE
+  pars$CI_high <- pars$Coefficient + crit * pars$SE
   pars
 }
 

@@ -16,6 +16,7 @@ standardize_parameters(
   two_sd = FALSE,
   include_response = TRUE,
   verbose = TRUE,
+  delta_method = NULL,
   ...
 )
 
@@ -55,6 +56,16 @@ GLMs the response value will never be standardized (see \emph{Generalized Linear
 Models} section).}
 
 \item{verbose}{Toggle warnings and messages on or off.}
+
+\item{delta_method}{Can be \code{NULL} (default), \code{"normal"} or \code{"adf"}. If not
+\code{NULL}, the standard errors and confidence intervals of the standardized
+coefficients are computed with the delta method, which accounts for the
+uncertainty in the standard deviations of the variables (Jones & Waller,
+2015). \code{"normal"} assumes multivariate normal variables, \code{"adf"} is
+asymptotically distribution-free. Only available for linear models of
+class \code{lm} with \code{method = "basic"}, and not with \code{robust = TRUE} or weights.
+The intervals use the critical value of the \code{t} distribution with the
+residual degrees of freedom. P-values are not changed.}
 
 \item{...}{For \code{standardize_parameters()}, arguments passed to
 \code{\link[=model_parameters]{model_parameters()}}, such as:
@@ -157,7 +168,10 @@ for more details on how different transformations are dealt with when
 
 The returned confidence intervals are re-scaled versions of the
 unstandardized confidence intervals, and not "true" confidence intervals of
-the standardized coefficients (cf. Jones & Waller, 2015).
+the standardized coefficients (cf. Jones & Waller, 2015). Set \code{delta_method}
+to \code{"normal"} or \code{"adf"} to obtain delta-method intervals for linear models
+with \code{method = "basic"}. They treat the predictors as random and include the
+uncertainty in their standard deviations.
 }
 
 \subsection{Generalized Linear Models}{
