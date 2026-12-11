@@ -770,6 +770,13 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   }
   .dev_factor <- .dev_pred / .dev_resp
 
+  # "smart" and "posthoc" cannot standardize terms of unknown type, e.g.,
+  # `df$x` in `lm(df$y ~ df$x)`. Their coefficients become `NA`.
+  i_unknown <- integer(0)
+  if (method %in% c("smart", "posthoc") && "Type" %in% colnames(deviations)) {
+    i_unknown <- which(deviations$Type == "unknown" & is.na(deviations$Deviation_Smart))
+  }
+
   # Sapply standardization
   pars[, intersect(colnames(pars), .col_2_scale)] <- lapply(
     pars[, intersect(colnames(pars), .col_2_scale), drop = FALSE],
@@ -798,6 +805,22 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
       i_missing,
       colnames(pars) %in% .col_2_scale
     ]
+  }
+
+  if (length(i_unknown)) {
+    pars[i_unknown, colnames(pars) %in% .col_2_scale] <- NA
+    if (verbose) {
+      insight::format_warning(
+        paste0(
+          "Cannot standardize terms of unknown type with method `",
+          method,
+          "`: ",
+          toString(sprintf("`%s`", pars$Parameter[i_unknown])),
+          ". Their standardized values are `NA`."
+        ),
+        "Use `method = \"basic\"` or specify the model with the `data` argument."
+      )
+    }
   }
 
   attr(pars, "std_method") <- method
