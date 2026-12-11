@@ -18,15 +18,38 @@ dof_betwithin <- function(model) {
     ddf_within <- ddf_within - 1
   }
 
-  within_index <- match(within_effects, parameters)
-  ddf <- stats::setNames(seq_along(parameters), parameters)
+  within_index <- which(parameters %in% .betwithin_within_parameters(model, parameters, within_effects))
+  ddf <- stats::setNames(rep(ddf_between, length(parameters)), parameters)
 
   if (length(within_index) > 0) {
-    ddf[match(within_effects, parameters)] <- ddf_within
-    ddf[-match(within_effects, parameters)] <- ddf_between
+    ddf[within_index] <- ddf_within
   } else {
     ddf <- ddf_between
   }
 
   ddf
+}
+
+
+# Names of the coefficients of main effects that have a random slope. For a
+# factor, these are all of its dummy coefficients, e.g. "fb" and "fc" for the
+# random slope of "f".
+.betwithin_within_parameters <- function(model, parameters, within_effects) {
+  within_effects <- within_effects[!is.na(within_effects)]
+  if (!length(within_effects)) {
+    return(character())
+  }
+  out <- intersect(within_effects, parameters)
+  model_matrix <- tryCatch(insight::get_modelmatrix(model), error = function(e) NULL)
+  assigned <- attr(model_matrix, "assign")
+  if (is.null(assigned) || is.null(colnames(model_matrix))) {
+    return(out)
+  }
+  term_labels <- attr(
+    stats::terms(insight::find_formula(model, verbose = FALSE)$conditional),
+    "term.labels"
+  )
+  # terms that are exactly one variable with a random slope
+  within_terms <- which(term_labels %in% within_effects)
+  union(out, intersect(colnames(model_matrix)[assigned %in% within_terms], parameters))
 }

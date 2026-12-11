@@ -20,6 +20,11 @@
 
 ## Bug fixes
 
+* `dof_betwithin()` returned the positions of the coefficients (1, 2, 3, ...)
+  instead of degrees of freedom for models with a random slope of a factor. It
+  now returns the within-cluster degrees of freedom for all dummy coefficients
+  of a factor with a random slope (#192).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
