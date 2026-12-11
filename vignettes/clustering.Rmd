@@ -21,16 +21,8 @@ knitr::opts_chunk$set(
   eval = TRUE
 )
 
-if (!requireNamespace("NbClust", quietly = TRUE) ||
-  !requireNamespace("mclust", quietly = TRUE) ||
-  !requireNamespace("cluster", quietly = TRUE) ||
-  !requireNamespace("ggplot2", quietly = TRUE) ||
-  !requireNamespace("see", quietly = TRUE) ||
-  !requireNamespace("fpc", quietly = TRUE) ||
-  !requireNamespace("performance", quietly = TRUE) ||
-  !requireNamespace("dbscan", quietly = TRUE) ||
-  !requireNamespace("factoextra", quietly = TRUE) ||
-  !requireNamespace("pvclust", quietly = TRUE)) {
+pkgs <- c("cluster", "dbscan", "factoextra", "fpc", "ggplot2", "mclust", "NbClust", "performance", "pvclust", "see")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 } else {
   library(parameters)

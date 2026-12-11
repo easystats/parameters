@@ -29,12 +29,8 @@ knitr::opts_chunk$set(
   out.width = "100%"
 )
 
-if (!requireNamespace("poorman", quietly = TRUE) ||
-  !requireNamespace("nFactors", quietly = TRUE) ||
-  !requireNamespace("EGAnet", quietly = TRUE) ||
-  !requireNamespace("parameters", quietly = TRUE) ||
-  !requireNamespace("insight", quietly = TRUE) ||
-  !requireNamespace("psych", quietly = TRUE)) {
+pkgs <- c("EGAnet", "insight", "nFactors", "parameters", "poorman", "psych")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 } else {
   library(parameters)
