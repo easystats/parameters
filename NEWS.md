@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `select_parameters()` supports `gamsel` and `cv.gamsel` models from the
+  **gamsel** package. It returns the selected type of each predictor (excluded,
+  linear, nonlinear) at a point of the regularization path (#161).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).
