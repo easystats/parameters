@@ -129,13 +129,13 @@ simulate_parameters(model)
 #> 
 #> Parameter                     | Coefficient |         95% CI |      p
 #> ---------------------------------------------------------------------
-#> (Intercept)                   |        3.52 | [ 3.24,  3.83] | < .001
-#> Speciesversicolor             |       -1.13 | [-1.87, -0.44] | < .001
-#> Speciesvirginica              |       -2.26 | [-3.15, -1.38] | < .001
-#> Petal.Width                   |        0.44 | [-0.46,  1.23] | 0.372 
-#> Petal.Length                  |        0.94 | [ 0.79,  1.10] | < .001
-#> Speciesversicolor:Petal.Width |       -0.77 | [-1.73,  0.28] | 0.150 
-#> Speciesvirginica:Petal.Width  |       -0.38 | [-1.30,  0.58] | 0.452 
+#> (Intercept)                   |        3.53 | [ 3.20,  3.85] | < .001
+#> Speciesversicolor             |       -1.15 | [-1.81, -0.43] | 0.002 
+#> Speciesvirginica              |       -2.26 | [-3.06, -1.40] | < .001
+#> Petal.Width                   |        0.42 | [-0.48,  1.32] | 0.358 
+#> Petal.Length                  |        0.94 | [ 0.78,  1.09] | < .001
+#> Speciesversicolor:Petal.Width |       -0.75 | [-1.78,  0.28] | 0.160 
+#> Speciesvirginica:Petal.Width  |       -0.39 | [-1.33,  0.57] | 0.450 
 #> 
 #> Uncertainty intervals (equal-tailed) and p-values (two-tailed)
 #>   computed using a simulated multivariate normal distribution
@@ -156,8 +156,8 @@ if (require("glmmTMB", quietly = TRUE)) {
 #> 
 #> Parameter   | Coefficient |         80% CI |         95% CI |      p
 #> --------------------------------------------------------------------
-#> (Intercept) |        0.77 | [ 0.43,  1.13] | [ 0.23,  1.33] | 0.002 
-#> minedno     |       -1.84 | [-2.24, -1.40] | [-2.44, -1.21] | < .001
+#> (Intercept) |        0.78 | [ 0.42,  1.13] | [ 0.25,  1.31] | 0.004 
+#> minedno     |       -1.84 | [-2.26, -1.45] | [-2.44, -1.25] | < .001
 #> 
 #> Uncertainty intervals (equal-tailed) and p-values (two-tailed)
 #>   computed using a MCMC distribution approximation.

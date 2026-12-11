@@ -171,20 +171,20 @@ here.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">Sepal.Length</span> <span class="op">~</span> <span class="va">Species</span> <span class="op">*</span> <span class="va">Petal.Width</span> <span class="op">+</span> <span class="va">Petal.Length</span>, data <span class="op">=</span> <span class="va">iris</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">simulate_model</span><span class="op">(</span><span class="va">model</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   (Intercept) Speciesversicolor Speciesvirginica Petal.Width Petal.Length</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    3.795817        -1.2229772        -2.332885  0.28431151    0.8142389</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2    3.442579        -0.7620777        -1.984698  0.54531806    0.9261426</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3    3.601399        -1.2795346        -1.989170 -0.27390441    0.9442205</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3.462700        -1.3580942        -1.412765  1.16457562    0.8588917</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5    3.719852        -0.9462474        -2.315502 -0.02594674    0.8433099</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6    3.720695        -1.4811420        -1.871629 -0.00527152    0.9195333</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   (Intercept) Speciesversicolor Speciesvirginica  Petal.Width Petal.Length</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1    3.888600        -0.8828104        -2.002972 -0.002313741    0.7426765</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    3.794987        -1.2192365        -2.904766 -0.225756849    0.8917487</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3    3.695212        -1.4305101        -2.832366 -0.411113203    1.0250970</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4    3.458282        -1.1304654        -2.354358  0.490161038    0.9722882</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    3.602626        -1.0423291        -1.808652  0.801842575    0.8598486</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6    3.755610        -0.7526806        -2.659732  0.782006255    0.7582079</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Speciesversicolor:Petal.Width Speciesvirginica:Petal.Width</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   -0.36982881                   0.06439898</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   -1.07708566                  -0.53959040</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                   -0.02185788                   0.14194175</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   -1.03222516                  -1.26881607</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5                   -0.33656355                   0.22177681</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                   -0.14638576                  -0.16714989</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                   -0.14697648                    0.2875275</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                   -0.07687138                    0.6092384</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                   -0.12884461                    0.4204407</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   -0.92289074                   -0.4426103</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                   -1.01758689                   -0.7940161</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                   -0.92202135                   -0.1150380</span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">require</a></span><span class="op">(</span><span class="st"><a href="https://github.com/glmmTMB/glmmTMB" class="external-link">"glmmTMB"</a></span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">model</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB</a></span><span class="op">(</span></span></span>
@@ -197,12 +197,12 @@ here.</p>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">simulate_model</span><span class="op">(</span><span class="va">model</span>, component <span class="op">=</span> <span class="st">"zero_inflated"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   (Intercept)   minedno</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.3441638 -1.308622</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.8600566 -2.289221</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   0.6254050 -1.652908</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   0.4812340 -1.725847</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5   1.4430359 -2.369354</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6   0.9023399 -1.904816</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   0.6650632 -1.228704</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   0.8353175 -1.801746</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   0.8715721 -2.055694</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   0.5565213 -1.388524</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   0.6386538 -1.569582</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   0.6997649 -1.925046</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

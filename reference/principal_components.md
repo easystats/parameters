@@ -83,7 +83,20 @@ closest_component(x)
 
 - ...:
 
-  Arguments passed to or from other methods.
+  Arguments passed to or from other methods. `factor_analysis()` passes
+  them to [`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html), and
+  `principal_components()` passes them to
+  [`psych::principal()`](https://rdrr.io/pkg/psych/man/principal.html)
+  when `rotation` is not `"none"`. For example, `n.rotations` sets the
+  number of random starting values for the rotation, and **psych**
+  returns the best of the rotated solutions. More starts reduce the risk
+  of a local minimum of the rotation criterion. Since **psych** 2.6.5,
+  [`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html) uses 20 starts
+  by default and
+  [`psych::principal()`](https://rdrr.io/pkg/psych/man/principal.html)
+  uses one. With more than one start, results can depend on the random
+  seed, so call [`set.seed()`](https://rdrr.io/r/base/Random.html) first
+  for reproducible results.
 
 - n:
 
@@ -482,6 +495,24 @@ principal_components(mtcars[, 1:7], n = 2, threshold = 2, sort = TRUE)
 #> The 2 principal components accounted for 89.18% of the total variance of the original data (PC1 = 72.66%, PC2 = 16.52%).
 #> 
 
+# Rotate from 20 random starting values (see `n.rotations` under `...`)
+set.seed(123)
+principal_components(mtcars[, 1:7], n = 3, rotation = "oblimin", n.rotations = 20)
+#> # Rotated loadings from Principal Component Analysis (oblimin-rotation)
+#> 
+#> Variable |   TC1 |   TC2 |      TC3 | Complexity | Uniqueness |  MSA
+#> --------------------------------------------------------------------
+#> mpg      | -0.84 |  0.10 |     0.09 |       1.05 |       0.11 | 0.87
+#> cyl      |  0.48 | -0.40 |    -0.35 |       2.80 |       0.06 | 0.87
+#> disp     |  0.76 | -0.14 |    -0.19 |       1.20 |       0.08 | 0.85
+#> hp       |  0.67 | -0.52 |     0.10 |       1.94 |       0.09 | 0.90
+#> drat     | -0.02 | -0.03 |     0.98 |       1.00 |       0.01 | 0.85
+#> wt       |  1.02 |  0.22 |    -0.04 |       1.10 |       0.03 | 0.77
+#> qsec     |  0.05 |  1.00 | 5.28e-03 |       1.00 |       0.03 | 0.61
+#> 
+#> The 3 principal components (oblimin rotation) accounted for 94.11% of the total variance of the original data (TC1 = 49.31%, TC2 = 24.50%, TC3 = 20.29%).
+#> 
+
 pca <- principal_components(mtcars[, 1:5], n = 2, rotation = "varimax")
 pca # Print loadings
 #> # Rotated loadings from Principal Component Analysis (varimax-rotation)
@@ -551,22 +582,22 @@ closest_component(pca)
 factor_analysis(mtcars[, 1:7], n = "all", threshold = 0.2, rotation = "Promax")
 #> # Rotated loadings from Factor Analysis (Promax-rotation)
 #> 
-#> Variable |   MR2 |   MR1 |   MR3 |   MR4 |  MR6 |   MR5 | Complexity | Uniqueness
-#> ---------------------------------------------------------------------------------
-#> mpg      | -0.61 |       |       |       | 0.34 |       |       1.93 |       0.08
-#> cyl      |  0.30 | -0.32 | -0.45 | -0.20 |      |  0.30 |       4.03 |       0.01
-#> disp     |  0.65 |       |       |  0.37 |      | -0.27 |       2.39 |       0.03
-#> hp       |       | -0.41 |       |  0.37 |      |       |       2.48 |       0.12
-#> drat     |       |       |  0.83 |       |      |       |       1.15 |       0.24
-#> wt       |  1.12 |  0.20 |       |       |      |       |       1.10 |   5.00e-03
-#> qsec     |       |  0.99 |       |       |      |       |       1.04 |       0.14
+#> Variable |   MR4 |   MR2 |   MR1 |  MR3 |  MR5 | MR6 | Complexity | Uniqueness
+#> ------------------------------------------------------------------------------
+#> mpg      | -0.64 |       |       |      | 0.31 |     |       1.77 |       0.08
+#> cyl      |  0.32 | -0.33 | -0.47 |      |      |     |       2.80 |       0.01
+#> disp     |  0.69 |       |       |      |      |     |       1.47 |       0.03
+#> hp       |       | -0.43 |       | 0.47 |      |     |       2.19 |       0.12
+#> drat     |       |       |  0.86 |      |      |     |       1.15 |       0.24
+#> wt       |  1.19 |  0.21 |       |      |      |     |       1.09 |   5.00e-03
+#> qsec     |       |  1.03 |       |      |      |     |       1.04 |       0.14
 #> 
-#> The 6 latent factors (Promax rotation) accounted for 90.99% of the total variance of the original data (MR2 = 38.15%, MR1 = 22.64%, MR3 = 17.57%, MR4 = 7.09%, MR6 = 2.85%, MR5 = 2.68%).
+#> The 6 latent factors (Promax rotation) accounted for 90.99% of the total variance of the original data (MR4 = 40.54%, MR2 = 23.62%, MR1 = 18.38%, MR3 = 5.99%, MR5 = 1.72%, MR6 = 0.73%).
 #> 
 factor_analysis(mtcars[, 1:7], n = 2, threshold = "max", sort = TRUE)
 #> # Rotated loadings from Factor Analysis (oblimin-rotation)
 #> 
-#> Variable |   MR1 |  MR2 | Complexity | Uniqueness
+#> Variable |   MR2 |  MR1 | Complexity | Uniqueness
 #> -------------------------------------------------
 #> wt       |  1.00 |      |       1.07 |       0.10
 #> disp     |  0.92 |      |       1.02 |       0.09
@@ -576,7 +607,7 @@ factor_analysis(mtcars[, 1:7], n = 2, threshold = "max", sort = TRUE)
 #> hp       |  0.60 |      |       1.94 |       0.18
 #> qsec     |       | 1.00 |       1.00 |   4.75e-03
 #> 
-#> The 2 latent factors (oblimin rotation) accounted for 85.83% of the total variance of the original data (MR1 = 63.85%, MR2 = 21.99%).
+#> The 2 latent factors (oblimin rotation) accounted for 85.83% of the total variance of the original data (MR2 = 63.85%, MR1 = 21.99%).
 #> 
 factor_analysis(mtcars[, 1:7], n = 2, rotation = "none", threshold = 2, sort = TRUE)
 #> # Loadings from Factor Analysis (no rotation)
@@ -598,7 +629,7 @@ efa <- factor_analysis(mtcars[, 1:5], n = 2)
 summary(efa)
 #> # (Explained) Variance of Components
 #> 
-#> Parameter                       |   MR1 |   MR2
+#> Parameter                       |   MR2 |   MR1
 #> -----------------------------------------------
 #> Eigenvalues                     | 3.908 | 0.398
 #> Variance Explained              | 0.531 | 0.331
@@ -607,44 +638,44 @@ summary(efa)
 #> 
 #> # Factor Correlations
 #> 
-#> Factor |    MR1 |    MR2
+#> Factor |    MR2 |    MR1
 #> ------------------------
-#> MR1    |  1.000 | -0.647
-#> MR2    | -0.647 |  1.000
+#> MR2    |  1.000 | -0.647
+#> MR1    | -0.647 |  1.000
 predict(efa, verbose = FALSE)
-#>           MR1         MR2
-#> 1   0.2845530 -0.54283719
-#> 2   0.2845530 -0.54283719
-#> 3   0.9024153 -0.77335854
-#> 4  -0.3183881 -0.57047227
-#> 5  -0.9461597  0.39041398
-#> 6  -0.4955638 -0.68126541
-#> 7  -0.8538306  1.43513524
-#> 8   0.6806498 -1.24169027
-#> 9   0.8412618 -0.73810257
-#> 10  0.2449177 -0.35370533
-#> 11  0.1907013 -0.36178696
-#> 12 -0.8034782  0.44546173
-#> 13 -0.7686248  0.45065706
-#> 14 -0.8499493  0.43853461
-#> 15 -1.5827126  0.79656479
-#> 16 -1.4851863  0.95143359
-#> 17 -1.1160589  1.21381461
-#> 18  1.3609674 -1.12140745
-#> 19  1.5876687 -1.31015747
-#> 20  1.4944470 -1.12239914
-#> 21  0.7696659 -0.72564901
-#> 22 -1.1894577 -0.02829887
-#> 23 -1.0026048 -0.01404743
-#> 24 -0.6533529  1.45113643
-#> 25 -1.0723891  0.39243347
-#> 26  1.1625849 -1.15083167
-#> 27  1.2175257 -0.75984888
-#> 28  1.2704328 -0.42859435
-#> 29 -0.2969729  1.77640485
-#> 30  0.3866776  0.42813883
-#> 31 -0.2138059  2.82274215
-#> 32  0.9695135 -0.52558133
+#>           MR2         MR1
+#> 1   0.2845519 -0.54283696
+#> 2   0.2845519 -0.54283696
+#> 3   0.9024147 -0.77335992
+#> 4  -0.3183906 -0.57046991
+#> 5  -0.9461604  0.39041636
+#> 6  -0.4955670 -0.68126219
+#> 7  -0.8538278  1.43513498
+#> 8   0.6806472 -1.24168985
+#> 9   0.8412612 -0.73810382
+#> 10  0.2449171 -0.35370538
+#> 11  0.1907006 -0.36178681
+#> 12 -0.8034784  0.44546350
+#> 13 -0.7686249  0.45065870
+#> 14 -0.8499497  0.43853656
+#> 15 -1.5827133  0.79656846
+#> 16 -1.4851863  0.95143658
+#> 17 -1.1160573  1.21381574
+#> 18  1.3609667 -1.12140964
+#> 19  1.5876678 -1.31016001
+#> 20  1.4944465 -1.12240178
+#> 21  0.7696652 -0.72565004
+#> 22 -1.1894602 -0.02829471
+#> 23 -1.0026069 -0.01404395
+#> 24 -0.6533496  1.45113545
+#> 25 -1.0723901  0.39243628
+#> 26  1.1625836 -1.15083311
+#> 27  1.2175258 -0.75985138
+#> 28  1.2704341 -0.42859777
+#> 29 -0.2969678  1.77640192
+#> 30  0.3866797  0.42813655
+#> 31 -0.2137974  2.82273660
+#> 32  0.9695138 -0.52558349
 
 # \donttest{
 # Automated number of components
