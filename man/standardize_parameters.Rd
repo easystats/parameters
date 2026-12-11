@@ -126,7 +126,8 @@ coefficients are then \code{solve(A, b)}, divided by the SD of the response, and
 their covariance matrix is \code{solve(A) \%*\% vcov(model) \%*\% t(solve(A))}.
 The CIs are Wald-type intervals (\code{t} distribution if the model has
 degrees of freedom, otherwise normal distribution), also for models for which
-\code{"refit"} returns profile likelihood intervals. This method needs a model with untransformed predictors and without weights.
+\code{"refit"} returns profile likelihood intervals. This method needs a model
+with untransformed predictors and without weights.
 Otherwise, it reverts to \code{"smart"}.
 \item \strong{pseudo} (\emph{for 2-level (G)LMMs only}): In this (post-hoc) method, the
 response and the predictor are standardized based on the level of prediction

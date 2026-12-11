@@ -71,7 +71,8 @@
 #' their covariance matrix is `solve(A) %*% vcov(model) %*% t(solve(A))`.
 #' The CIs are Wald-type intervals (`t` distribution if the model has
 #' degrees of freedom, otherwise normal distribution), also for models for which
-#' `"refit"` returns profile likelihood intervals. This method needs a model with untransformed predictors and without weights.
+#' `"refit"` returns profile likelihood intervals. This method needs a model
+#' with untransformed predictors and without weights.
 #' Otherwise, it reverts to `"smart"`.
 #' - **pseudo** (*for 2-level (G)LMMs only*): In this (post-hoc) method, the
 #' response and the predictor are standardized based on the level of prediction
