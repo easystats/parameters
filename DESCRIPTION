@@ -147,6 +147,7 @@ Suggests:
     ggplot2,
     GLMMadaptive,
     glmmTMB (>= 1.1.12),
+    glmpca,
     glmtoolbox,
     GPArotation,
     gt,

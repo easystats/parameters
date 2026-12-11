@@ -2,6 +2,11 @@
 
 ## Changes
 
+* `model_parameters()` supports `glmpca` objects from the **glmpca** package
+  (GLM-PCA for counts and binary data). The loadings are orthogonalized with a
+  singular value decomposition of the latent term on the link scale and are
+  returned like the loadings of a PCA (#164).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).
