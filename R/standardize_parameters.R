@@ -4,8 +4,8 @@
 #'
 #' @param model A statistical model.
 #' @param method The method used for standardizing the parameters. Can be
-#'   `"refit"` (default), `"posthoc"`, `"smart"`, `"basic"`, `"pseudo"` or
-#'   `"sdy"`. See Details'.
+#'   `"refit"` (default), `"posthoc"`, `"smart"`, `"basic"`, `"pseudo"`,
+#'   `"sdy"` or `"exact"`. See Details'.
 #' @param include_response If `TRUE` (default), the response value will also be
 #'   standardized. If `FALSE`, only the predictors will be standardized. For
 #'   GLMs the response value will never be standardized (see *Generalized Linear
@@ -62,6 +62,17 @@
 #' vs. A will be scaled by the variance of the response at the intercept only.
 #' As a results, the coefficients for effects of factors are similar to a Glass'
 #' delta.
+#' - **exact** (*experimental; for models of class `lm`, `glm` and `merMod`*):
+#' Does not involve model refitting, but reproduces the coefficients of
+#' `method = "refit"`, including those of interactions. Standardizing the
+#' predictors changes the model matrix `X` into `Z = X A`, where the matrix `A`
+#' follows from the means and SDs of the predictors. The standardized
+#' coefficients are then `solve(A, b)`, divided by the SD of the response, and
+#' their covariance matrix is `solve(A) %*% vcov(model) %*% t(solve(A))`.
+#' The CIs are Wald-type intervals (`t` distribution if the model has
+#' degrees of freedom, otherwise normal distribution), also for models for which
+#' `"refit"` returns profile likelihood intervals. This method needs a model with untransformed predictors and without weights.
+#' Otherwise, it reverts to `"smart"`.
 #' - **pseudo** (*for 2-level (G)LMMs only*): In this (post-hoc) method, the
 #' response and the predictor are standardized based on the level of prediction
 #' (levels are detected with [`performance::check_group_variation()`]): Predictors
@@ -211,7 +222,7 @@ standardize_parameters.default <- function(
   object_name <- insight::safe_deparse_symbol(substitute(model))
   method <- match.arg(
     method,
-    c("refit", "posthoc", "smart", "basic", "classic", "pseudo", "sdy")
+    c("refit", "posthoc", "smart", "basic", "classic", "pseudo", "sdy", "exact")
   )
 
   m_info <- .get_model_info(model, ...)
@@ -248,7 +259,7 @@ standardize_parameters.default <- function(
   exponentiate <- isTRUE(eval(match.call()[["exponentiate"]], envir = parent.frame()))
   coefficient_name <- attr(pars, "coefficient_name")
 
-  if (method %in% c("posthoc", "smart", "basic", "classic", "pseudo", "sdy")) {
+  if (method %in% c("posthoc", "smart", "basic", "classic", "pseudo", "sdy", "exact")) {
     if (method == "sdy" && !m_info$is_binomial) {
       insight::format_error(
         "Method \"sdy\" is only applicable to logistic regression models."
@@ -706,6 +717,19 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
     )
   }
 
+  if (method == "exact") {
+    return(.standardize_parameters_exact(
+      pars,
+      model,
+      mi,
+      robust,
+      two_sd,
+      exponentiate,
+      include_response,
+      verbose
+    ))
+  }
+
   # validation check for "pseudo"
   method <- .should_pseudo(method, model, mi)
 
@@ -805,6 +829,154 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   attr(pars, "robust") <- robust
 
   pars
+}
+
+
+# Standardizes the coefficients of a model without refitting it. If the
+# predictors are standardized, the model matrix X becomes Z = X A for a
+# matrix A that follows from the means and SDs of the predictors. Then, the
+# coefficients of the standardized model are solve(A, b), which includes
+# interactions. If this is not possible, it falls back to "smart".
+#' @keywords internal
+.standardize_parameters_exact <- function(
+  pars,
+  model,
+  mi,
+  robust,
+  two_sd,
+  exponentiate,
+  include_response,
+  verbose
+) {
+  std <- .std_exact_transform(pars, model, mi, robust, two_sd, exponentiate, include_response)
+  if (is.character(std)) {
+    if (verbose) {
+      insight::format_alert(paste0(
+        "Method `exact` is not available for this model (", std, "). Reverting to `smart`."
+      ))
+    }
+    return(.standardize_parameters_posthoc(
+      pars,
+      "smart",
+      model,
+      mi,
+      robust,
+      two_sd,
+      exponentiate,
+      include_response,
+      verbose
+    ))
+  }
+
+  # Wald-type intervals with the critical value of the unstandardized model
+  ci_level <- attr(pars, "ci")
+  if (is.null(ci_level)) {
+    ci_level <- 0.95
+  }
+  p_crit <- 1 - (1 - ci_level) / 2
+  df_error <- if ("df_error" %in% colnames(pars)) stats::median(pars$df_error, na.rm = TRUE) else NA
+  crit <- if (is.finite(df_error)) stats::qt(p_crit, df_error) else stats::qnorm(p_crit)
+  i <- match(pars$Parameter, names(std$coefficients))
+  pars$Coefficient <- unname(std$coefficients[i])
+  pars$SE <- unname(std$se[i])
+  pars$CI_low <- pars$Coefficient - crit * pars$SE
+  pars$CI_high <- pars$Coefficient + crit * pars$SE
+
+  attr(pars, "std_method") <- "exact"
+  attr(pars, "two_sd") <- two_sd
+  attr(pars, "robust") <- robust
+  pars
+}
+
+
+# Returns a list with the standardized coefficients and their SEs, or a
+# string that gives the reason why they cannot be computed.
+#' @keywords internal
+.std_exact_transform <- function(
+  pars,
+  model,
+  mi,
+  robust,
+  two_sd,
+  exponentiate,
+  include_response
+) {
+  if (!inherits(model, c("lm", "glm", "merMod")) || inherits(model, "mlm")) {
+    return("unsupported model class")
+  }
+  if (isTRUE(exponentiate)) {
+    return("exponentiated coefficients")
+  }
+  if (!all(c("Coefficient", "SE", "CI_low", "CI_high") %in% colnames(pars))) {
+    return("no Wald intervals")
+  }
+  if (length(insight::get_weights(model, remove_na = TRUE))) {
+    return("weighted model")
+  }
+  # transformations other than factor() change the standardized model
+  term_labels <- attr(stats::terms(stats::formula(model)), "term.labels")
+  term_labels <- unlist(strsplit(term_labels, ":", fixed = TRUE))
+  if (any(grepl("(", term_labels, fixed = TRUE) & !grepl("^(as\\.)?factor\\(", term_labels))) {
+    return("transformed predictors")
+  }
+
+  predictors <- insight::find_predictors(model, flatten = TRUE)
+  data <- insight::get_data(model, source = "environment", verbose = FALSE)
+  numeric_vars <- intersect(predictors, colnames(data))
+  numeric_vars <- numeric_vars[vapply(data[numeric_vars], is.numeric, TRUE)]
+  # variables inside `factor()` are categorical, their levels must not change
+  factor_vars <- unlist(lapply(
+    term_labels[grepl("^(as\\.)?factor\\(", term_labels)],
+    function(x) all.vars(str2lang(x))
+  ))
+  numeric_vars <- setdiff(numeric_vars, factor_vars)
+  data_std <- data
+  data_std[numeric_vars] <- lapply(data[numeric_vars], function(x) {
+    as.numeric(datawizard::standardize(x, robust = robust, two_sd = two_sd, verbose = FALSE))
+  })
+
+  X <- insight::get_modelmatrix(model)
+  Z <- tryCatch(insight::get_modelmatrix(model, data = data_std), error = function(e) NULL)
+  if (is.null(Z) || !identical(dim(X), dim(Z))) {
+    return("model matrix could not be rebuilt")
+  }
+  A <- tryCatch(qr.solve(X, Z), error = function(e) NULL)
+  if (is.null(A) || max(abs(X %*% A - Z)) > 1e-6 * max(1, abs(Z))) {
+    return("standardized model matrix is not a linear map of the model matrix")
+  }
+  A_inv <- tryCatch(solve(A), error = function(e) NULL)
+  if (is.null(A_inv)) {
+    return("singular transformation")
+  }
+
+  b <- insight::get_parameters(model, effects = "fixed")
+  if (is.null(b) || nrow(b) != ncol(X) || !all(b$Parameter == colnames(X))) {
+    return("coefficient names do not match the model matrix")
+  }
+  b <- stats::setNames(b$Estimate, b$Parameter)
+  V <- as.matrix(insight::get_varcov(model, verbose = FALSE))
+  if (!identical(dim(V), c(length(b), length(b)))) {
+    return("variance-covariance matrix does not match")
+  }
+
+  # response
+  sd_y <- 1
+  mean_y <- 0
+  if (include_response && isTRUE(mi$is_linear)) {
+    y <- insight::get_response(model, verbose = FALSE)
+    if (!is.numeric(y)) {
+      return("non-numeric response")
+    }
+    sd_y <- if (robust) stats::mad(y) else stats::sd(y)
+    mean_y <- if (robust) stats::median(y) else mean(y)
+  }
+
+  b_std <- drop(A_inv %*% b)
+  names(b_std) <- colnames(X)
+  b_std["(Intercept)" == colnames(X)] <- b_std["(Intercept)" == colnames(X)] - mean_y
+  se_std <- sqrt(diag(A_inv %*% V %*% t(A_inv)))
+  names(se_std) <- colnames(X)
+  list(coefficients = b_std / sd_y, se = se_std / sd_y)
 }
 
 

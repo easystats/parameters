@@ -782,3 +782,54 @@ test_that("model stored as object_name attribute is returned directly", {
   x <- structure(list(), object_name = m)
   expect_identical(parameters:::.get_object(x), m)
 })
+
+test_that("standardize_parameters, method exact reproduces refit", {
+  m <- lm(mpg ~ hp * wt + factor(cyl) * disp + am, data = mtcars)
+  refit <- standardize_parameters(m, method = "refit")
+  exact <- standardize_parameters(m, method = "exact")
+  expect_equal(exact$Std_Coefficient, refit$Std_Coefficient, tolerance = 1e-6)
+  expect_equal(exact$CI_low, refit$CI_low, tolerance = 1e-6)
+  expect_equal(exact$CI_high, refit$CI_high, tolerance = 1e-6)
+  expect_equal(attr(exact, "standard_error"), attr(refit, "standard_error"), tolerance = 1e-6)
+  # smart differs for interactions
+  smart <- standardize_parameters(m, method = "smart")
+  expect_false(isTRUE(all.equal(smart$Std_Coefficient, refit$Std_Coefficient)))
+
+  # options and model_parameters()
+  m <- lm(mpg ~ hp * wt + am, data = mtcars)
+  for (args in list(list(two_sd = TRUE), list(robust = TRUE), list(include_response = FALSE))) {
+    refit <- do.call(standardize_parameters, c(list(m, method = "refit"), args))
+    exact <- do.call(standardize_parameters, c(list(m, method = "exact"), args))
+    expect_equal(exact$Std_Coefficient, refit$Std_Coefficient, tolerance = 1e-6)
+  }
+  mp <- model_parameters(m, standardize = "exact")
+  expect_equal(
+    mp$Std_Coefficient,
+    standardize_parameters(m, method = "refit")$Std_Coefficient,
+    tolerance = 1e-6
+  )
+
+  # glm and mixed models
+  m <- glm(am ~ hp * wt, data = mtcars, family = binomial())
+  expect_equal(
+    standardize_parameters(m, method = "exact")$Std_Coefficient,
+    standardize_parameters(m, method = "refit")$Std_Coefficient,
+    tolerance = 1e-6
+  )
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(mpg ~ hp * wt + (1 | cyl), data = mtcars)
+  expect_equal(
+    standardize_parameters(m, method = "exact", ci_method = "wald")$Std_Coefficient,
+    standardize_parameters(m, method = "refit", ci_method = "wald")$Std_Coefficient,
+    tolerance = 1e-4
+  )
+})
+
+test_that("standardize_parameters, method exact falls back to smart", {
+  m <- lm(mpg ~ log(hp) + wt, data = mtcars)
+  expect_message(
+    out <- standardize_parameters(m, method = "exact"),
+    regexp = "exact"
+  )
+  expect_identical(attr(out, "std_method"), "basic")
+})
