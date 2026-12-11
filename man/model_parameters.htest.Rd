@@ -57,9 +57,13 @@ the \href{https://easystats.github.io/effectsize/}{effectsize_CIs vignette}.}
 
 \item{bootstrap}{Should estimates be bootstrapped?}
 
-\item{es_type}{The effect size of interest. Not that possibly not all
-effect sizes are applicable to the model object. See 'Details'. For Anova
-models, can also be a character vector with multiple effect size names.}
+\item{es_type}{The effect size of interest, passed as \code{type} to
+\code{\link[effectsize:effectsize]{effectsize::effectsize()}}. The default, \code{NULL}, computes no effect
+size. \code{"default"} computes the effect size that \code{effectsize::effectsize()}
+returns by default for the test, e.g. Cohen's \emph{d} for \emph{t}-tests or
+Cramer's \emph{V} for chi-squared tests of independence. If the test has no
+default effect size or the effect size cannot be computed, \code{"default"}
+leaves the output unchanged without a message.}
 
 \item{verbose}{Toggle warnings and messages.}
 

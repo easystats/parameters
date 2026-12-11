@@ -2,6 +2,11 @@
 
 ## Changes
 
+* `model_parameters()` for `htest` and `BFBayesFactor` objects accepts
+  `es_type = "default"`. It reports the default effect size of
+  `effectsize::effectsize()` for the test (e.g. Cohen's *d* or Cramer's *V*).
+  The default `es_type = NULL` is unchanged (#802).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).

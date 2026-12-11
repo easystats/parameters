@@ -62,3 +62,41 @@ test_that("effect-size footnotes preserve hypothesis-test alternatives", {
     attr(model_parameters(wilcoxon), "text_alternative")
   )
 })
+
+
+test_that("es_type = 'default' reports the default effect size of htest objects", {
+  skip_if_not_installed("effectsize")
+  tab <- matrix(c(762, 484, 86, 327, 239, 150, 468, 477, 570), nrow = 3)
+  x <- mtcars$mpg[mtcars$vs == 0]
+  y <- mtcars$mpg[mtcars$vs == 1]
+
+  # existing default output is unchanged
+  expect_false("Cohens_d" %in% names(model_parameters(t.test(x, y))))
+
+  out <- model_parameters(t.test(x, y), es_type = "default")
+  expect_equal(
+    out,
+    model_parameters(t.test(x, y), es_type = "cohens_d"),
+    ignore_attr = TRUE
+  )
+
+  out <- model_parameters(chisq.test(tab), es_type = "default")
+  expect_true(all(c("Cramers_v_adjusted", "Cramers_CI_low") %in% names(out)))
+
+  out <- model_parameters(oneway.test(mpg ~ cyl, mtcars), es_type = "default")
+  expect_true(all(c("Eta2", "Eta2_CI_low") %in% names(out)))
+
+  out <- model_parameters(chisq.test(c(10, 20, 30)), es_type = "default")
+  expect_true(all(c("Fei", "Fei_CI_low", "Fei_CI_high") %in% names(out)))
+  expect_false(anyDuplicated(names(out)) > 0)
+})
+
+test_that("es_type = 'default' leaves tests without default effect size unchanged", {
+  skip_if_not_installed("effectsize")
+  m <- cor.test(mtcars$mpg, mtcars$cyl)
+  expect_silent(out <- model_parameters(m, es_type = "default"))
+  expect_equal(out, model_parameters(m), ignore_attr = TRUE)
+  m <- binom.test(5, 10)
+  expect_silent(out <- model_parameters(m, es_type = "default"))
+  expect_equal(out, model_parameters(m), ignore_attr = TRUE)
+})
