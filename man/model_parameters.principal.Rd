@@ -82,7 +82,8 @@ loadings data. Usually, the question related to the item.}
 A data frame of indices or loadings.
 }
 \description{
-Format structural models from the \strong{psych} or \strong{FactoMineR} packages. There
+Format structural models from the \strong{psych}, \strong{FactoMineR} or \strong{glmpca}
+packages. There
 is a \code{summary()} method for the returned output from \code{model_parameters()}, to
 show further information. See 'Examples'.
 }
@@ -113,6 +114,20 @@ There is also a
 for \code{lavaan} models implemented in the
 \href{https://easystats.github.io/see/}{\strong{see}-package}.
 }
+\section{GLM-PCA}{
+
+For models from \code{\link[glmpca:glmpca]{glmpca::glmpca()}}, the loadings and factors are identified
+only up to an invertible linear transformation. \code{model_parameters()} therefore
+orthogonalizes the solution with a singular value decomposition of the latent
+term \verb{U V'} (loadings times factors) on the link scale. The returned loadings
+are the left singular vectors scaled by the component standard deviations, as
+for a PCA. The \code{"scores"} attribute holds the observation scores. The
+variance of a component is the mean square of its contribution to the latent
+term across observations. Covariates (\code{X}, \code{Z}) and offsets are not part of
+the latent term. The variance therefore does not refer to the variance of
+the original counts. The signs of the components are arbitrary.
+}
+
 \examples{
 \dontshow{if (all(insight::check_if_installed(c("psych", "lavaan"), quietly = TRUE))) withAutoprint(\{ # examplesIf}
 library(parameters)
