@@ -59,18 +59,6 @@ expect_message(
 
 test_that("random effects CIs, two slopes, categorical", {
   ## FIXME: Results differ across R versions, no idea why...
-  # expect_equal(
-  #   mp1$CI_low,
-  #   c(
-  #     28.91277, 5.03129, -1.87302, -2.42033, -3.2702, -2.57721, 0.2157,
-  #     4.20738, NaN, NaN, 0.26244, 0.34083, 0.02479, 0.66487, 0.40589,
-  #     0.15295, 0.01405, 0.62939, -0.99996, -0.41209, NaN, NaN, NaN,
-  #     -0.40223, NaN, NaN, NaN, NaN, NA, NA, NA, NA, NA, NA, NA, NA,
-  #     NA, NaN, NA, NA, NA, NA, NA, NA, NA, NA, NA, NaN, 4.12596
-  #   ),
-  #   tolerance = 1e-2,
-  #   ignore_attr = TRUE
-  # )
 
   expect_identical(
     mp1$Parameter,
@@ -208,16 +196,6 @@ test_that("random effects CIs, simple slope", {
 
 test_that("random effects CIs, categorical slope-1", {
   ## FIXME: Results differ across R versions, no idea why...
-  # expect_equal(
-  #   mp3$CI_low,
-  #   c(
-  #     31.20278, 4.35879, -2.63767, -2.80041, -3.54983, -3.16627,
-  #     0, 0, NaN, NaN, 0, 0, -1, NaN, NaN, NaN, NaN, NA, NA, NA, NA,
-  #     NA, NA, NA, NA, NA, NaN, 7.08478
-  #   ),
-  #   tolerance = 1e-2,
-  #   ignore_attr = TRUE
-  # )
 
   expect_identical(
     mp3$Parameter,
@@ -291,18 +269,6 @@ test_that("random effects CIs, categorical slope-1", {
 
 test_that("random effects CIs, categorical slope-2", {
   ## FIXME: Results differ across R versions, no idea why...
-  # expect_equal(
-  #   mp4$CI_low,
-  #   c(
-  #     29.01106, 5.01248, -1.89447, -1.96271, -2.66795, -2.50896,
-  #     4.23401, 0.62943, 0.36949, 0.13979, 0.01129, 0.6074, 0.50155,
-  #     -0.30497, -0.94063, -0.13156, -0.32484, NA, NA, NA, NA, NA, NA,
-  #     NA, NA, NA, 0.42465, 4.2358
-  #   )
-  #   ,
-  #   tolerance = 1e-2,
-  #   ignore_attr = TRUE
-  # )
 
   expect_identical(
     mp4$Parameter,
@@ -432,12 +398,6 @@ test_that("random effects CIs, simple slope", {
   )
 
   ## FIXME: Results differ across R versions, no idea why...
-  # expect_equal(
-  #   mp5$CI_low,
-  #   c(237.03695, 9.04139, NaN, 8.95755, NaN, 30.67054),
-  #   tolerance = 1e-2,
-  #   ignore_attr = TRUE
-  # )
 
   expect_identical(
     mp5$Parameter,
