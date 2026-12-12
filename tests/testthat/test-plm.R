@@ -161,7 +161,8 @@ test_that("pgmm: vcov is used for SE, CI, p-values and model_parameters", {
     tolerance = 1e-6
   )
 
-  expect_silent(mp <- model_parameters(m4, vcov = "vcovHC"))
+  expect_silent(model_parameters(m4, vcov = "vcovHC"))
+  mp <- model_parameters(m4, vcov = "vcovHC")
   expect_equal(mp$SE, se_robust, tolerance = 1e-6)
   expect_equal(mp$CI_low, out$CI_low, tolerance = 1e-6)
 })
