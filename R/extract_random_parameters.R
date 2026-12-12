@@ -176,3 +176,51 @@
     out
   }))
 }
+
+
+.extract_random_parameters.lme <- function(model, ci = 0.95, effects = "random", ...) {
+  insight::check_if_installed("nlme")
+
+  # one data frame per grouping factor. nlme returns a single data frame for
+  # models with one grouping factor
+  re <- nlme::ranef(model)
+  if (is.data.frame(re)) {
+    re <- stats::setNames(list(re), names(model$groups))
+  }
+
+  out <- do.call(rbind, lapply(names(re), function(grp) {
+    x <- re[[grp]]
+    .data_frame(
+      Parameter = rep(colnames(x), each = nrow(x)),
+      Level = rep(rownames(x), times = ncol(x)),
+      Coefficient = unlist(x, use.names = FALSE),
+      Group = grp
+    )
+  }))
+
+  # nlme does not return conditional variances of the random effects, so
+  # standard errors and confidence intervals are not available
+  out$SE <- NA_real_
+  out$Effects <- "random"
+  ci_cols <- if (length(ci) == 1) {
+    c("CI_low", "CI_high")
+  } else {
+    as.vector(rbind(paste0("CI_low_", ci), paste0("CI_high_", ci)))
+  }
+  out[ci_cols] <- NA_real_
+
+  stat_column <- gsub("-statistic", "", insight::find_statistic(model), fixed = TRUE)
+
+  # to match rbind
+  out[[stat_column]] <- NA
+  out$df_error <- NA
+  out$p <- NA
+
+  out <- out[c("Parameter", "Level", "Coefficient", "SE", ci_cols, stat_column, "df_error", "p", "Effects", "Group")]
+
+  if (effects == "random") {
+    out[c(stat_column, "df_error", "p")] <- NULL
+  }
+
+  out
+}

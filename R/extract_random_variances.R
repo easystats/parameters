@@ -171,7 +171,8 @@
   # special handling for lme objects
   if (inherits(model, "lme")) {
     insight::check_if_installed("lme4")
-    varcorr <- lme4::VarCorr(model)
+    # nlme rounds correlations to `rdig` digits, 3 by default
+    varcorr <- lme4::VarCorr(model, rdig = 15)
     class(varcorr) <- "VarCorr.lme"
   } else {
     varcorr <- insight::get_mixed_info(model, component = component, verbose = FALSE)$vc
