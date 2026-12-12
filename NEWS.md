@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `principal_components()` and `factor_analysis()` get the new argument
   `rotation_starts`. Values above 1 rotate from the default start and from
   random orthonormal starts and keep the solution with the lowest rotation
