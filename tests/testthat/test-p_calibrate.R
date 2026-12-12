@@ -5,13 +5,13 @@ test_that("p_calibrate model", {
   expect_silent(p_calibrate(model, verbose = FALSE))
   expect_warning({
     out <- p_calibrate(model)
-  })
+  }, regexp = "values were")
   expect_identical(dim(out), c(5L, 3L))
   expect_named(out, c("Parameter", "p", "p_calibrated"))
   expect_equal(out$p_calibrated, c(0, 5e-05, 0.48261, NA, NA), tolerance = 1e-4)
   expect_warning({
     out <- p_calibrate(model, type = "bayes")
-  })
+  }, regexp = "values were")
   expect_equal(out$p_calibrated, c(0, 5e-05, 0.93276, NA, NA), tolerance = 1e-4)
 })
 
