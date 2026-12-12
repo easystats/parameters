@@ -48,7 +48,11 @@ degrees of freedom, and all other terms, including the intercept, get
 \code{clusters - rank}, where \code{rank} is the rank of the corresponding columns of
 the model matrix. For models with several grouping factors, \code{dof_betwithin()}
 uses a heuristic based on random slopes. This heuristic does not return
-exactly the same results as shown in \emph{Li and Redden 2015}, but similar.
+exactly the same results as shown in \emph{Li and Redden 2015}, but similar. When
+several within-subject effects contain classification variables, SAS
+partitions the within-subject degrees of freedom into components for the
+subject-by-effect interactions. \code{dof_betwithin()} does not partition them
+and returns the same \code{N - clusters - rank} for all within terms.
 }
 
 \subsection{Degrees of Freedom for Longitudinal Designs (Repeated Measures)}{

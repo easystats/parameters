@@ -23,7 +23,11 @@
 #' `clusters - rank`, where `rank` is the rank of the corresponding columns of
 #' the model matrix. For models with several grouping factors, `dof_betwithin()`
 #' uses a heuristic based on random slopes. This heuristic does not return
-#' exactly the same results as shown in _Li and Redden 2015_, but similar.
+#' exactly the same results as shown in _Li and Redden 2015_, but similar. When
+#' several within-subject effects contain classification variables, SAS
+#' partitions the within-subject degrees of freedom into components for the
+#' subject-by-effect interactions. `dof_betwithin()` does not partition them
+#' and returns the same `N - clusters - rank` for all within terms.
 #'
 #' ## Degrees of Freedom for Longitudinal Designs (Repeated Measures)
 #' In particular for repeated measure designs (longitudinal data analysis),
