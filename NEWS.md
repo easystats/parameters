@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `model_parameters()` for `htest` and `BFBayesFactor` objects accepts
   `es_type = "default"`. It reports the default effect size of
   `effectsize::effectsize()` for the test (e.g. Cohen's *d* or Cramer's *V*).
