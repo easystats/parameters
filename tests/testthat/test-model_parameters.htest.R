@@ -61,6 +61,61 @@ test_that("Wilcoxon rank-sum tests report recoverable group medians", {
 })
 
 
+test_that("Wilcoxon rank-sum tests with formula and data report group medians", {
+  example <- data.frame(
+    score = c(1, 3, 5, NA, 10, 20, 30, 40),
+    group = rep(c("A", "B"), each = 4)
+  )
+  test <- wilcox.test(score ~ group, data = example)
+  out <- model_parameters(test)
+  expect_identical(out$Median_Group1, 3)
+  expect_identical(out$Median_Group2, 25)
+  expect_false("Median_Parameter1" %in% names(out))
+  expect_identical(out$W, unname(test$statistic))
+  expect_identical(out$p, test$p.value)
+
+  out <- model_parameters(wilcox.test(example$score ~ example$group))
+  expect_identical(out$Median_Group1, 3)
+  expect_identical(out$Median_Group2, 25)
+})
+
+
+test_that("Wilcoxon rank-sum tests with formula and without data report group medians", {
+  score <- c(1, 3, 5, 7, 10, 20, 30, 40)
+  group <- factor(rep(c("A", "B"), each = 4), levels = c("B", "A"))
+  out <- model_parameters(wilcox.test(score ~ group))
+  expect_identical(out$Median_Group1, 25)
+  expect_identical(out$Median_Group2, 4)
+})
+
+
+test_that("Wilcoxon formula medians are omitted for ambiguous or changed data", {
+  d1 <- data.frame(score = c(1, 3, 5, 7, 10, 20, 30, 40), group = rep(c("A", "B"), each = 4))
+  test <- wilcox.test(score ~ group, data = d1)
+  expect_identical(model_parameters(test)$Median_Group1, 4)
+
+  d2 <- d1
+  expect_false("Median_Group1" %in% names(model_parameters(test)))
+  rm(d2)
+
+  d1$score <- rev(d1$score)
+  expect_false("Median_Group1" %in% names(model_parameters(test)))
+})
+
+
+test_that("Wilcoxon vector input keeps Median_Parameter columns", {
+  x <- c(1, 3, 5)
+  y <- c(10, 20, 30, 40)
+  out <- model_parameters(wilcox.test(x, y))
+  expect_named(
+    out,
+    c("Parameter1", "Parameter2", "W", "p", "Method", "Median_Parameter1", "Median_Parameter2", "Alternative")
+  )
+  expect_identical(out$Median_Parameter1, 3)
+  expect_identical(out$Median_Parameter2, 25)
+})
+
+
 test_that("Wilcoxon medians are omitted when formula subsets cannot be recovered", {
   example <- data.frame(
     score = c(1, 3, 5, NA, 10, 20, 30, 40),
