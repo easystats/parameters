@@ -22,6 +22,15 @@
 
 ## Bug fixes
 
+* `dof_betwithin()` and `ci_method = "betwithin"` now follow the between-within
+  rule of SAS `PROC MIXED` (`DDFM=BETWITHIN`) for models with one grouping
+  factor. Terms that vary within clusters get `N - clusters - rank` degrees of
+  freedom, and all other terms, including the intercept, get `clusters - rank`.
+  Previously, only terms with a random slope were treated as within terms, and
+  models with a random slope of a factor returned the positions of the
+  coefficients (1, 2, 3, ...) instead of degrees of freedom. The results agree
+  with SAS for the Potthoff and Roy growth data (#192).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.

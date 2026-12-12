@@ -50,7 +50,7 @@ test_that("model_parameters.glmer ml1", {
 test_that("model_parameters.glmer betwithin", {
   params <- model_parameters(model, ci_method = "betwithin", effects = "fixed")
   expect_equal(params$SE, c(0.23009, 0.30433, 0.32476, 0.42632), tolerance = 1e-2)
-  expect_equal(params$df, c(822, 822, 822, 822), tolerance = 1e-2)
+  expect_equal(params$df, c(14, 38, 38, 38), tolerance = 1e-2)
 })
 
 set.seed(123)
@@ -76,7 +76,7 @@ test_that("model_parameters.glmer ml1", {
 test_that("model_parameters.glmer betwithin", {
   params <- model_parameters(model, ci_method = "betwithin", effects = "fixed")
   expect_equal(params$SE, c(0.66539, 0.36178, 0.36223, 0.45528, 0.2379), tolerance = 1e-2)
-  expect_equal(params$df, c(821, 821, 821, 821, 9), tolerance = 1e-2)
+  expect_equal(params$df, c(14, 37, 37, 37, 37), tolerance = 1e-2)
 })
 
 test_that("robust SE/VCOV, using FPC", {

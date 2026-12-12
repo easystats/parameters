@@ -88,7 +88,7 @@ p_value.default <- function(
 
   if (method %in% c("residual", "wald", "normal", "satterthwaite", "kenward", "kr")) {
     if (is.null(dof)) {
-      dof <- insight::get_df(x = model, type = method, verbose = FALSE)
+      dof <- .get_df_type(model, method)
     }
     return(.p_value_dof(
       model,
