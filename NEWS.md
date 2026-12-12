@@ -2,6 +2,10 @@
 
 ## Changes
 
+* The printed output of `model_parameters()` for `mediate` objects adds a note
+  whenever the proportion mediated or its interval is outside 0% to 100%
+  (easystats/bayestestR#690).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
