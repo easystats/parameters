@@ -31,7 +31,7 @@
     component,
     c(
       "all", "conditional", "zi", "zero_inflated", "dispersion", "precision",
-      "scale", "smooth_terms", "full", "marginal"
+      "scale", "smooth_terms", "full", "marginal", "delta"
     )
   )
 
