@@ -22,6 +22,14 @@
 
 ## Bug fixes
 
+* `model_parameters()` and `standard_error()` for *sdmTMB* models no longer print
+  the model summary or warn about duplicated `Component` columns. For delta
+  models, `model_parameters()` returns the parameters of both components in a
+  `Component` column and `standard_error()` returns the standard errors with
+  their component. This requires the development version of **insight**.
+  Before, `model_parameters()` dropped the second component. A `vcov` argument
+  now triggers the warning that it is not supported.
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
