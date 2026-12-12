@@ -818,10 +818,9 @@ test_that("standardize_parameters, delta method, lm equals fungible::seBeta()", 
   x <- as.matrix(mtcars[, c("hp", "wt", "qsec")])
   for (type in c("normal", "adf")) {
     estimator <- if (type == "normal") "Normal" else "ADF"
-    ref <- NULL
-    utils::capture.output(
-      ref <- fungible::seBeta(X = x, y = mtcars$mpg, estimator = estimator)
-    )
+    sink(nullfile())
+    ref <- fungible::seBeta(X = x, y = mtcars$mpg, estimator = estimator)
+    sink()
     out <- standardize_parameters(m, method = "basic", delta_method = type)
     expect_equal(
       unname(attr(out, "standard_error")[-1]),
