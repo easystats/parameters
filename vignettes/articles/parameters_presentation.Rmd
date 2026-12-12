@@ -1,0 +1,100 @@
+---
+title: "parameters: a powerful and lightweight alternative to broom to describe your models' coefficients"
+author: "easystats"
+date: "2019-09-10"
+---
+
+This post was first published on the easystats blog on 2019-09-10. Code and output show the package versions of that time; see the current documentation for today's syntax.
+
+![](parameters_presentation_files/logo.png)
+
+Okay, *“an alternative to broom”* might be a bit of an **overstatement** *(at least for now…)*
+
+But the [**`parameters`**](https://github.com/easystats/parameters) package, finally on CRAN, already has some cool features!
+
+## parameters
+
+[We](https://github.com/orgs/easystats/people) have recently decided to collaborate around the [**easystats project**](https://github.com/easystats), a set of packages designed to make your life *easier*. This project encompasses several packages, devoted for instance to [model internal access](https://github.com/easystats/insight), [Bayesian analysis](https://github.com/easystats/bayestestR), as well as [indices of model performance and quality](https://github.com/easystats/performance).
+
+[**`parameters'`**](https://github.com/easystats/parameters) primary goal is to provide utilities for processing the parameters of various statistical models. Beyond computing ***p*-values**, **CIs**, **Bayesian indices** and other measures for a wide variety of models, this package implements features like **standardization** or **bootstrapping** of parameters and models, **feature reduction** (feature extraction and variable selection) as well as conversion between indices of **effect size**.
+
+The main function of the package is `model_parameters()`, which allows you to extract the parameters and their characteristics from various models in a consistent way. It can be considered as a lightweight alternative to [`broom::tidy()`](https://github.com/tidymodels/broom), with some notable differences:
+
+- The names of the returned dataframe are **specific** to their content. For instance, the column containing the statistic is named following the statistic name, i.e., *t*, *z*, etc., instead of a generic name such as *statistic*.
+- It is able to compute or extract indices not available by default, such as ***p* values**, **CIs**, etc.
+- It includes **feature engineering** capabilities, including [**bootstrapping**](https://easystats.github.io/parameters/articles/bootstrapping.html) and [**standardization**](https://easystats.github.io/parameters/articles/standardization.html) of parameters.
+
+## Examples
+
+### ANOVAs
+
+```r
+df <- iris
+df$Sepal.Big <- ifelse(df$Sepal.Width >= 3, "Yes", "No")
+
+model <- aov(Sepal.Length ~ Sepal.Big, data = df)
+model_parameters(model, eta_squared = "partial")
+```
+
+```
+## Parameter | Sum_Squares |  df | Mean_Square |    F |     p | Eta2
+## -----------------------------------------------------------------
+## Sepal.Big |        1.10 |   1 |        1.10 | 1.61 | 0.207 | 0.01
+## Residuals |      101.07 | 148 |        0.68 |      |       |
+```
+
+### Mixed models
+
+```r
+library(lme4)
+
+model <- lmer(Sepal.Width ~ Petal.Length + Petal.Width + (1|Species), data = iris)
+model_parameters(model, standardize = "refit")
+```
+
+```
+## Parameter    | Coefficient |   SE |        95% CI |   t(145) |      p
+## ---------------------------------------------------------------------
+## (Intercept)  |    3.53e-13 | 1.51 | [-2.96, 2.96] | 2.33e-13 | > .999
+## Petal.Length |        0.59 | 0.26 | [ 0.08, 1.10] |     2.26 | 0.024 
+## Petal.Width  |        1.07 | 0.24 | [ 0.60, 1.53] |     4.49 | < .001
+```
+
+And you can also **directly plot the parameters** with the see package!
+
+```r
+library(see)
+
+lmer(Sepal.Width ~ Petal.Length * Petal.Width + (1|Species), data = iris) %>% 
+  model_parameters() %>% 
+  plot()
+```
+
+![](parameters_presentation_files/unnamed-chunk-7-1.png)
+
+### Bayesian models
+
+```r
+library(rstanarm)
+
+model <- stan_glm(mpg ~ wt + cyl, data = mtcars)
+model_parameters(model)
+```
+
+```
+## Parameter   | Median |         89% CI |     pd | % in ROPE |  Rhat |  ESS |                   Prior
+## ---------------------------------------------------------------------------------------------------
+## (Intercept) |  39.67 | [36.93, 42.68] |   100% |        0% | 0.999 | 4960 | Normal (20.09 +- 15.07)
+## wt          |  -3.19 | [-4.44, -1.92] | 99.98% |     0.10% | 1.002 | 2033 |  Normal (0.00 +- 15.40)
+## cyl         |  -1.51 | [-2.18, -0.84] | 99.98% |     1.77% | 1.002 | 2272 |   Normal (0.00 +- 8.44)
+```
+
+- **Check out** [**more examples and documentation here!**](https://easystats.github.io/parameters/)
+
+## Get Involved
+
+There is definitely room for improvement, and some new exciting features are already planned. Feel free to let us know how we could further improve this package!
+
+Note that *easystats* is a new project in active development, looking for contributors and supporters. Thus, do not hesitate to contact us if **you want to get involved :)**
+
+- **Check out our other blog posts** [***here***](https://easystats.github.io/blog/posts/)!

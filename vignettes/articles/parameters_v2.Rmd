@@ -1,0 +1,11 @@
+---
+title: "More models, more features: what's new in 'parameters' 0.2.0"
+author: "easystats"
+date: "2019-09-30"
+---
+
+This post was first published on the easystats blog on 2019-09-30. Code and output show the package versions of that time; see the current documentation for today's syntax.
+
+The post announces parameters 0.2.0 on CRAN. It presents model_parameters() as an alternative to broom::tidy(), lists the new documentation on parameters description, bootstrapping, standardization, selection and dimension reduction, and describes the extended model support and the separate printing of model components such as the zero-inflated part.
+
+The release history of the package is in the [NEWS](https://easystats.github.io/parameters/news/index.html).

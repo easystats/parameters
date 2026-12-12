@@ -1,0 +1,11 @@
+---
+title: "News from easystats: updated parameters and see packages."
+author: "easystats"
+date: "2019-11-25"
+---
+
+This post was first published on the easystats blog on 2019-11-25. Code and output show the package versions of that time; see the current documentation for today's syntax.
+
+The post announces updates to the parameters and see packages. It explains that see provides the plot() methods for functions from other easystats packages, and shows print() and plot() output of model_parameters() for a zero-inflated mixed model (glmmTMB), a Bayesian mixed model (brms), and a meta-analysis (metafor).
+
+The release history of the package is in the [NEWS](https://easystats.github.io/parameters/news/index.html).
