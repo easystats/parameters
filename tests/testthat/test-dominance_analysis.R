@@ -85,3 +85,47 @@ test_that("dominance_analysis$general_dominance with sets/all", {
 
   expect_equal(gnrl_domir2, gnrl_da2, tolerance = 1e-4)
 })
+
+test_that("dominance_analysis decomposes the R2 chosen by r2_type", {
+  DA_adjusted <- dominance_analysis(DA_test_model, r2_type = "R2_adjusted")
+
+  # general dominance statistics are the Shapley values of the adjusted R2
+  predictors <- c("vs", "cyl", "carb")
+  adj_r2 <- function(x) {
+    if (!length(x)) {
+      return(0)
+    }
+    summary(lm(reformulate(x, "mpg"), data = mtcars))$adj.r.squared
+  }
+  n_pred <- length(predictors)
+  shapley <- vapply(predictors, function(p) {
+    others <- setdiff(predictors, p)
+    subsets <- c(list(character(0)), unlist(
+      lapply(seq_along(others), function(k) utils::combn(others, k, simplify = FALSE)),
+      recursive = FALSE
+    ))
+    sum(vapply(subsets, function(s) {
+      k <- length(s)
+      factorial(k) * factorial(n_pred - k - 1) / factorial(n_pred) *
+        (adj_r2(c(s, p)) - adj_r2(s))
+    }, numeric(1)))
+  }, numeric(1))
+
+  general <- DA_adjusted$General
+  expect_equal(
+    general$General_Dominance[match(predictors, general$Parameter)],
+    unname(shapley),
+    tolerance = 1e-6
+  )
+  expect_equal(attr(DA_adjusted, "model_R2"), summary(DA_test_model)$adj.r.squared, tolerance = 1e-6)
+  expect_equal(sum(shapley), summary(DA_test_model)$adj.r.squared, tolerance = 1e-6)
+  expect_output(print(DA_adjusted), "Model R2 Value (R2_adjusted)", fixed = TRUE)
+
+  # the default is unchanged
+  expect_equal(
+    DA_performance$General$General_Dominance,
+    dominance_analysis(DA_test_model, r2_type = "R2")$General$General_Dominance,
+    tolerance = 1e-6
+  )
+  expect_error(dominance_analysis(DA_test_model, r2_type = "R2_Tjur"), "R2_adjusted", fixed = TRUE)
+})

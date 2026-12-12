@@ -35,6 +35,11 @@
 #' element from the model object submitted is used. If the model object does
 #' not have a `contrast` element the user can supply this named list.
 #'
+#' @param r2_type Name of the R2 value to decompose, one of
+#' `names(performance::r2(model))`. For example, `"R2_adjusted"` decomposes
+#' the adjusted R2 of a linear model. If `NULL` (default), the first value
+#' returned by `performance::r2()` is used.
+#'
 #' @param ...  Not used at current.
 #'
 #' @return Object of class `"parameters_da"`.
@@ -96,7 +101,8 @@
 #' or "is_hurdle" are not supported at current.
 #'
 #' When `performance::r2()` returns multiple values, only the first is used
-#' by default.
+#' by default. Use `r2_type` to decompose another value, such as the adjusted
+#' R2 of a linear model.
 #'
 #' @references
 #' - Azen, R., & Budescu, D. V. (2003). The dominance analysis approach
@@ -131,11 +137,15 @@
 #' )
 #'
 #' dominance_analysis(model_wt, quote_args = "weights")
+#'
+#' # Dominance Analysis of the adjusted R2 of a linear model
+#' model_lm <- lm(mpg ~ cyl + carb + am, data = mtcars)
+#' dominance_analysis(model_lm, r2_type = "R2_adjusted")
 #' @export
 dominance_analysis <- function(model, sets = NULL, all = NULL,
                                conditional = TRUE, complete = TRUE,
                                quote_args = NULL, contrasts = model$contrasts,
-                               ...) {
+                               r2_type = NULL, ...) {
   # Exit Conditions ----
   insight::check_if_installed("domir")
   insight::check_if_installed("performance")
@@ -161,6 +171,17 @@ dominance_analysis <- function(model, sets = NULL, all = NULL,
       paste0("`dominance_analysis()` does not yet support models of class `", class(model)[[1]], "`."),
       "You may be able to dominance analyze this model using the {.pkg domir} package."
     )
+  }
+
+  r2_names <- names(performance::r2(model))
+  if (is.null(r2_type)) {
+    r2_selected <- r2_names[1]
+  } else if (is.character(r2_type) && length(r2_type) == 1 && r2_type %in% r2_names) {
+    r2_selected <- r2_type
+  } else {
+    insight::format_error(paste0(
+      "`r2_type` must be one of ", toString(paste0("`", r2_names, "`")), "."
+    ))
   }
 
   if (length(insight::find_predictors(model, flatten = TRUE)) < 2) {
@@ -356,7 +377,7 @@ dominance_analysis <- function(model, sets = NULL, all = NULL,
 
   # Internal wrapper to ensure r2 values conform to domin ----
   .r2_wrap <- function(model, ...) {
-    list(fitstat = performance::r2(model, ...)[[1]])
+    list(fitstat = performance::r2(model, ...)[[r2_selected]])
   }
 
   # Finalize and implement DA
@@ -586,6 +607,7 @@ dominance_analysis <- function(model, sets = NULL, all = NULL,
 
   # add attributes and class
   attr(da_list, "model_R2") <- domir_res$Fit_Statistic_Overall
+  attr(da_list, "r2_type") <- r2_type
   attr(da_list$General, "table_title") <- "General Dominance Statistics"
   if (conditional) attr(da_list$Conditional, "table_title") <- "Conditional Dominance Statistics"
   if (complete) attr(da_list$Complete, "table_title") <- "Complete Dominance Designations"
@@ -604,7 +626,11 @@ print.parameters_da <- function(x, digits = 3, ...) {
   insight::print_color("# Dominance Analysis Results", "blue")
   cat("\n\n")
 
-  cat("Model R2 Value: ", sprintf("%.*f", digits, attr(x, "model_R2")), "\n\n")
+  r2_label <- "Model R2 Value: "
+  if (!is.null(attr(x, "r2_type"))) {
+    r2_label <- sprintf("Model R2 Value (%s): ", attr(x, "r2_type"))
+  }
+  cat(r2_label, sprintf("%.*f", digits, attr(x, "model_R2")), "\n\n")
 
   printed_x <- x
 
