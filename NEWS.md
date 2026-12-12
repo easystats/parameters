@@ -20,6 +20,13 @@
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
 
+* `model_parameters()` has exported methods for the classes `aareg`, `Arima`,
+  `clm`, `coxph`, `crr`, `drc`, `ergm`, `felm`, `garch`, `glmRob`, `ivreg`, `lm`,
+  `lm.beta`, `lmRob`, `lmrob`, `mlogit`, `nlrq`, `nls`, `plm`, `rlm`, `rq`,
+  `Sarlm`, `speedglm`, `speedlm`, `summary.lm`, `survreg` and `tobit`. They call
+  the default method, so the output is unchanged, and the classes appear in
+  `methods(model_parameters)` (#746).
+
 ## Bug fixes
 
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
