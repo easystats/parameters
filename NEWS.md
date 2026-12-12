@@ -42,6 +42,16 @@
   of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
   instead of `cyl [6]` (easystats/report#166).
 
+* `model_parameters()` for *emmeans* objects now adjusts confidence intervals
+  with the same method as the p-values, as `summary(x, infer = TRUE, adjust =
+  )` does. This also applies to an adjustment stored in the object, e.g. the
+  Tukey adjustment of `pairs()`. Methods for which *emmeans* has no
+  CI adjustment, such as `"holm"`, use its Bonferroni CIs. Before, only the
+  p-values were adjusted (#854).
+  With `by` groups, the CIs use the family of the p-values: all rows for the
+  methods of `stats::p.adjust()`, and each `by` group for `"tukey"`,
+  `"scheffe"`, `"sidak"` and `"mvt"`.
+
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
   SDs and correlations labeled as for *lme4*, e.g. `SD (Intercept: Subject)`.
