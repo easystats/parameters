@@ -29,3 +29,4 @@
 ^\.github$
 ^GEMINI\.md$
 ^LICENSE\.md$
+^vignettes/articles$

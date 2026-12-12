@@ -145,3 +145,11 @@ articles:
       - efa_cfa
       - parameters_selection
       - clustering
+
+  - title: From the easystats blog
+    navbar: ~
+    contents:
+      - articles/parameters_new_models
+      - articles/parameters_and_see_update
+      - articles/parameters_v2
+      - articles/parameters_presentation
