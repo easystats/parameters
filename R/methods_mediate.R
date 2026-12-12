@@ -23,6 +23,16 @@ model_parameters.mediate <- function(model, ci = 0.95, exponentiate = FALSE, ver
   params <- .add_model_parameters_attributes(params, model, ci, exponentiate, verbose = verbose, ...)
   class(params) <- c("parameters_model", "see_parameters_model", class(params))
 
+  # note if the proportion mediated or its interval is outside 0 to 1
+  prop <- params[startsWith(params$Parameter, "Prop. Mediated"), c("Estimate", "CI_low", "CI_high")]
+  if (any(unlist(prop) < 0 | unlist(prop) > 1, na.rm = TRUE)) {
+    attr(params, "footer_text") <- paste(
+      "The proportion mediated or its interval lies outside 0% to 100%.",
+      "This occurs when direct and indirect effects have opposite signs or when uncertainty is high.",
+      "The proportion mediated may not be meaningful."
+    )
+  }
+
   params
 }
 
