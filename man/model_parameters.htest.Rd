@@ -63,7 +63,8 @@ size. \code{"default"} computes the effect size that \code{effectsize::effectsiz
 returns by default for the test, e.g. Cohen's \emph{d} for \emph{t}-tests or
 Cramer's \emph{V} for chi-squared tests of independence. If the test has no
 default effect size or the effect size cannot be computed, \code{"default"}
-leaves the output unchanged without a message.}
+leaves the output unchanged without a message. Approximate effect sizes
+are labeled in the output and produce a warning when \code{verbose = TRUE}.}
 
 \item{verbose}{Toggle warnings and messages.}
 

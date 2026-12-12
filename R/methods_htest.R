@@ -13,7 +13,8 @@
 #'   returns by default for the test, e.g. Cohen's *d* for *t*-tests or
 #'   Cramer's *V* for chi-squared tests of independence. If the test has no
 #'   default effect size or the effect size cannot be computed, `"default"`
-#'   leaves the output unchanged without a message.
+#'   leaves the output unchanged without a message. Approximate effect sizes
+#'   are labeled in the output and produce a warning when `verbose = TRUE`.
 #' @param ci Level of confidence intervals for effect size statistic. Currently
 #'   only applies to objects from `chisq.test()` or `oneway.test()`.
 #' @inheritParams model_parameters.default
@@ -892,14 +893,15 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
   es <- tryCatch(
     {
       if (use_default) {
-        suppressWarnings(effectsize::effectsize(
+        default_es <- .catch_warnings(suppressMessages(effectsize::effectsize(
           model,
           type = NULL,
           ci = ci,
           alternative = alternative,
-          verbose = FALSE,
+          verbose = verbose,
           ...
-        ))
+        )))
+        default_es$out
       } else {
         effectsize::effectsize(
           model,
@@ -940,6 +942,11 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
       return(out)
     }
     es_type <- .htest_es_type_from_name(es_name)
+    if (verbose) {
+      for (condition in default_es$warnings) {
+        warning(condition)
+      }
+    }
   }
 
   effectsize_footer <- NULL
@@ -949,6 +956,10 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
       attr(es, "alternative", exact = TRUE),
       label = "One-sided effect-size CIs"
     )
+  }
+
+  if (use_default && isTRUE(attr(es, "approximate", exact = TRUE))) {
+    effectsize_footer <- paste(c(effectsize_footer, "Effect size is approximate."), collapse = " ")
   }
 
   ## TODO: check if effectsize prefixes are correct @mattansb

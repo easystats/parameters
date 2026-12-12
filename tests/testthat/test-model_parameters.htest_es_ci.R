@@ -67,16 +67,16 @@ test_that("effect-size footnotes preserve hypothesis-test alternatives", {
 test_that("es_type = 'default' reports the default effect size of htest objects", {
   skip_if_not_installed("effectsize")
   tab <- matrix(c(762, 484, 86, 327, 239, 150, 468, 477, 570), nrow = 3)
-  x <- mtcars$mpg[mtcars$vs == 0]
-  y <- mtcars$mpg[mtcars$vs == 1]
+  test <- t.test(mtcars$mpg[mtcars$vs == 0], mtcars$mpg[mtcars$vs == 1])
 
   # existing default output is unchanged
-  expect_false("Cohens_d" %in% names(model_parameters(t.test(x, y))))
+  expect_false("Cohens_d" %in% names(model_parameters(test)))
 
-  out <- model_parameters(t.test(x, y), es_type = "default")
+  out <- model_parameters(test, es_type = "default")
+  expect_true("Cohens_d" %in% names(out))
   expect_equal(
     out,
-    model_parameters(t.test(x, y), es_type = "cohens_d"),
+    model_parameters(test, es_type = "cohens_d"),
     ignore_attr = TRUE
   )
 
@@ -101,4 +101,32 @@ test_that("es_type = 'default' leaves tests without default effect size unchange
   expect_silent(model_parameters(m, es_type = "default"))
   out <- model_parameters(m, es_type = "default")
   expect_equal(out, model_parameters(m), ignore_attr = TRUE)
+})
+
+test_that("default effect size warns and labels approximations", {
+  skip_if_not_installed("effectsize")
+  test <- local({
+    htest_group_one <- mtcars$mpg[mtcars$vs == 0]
+    htest_group_two <- mtcars$mpg[mtcars$vs == 1]
+    t.test(htest_group_one, htest_group_two, alternative = "greater")
+  })
+
+  expect_warning(
+    {
+      named <- model_parameters(test, es_type = "cohens_d")
+    },
+    "approximate effect size"
+  )
+  expect_warning(
+    {
+      out <- model_parameters(test, es_type = "default")
+    },
+    "approximate effect size"
+  )
+  quiet <- expect_no_warning(model_parameters(test, es_type = "default", verbose = FALSE))
+  expect_identical(out[["d"]], named[["d"]])
+  expect_identical(out, quiet)
+  footer <- attr(out, "footer_text", exact = TRUE)
+  expect_match(footer, "One-sided effect-size CIs", fixed = TRUE)
+  expect_match(footer, "Effect size is approximate.", fixed = TRUE)
 })
