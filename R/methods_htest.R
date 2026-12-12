@@ -7,6 +7,14 @@
 #'   objects, the confidence level of the intervals is the `conf.level` that
 #'   was used in `TukeyHSD()`.
 #' @param bootstrap Should estimates be bootstrapped?
+#' @param es_type The effect size of interest, passed as `type` to
+#'   [`effectsize::effectsize()`]. The default, `NULL`, computes no effect
+#'   size. `"default"` computes the effect size that `effectsize::effectsize()`
+#'   returns by default for the test, e.g. Cohen's *d* for *t*-tests or
+#'   Cramer's *V* for chi-squared tests of independence. If the test has no
+#'   default effect size or the effect size cannot be computed, `"default"`
+#'   leaves the output unchanged without a message. Approximate effect sizes
+#'   are labeled in the output and produce a warning when `verbose = TRUE`.
 #' @param ci Level of confidence intervals for effect size statistic. Currently
 #'   only applies to objects from `chisq.test()` or `oneway.test()`.
 #' @inheritParams model_parameters.default
@@ -835,6 +843,29 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
 
 # ==== effectsizes =====
 
+# maps the name of an effect size column to the `es_type` that
+# `.add_effectsize_htest()` uses for the prefix of the CI columns
+.htest_es_type_from_name <- function(es_name) {
+  switch(
+    es_name,
+    Cohens_g = "cohens_g",
+    Cramers_v = ,
+    Cramers_v_adjusted = "cramers_v",
+    phi = ,
+    phi_adjusted = "phi",
+    Cohens_d = "cohens_d",
+    Hedges_g = "hedges_g",
+    r_rank_biserial = ,
+    rank_biserial = "rank_biserial",
+    rank_epsilon_squared = "rank_epsilon_squared",
+    Kendalls_W = "kendalls_w",
+    Omega2 = "omega",
+    Eta2 = "eta",
+    Epsilon2 = "epsilon",
+    es_name
+  )
+}
+
 .add_effectsize_htest <- function(
   model,
   out,
@@ -855,20 +886,35 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     return(out)
   }
 
+  # `es_type = "default"` uses the default effect size of the test
+  use_default <- identical(es_type, "default")
+
   # Try to extract effectsize using the effectsize package
   es <- tryCatch(
     {
-      effectsize::effectsize(
-        model,
-        type = es_type,
-        ci = ci,
-        alternative = alternative,
-        verbose = verbose,
-        ...
-      )
+      if (use_default) {
+        default_es <- .catch_warnings(suppressMessages(effectsize::effectsize(
+          model,
+          type = NULL,
+          ci = ci,
+          alternative = alternative,
+          verbose = verbose,
+          ...
+        )))
+        default_es$out
+      } else {
+        effectsize::effectsize(
+          model,
+          type = es_type,
+          ci = ci,
+          alternative = alternative,
+          verbose = verbose,
+          ...
+        )
+      }
     },
     error = function(e) {
-      if (verbose) {
+      if (verbose && !use_default) {
         msg <- c(
           paste0(
             "Could not compute effectsize ",
@@ -888,6 +934,21 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     return(out)
   }
 
+  # For the default effect size, find the name of the effect size column.
+  # Tests without default effect size return a table of test parameters.
+  if (use_default) {
+    es_name <- effectsize::get_effectsize_name(colnames(es))
+    if (!inherits(es, "effectsize_table") || length(es_name) != 1L) {
+      return(out)
+    }
+    es_type <- .htest_es_type_from_name(es_name)
+    if (verbose) {
+      for (condition in default_es$warnings) {
+        warning(condition)
+      }
+    }
+  }
+
   effectsize_footer <- NULL
   if (inherits(es, "effectsize_table")) {
     effectsize_footer <- .anova_alternative(
@@ -895,6 +956,10 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
       attr(es, "alternative", exact = TRUE),
       label = "One-sided effect-size CIs"
     )
+  }
+
+  if (use_default && isTRUE(attr(es, "approximate", exact = TRUE))) {
+    effectsize_footer <- paste(c(effectsize_footer, "Effect size is approximate."), collapse = " ")
   }
 
   ## TODO: check if effectsize prefixes are correct @mattansb
@@ -914,6 +979,11 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     eta = "Eta2_",
     epsilon = "Epsilon2_"
   )
+
+  # Effect sizes without a known prefix use their own name
+  if (is.null(prefix)) {
+    prefix <- if (use_default) paste0(es_name, "_") else ""
+  }
 
   # Rename CI columns from the effectsize package to include the prefix
   es$CI <- NULL

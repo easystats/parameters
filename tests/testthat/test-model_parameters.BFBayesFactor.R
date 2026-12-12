@@ -186,3 +186,33 @@ test_that("model_parameters.BFBayesFactor, with effectsize", {
   )
   expect_identical(dim(df_t_es), c(1L, 14L))
 })
+
+
+test_that("model_parameters.BFBayesFactor, es_type = 'default'", {
+  skip_if_not_installed("BayesFactor")
+  skip_if_not_installed("effectsize")
+  skip_on_cran()
+  set.seed(123)
+  x <- mtcars$mpg[mtcars$vs == 0]
+  y <- mtcars$mpg[mtcars$vs == 1]
+  model <- BayesFactor::ttestBF(x, y)
+  expect_false("Cohens_d" %in% names(model_parameters(model)))
+  out <- model_parameters(model, es_type = "default")
+  expect_true(all(c("Cohens_d", "d_CI_low", "d_CI_high") %in% names(out)))
+
+  data(raceDolls, package = "BayesFactor")
+  model <- BayesFactor::contingencyTableBF(
+    raceDolls,
+    sampleType = "indepMulti",
+    fixedMargin = "cols"
+  )
+  expect_false("Cramers_v_adjusted" %in% names(suppressWarnings(model_parameters(model))))
+  out <- suppressWarnings(model_parameters(model, es_type = "default"))
+  expect_true(all(c("Cramers_v_adjusted", "Cramers_CI_low") %in% names(out)))
+
+  model <- BayesFactor::correlationBF(x[1:10], y[1:10])
+  expect_identical(
+    model_parameters(model, es_type = "default")$Parameter,
+    model_parameters(model)$Parameter
+  )
+})
