@@ -138,6 +138,11 @@ articles:
       - model_parameters_formatting
       - model_parameters_print
 
+  - title: Extending parameters
+    navbar: ~
+    contents:
+      - parameters_api
+
   - title: Dimension Reduction and Clustering
     navbar: ~
     contents:

@@ -20,6 +20,10 @@
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
 
+* New article "Adding Support for a New Model Class" lists the methods a new model
+  class needs so that `model_parameters()` works through its default method, and
+  the generics for special cases (easystats/easystats#73).
+
 ## Bug fixes
 
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*

@@ -1,0 +1,252 @@
+---
+title: "Adding Support for a New Model Class"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+    fig_width: 10.08
+    fig_height: 6
+tags: [r, parameters, extension, S3, API]
+vignette: >
+  %\VignetteIndexEntry{Adding Support for a New Model Class}
+  \usepackage[utf8]{inputenc}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  comment = "#>"
+)
+options(digits = 3)
+```
+
+This article lists the methods a package needs to provide so that `model_parameters()` works for a new model class through its default method, `model_parameters.default()`. It also lists the _parameters_ generics a package can add for special cases. The list was derived from the source of `model_parameters.default()` and the functions it calls, and every step below runs on a toy model class.
+
+The _insight_ package documents the general requirements for new model classes in the vignette [Adding support for new model classes](https://easystats.github.io/insight/articles/newmodels.html). This article does not repeat that list. It shows which of those methods `model_parameters()` calls, and what happens when one is missing.
+
+```{r}
+library(parameters)
+```
+
+## How the default method builds the table
+
+`model_parameters.default()` validates the input and calls the internal function `.extract_parameters_generic()`. That function builds the table from the following calls.
+
+| Column | Function called | Method that must exist for a new class |
+|:-------|:----------------|:----------------------------------------|
+| Parameter, Coefficient | `insight::get_parameters()` | None if `stats::coef()` works for the class, else `get_parameters.<class>()` |
+| t, z, Chi2, ... | `insight::get_statistic()` | `get_statistic.<class>()` |
+| name of the statistic | `insight::find_statistic()` | `find_statistic.<class>()` |
+| SE | `parameters::standard_error()` | None if `insight::get_varcov()` works, else `standard_error.<class>()` |
+| CI_low, CI_high | `parameters::ci()` | None, calls `standard_error()` and `insight::get_df()` |
+| p | `parameters::p_value()` | None, calls `insight::get_statistic()` and `insight::get_df()` |
+| df_error | `insight::get_df()` | None if `stats::df.residual()` works, else `get_df.<class>()` |
+
+`insight::get_varcov()` falls back to `stats::vcov()`. A class that has a `vcov()` method therefore needs no `get_varcov()` method. `insight::get_df()` falls back to `stats::df.residual()`, and `insight::get_parameters()` falls back to `stats::coef()`. The default methods of `stats::coef()` and `stats::df.residual()` read the list elements `coefficients` and `df.residual`.
+
+The required methods are therefore:
+
+- `insight::find_statistic()`
+- `insight::get_statistic()`
+- `insight::get_varcov()` (or `stats::vcov()`)
+
+The following methods are needed when the class does not provide the fallbacks listed above:
+
+- `insight::get_parameters()` (or `stats::coef()`)
+- `insight::get_df()` (or `stats::df.residual()`)
+
+## A toy model class
+
+The toy class `toy` stores the coefficients, the covariance matrix, the residual degrees of freedom, the formula and the data of an ordinary least squares fit. It has no methods.
+
+```{r}
+fit_toy <- function(formula, data) {
+  X <- model.matrix(formula, data)
+  y <- model.response(model.frame(formula, data))
+  b <- drop(solve(crossprod(X), crossprod(X, y)))
+  df <- nrow(X) - ncol(X)
+  s2 <- sum((y - X %*% b)^2) / df
+  structure(
+    list(
+      coefficients = b,
+      vcov = s2 * solve(crossprod(X)),
+      df.residual = df,
+      formula = formula,
+      data = data
+    ),
+    class = "toy"
+  )
+}
+
+m <- fit_toy(mpg ~ wt + hp, mtcars)
+```
+
+Without methods, `model_parameters()` fails and `ci()` returns `NULL`, because _insight_ does not know the class.
+
+```{r error=TRUE}
+model_parameters(m)
+
+ci(m)
+```
+
+## Adding the required methods
+
+`find_statistic()` returns the type of test statistic. `insight::find_statistic.default()` stops for classes that _insight_ does not know, so this method is mandatory. It is not sufficient: `standard_error()` and `ci()` still return `NULL` with a warning, and `model_parameters()` still fails.
+
+```{r warning=TRUE}
+find_statistic.toy <- function(x, ...) "t-statistic"
+
+standard_error(m)
+
+model_parameters(m)
+```
+
+`get_varcov()` supplies the covariance matrix, from which `standard_error()` and `ci()` compute standard errors and intervals. Alternatively, define `vcov.toy()`.
+
+```{r}
+get_varcov.toy <- function(x, ...) x$vcov
+
+standard_error(m)
+
+ci(m)
+```
+
+`p_value()` and `model_parameters()` still fail, because `get_statistic.default()` reads `coef(summary(x))`, which does not exist for the toy class.
+
+```{r error=TRUE}
+p_value(m)
+```
+
+`get_statistic()` returns a data frame with the columns `Parameter` and `Statistic`, and the attribute `statistic` with the same value as `find_statistic()`.
+
+```{r}
+get_statistic.toy <- function(x, ...) {
+  out <- data.frame(
+    Parameter = names(x$coefficients),
+    Statistic = x$coefficients / sqrt(diag(x$vcov)),
+    row.names = NULL
+  )
+  attr(out, "statistic") <- insight::find_statistic(x)
+  out
+}
+
+p_value(m)
+
+model_parameters(m)
+```
+
+Three methods are enough. The table is identical to the one for the equivalent `lm()` fit.
+
+```{r}
+model_parameters(lm(mpg ~ wt + hp, data = mtcars))
+```
+
+## Methods for further arguments
+
+The three methods above do not cover all arguments of `model_parameters()`. Each of the following arguments calls additional functions.
+
+| Argument | Additional requirement | Source |
+|:---------|:-----------------------|:-------|
+| `exponentiate` | `insight::model_info()` | `.exponentiate_parameters()` |
+| `include_info` | `insight::model_info()` and the model performance methods of _performance_, if available; missing pieces are omitted | `.add_model_parameters_attributes()` |
+| `bootstrap` | `insight::get_data()` and a `stats::update()` method that accepts `data` | `bootstrap_model.default()` |
+| `standardize` | methods used by `standardize_parameters()`, for example `terms()` | `standardize_parameters()` |
+
+The next chunks use `exponentiate`. `exponentiate = TRUE` fails without `model_info()`.
+
+```{r error=TRUE}
+model_parameters(m, exponentiate = TRUE)
+```
+
+`model_info()` returns a list with logical elements such as `is_linear` and `is_logit`. A real class builds this list from its own family and link. The toy class reuses the information of the equivalent `lm()`. Exponentiated coefficients of a linear model have no meaning here. The chunk only shows that the call runs.
+
+```{r}
+model_info.toy <- function(x, ...) {
+  insight::model_info(lm(x$formula, data = x$data))
+}
+
+model_parameters(m, exponentiate = TRUE)
+```
+
+The toy class fails for `standardize = "basic"` with the error `no terms component nor attribute`, and for `bootstrap = TRUE` without `get_data()`. These two rows were not completed for the toy class.
+
+## Adding parameters generics for special cases
+
+The default methods cover the case where standard errors, test statistics and degrees of freedom follow from the covariance matrix. A package adds methods for the _parameters_ generics when this does not hold. The generics are:
+
+- `standard_error()`, defined in _parameters_
+- `p_value()`, defined in _parameters_
+- `ci()`, defined in _bayestestR_ and re-exported by _parameters_
+- `model_parameters()`, defined in _parameters_
+
+`degrees_of_freedom()` and its alias `dof()` are not generics. Both call `insight::get_df()`, so degrees of freedom are customized with a `get_df()` method.
+
+The return value of each method is a data frame with the following columns, and an optional `Component`, `Effects` or `Response` column for models with several parameter types.
+
+| Function | Columns |
+|:---------|:--------|
+| `standard_error()` | `Parameter`, `SE` |
+| `p_value()` | `Parameter`, `p` |
+| `ci()` | `Parameter`, `CI`, `CI_low`, `CI_high` |
+
+`model_parameters.default()` calls these generics, so a method for the new class is used without a `model_parameters()` method. The following subclass `toy_hc` has heteroscedasticity-consistent (HC0) standard errors. The method for `standard_error()` replaces the default, and `ci()` uses it. The method for `get_statistic()` keeps the test statistic consistent with the new standard errors.
+
+```{r}
+fit_toy_hc <- function(formula, data) {
+  out <- fit_toy(formula, data)
+  X <- model.matrix(formula, data)
+  e <- model.response(model.frame(formula, data)) - X %*% out$coefficients
+  bread <- solve(crossprod(X))
+  out$vcov_hc <- bread %*% crossprod(X * drop(e)) %*% bread
+  class(out) <- c("toy_hc", "toy")
+  out
+}
+
+standard_error.toy_hc <- function(model, ...) {
+  data.frame(
+    Parameter = names(model$coefficients),
+    SE = sqrt(diag(model$vcov_hc)),
+    row.names = NULL
+  )
+}
+
+get_statistic.toy_hc <- function(x, ...) {
+  out <- data.frame(
+    Parameter = names(x$coefficients),
+    Statistic = x$coefficients / standard_error(x)$SE,
+    row.names = NULL
+  )
+  attr(out, "statistic") <- "t-statistic"
+  out
+}
+
+m_hc <- fit_toy_hc(mpg ~ wt + hp, mtcars)
+model_parameters(m_hc)
+```
+
+The reference is `sandwich::vcovHC()` with `type = "HC0"` on the equivalent `lm()` fit.
+
+```{r eval=requireNamespace("sandwich", quietly = TRUE)}
+sqrt(diag(sandwich::vcovHC(lm(mpg ~ wt + hp, data = mtcars), type = "HC0")))
+
+standard_error(m_hc)$SE
+```
+
+## Registering the methods in a package
+
+A package registers its methods in the `NAMESPACE`. With _roxygen2_, a tag above each method does this. The tag names the package that owns the generic.
+
+```r
+#' @exportS3Method insight::find_statistic
+find_statistic.toy <- function(x, ...) "t-statistic"
+```
+
+Use `insight::` for `find_statistic`, `get_statistic`, `get_varcov`, `get_parameters`, `get_df` and `model_info`, `parameters::` for `standard_error`, `p_value` and `model_parameters`, and `bayestestR::` for `ci`.
+
+If the class needs more than a few special cases, or the output has components that the default table cannot represent, add a `model_parameters.<class>()` method instead. The article [Support Functions for Model Extensions](https://easystats.github.io/effectsize/articles/effectsize_API.html) describes the equivalent steps for _effectsize_.

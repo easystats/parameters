@@ -263,6 +263,7 @@ errored
 et
 exponentiate
 exponentiating
+fallbacks
 fastICA
 fixest
 gam
@@ -358,6 +359,7 @@ rmarkdown
 rmsb
 robustlmm
 rownumbers
+roxygen
 rstanarm
 sampleSelection
 sdy
