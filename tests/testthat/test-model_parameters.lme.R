@@ -29,3 +29,28 @@ test_that("model_parameters.lme", {
     )
   )
 })
+
+test_that("model_parameters.lme, random effect correlation and group-level estimates", {
+  # correlation of random effects is not rounded
+  params <- model_parameters(model, effects = "random")
+  expect_equal(
+    params$Coefficient[params$Parameter == "Cor (Intercept~Days)"],
+    stats::cov2cor(nlme::getVarCov(model))[2, 1],
+    tolerance = 1e-6,
+    ignore_attr = TRUE
+  )
+
+  # group-level estimates, without standard errors
+  params <- model_parameters(model, effects = "random", group_level = TRUE)
+  re <- nlme::ranef(model)
+  expect_identical(nrow(params), 36L)
+  expect_identical(params$Parameter, rep(c("(Intercept)", "Days"), each = 18))
+  expect_identical(params$Level, rep(rownames(re), 2))
+  expect_equal(params$Coefficient, c(re[["(Intercept)"]], re$Days), tolerance = 1e-8, ignore_attr = TRUE)
+  expect_true(all(is.na(params$SE)))
+
+  # nested grouping factors
+  m_nested <- nlme::lme(distance ~ age, random = ~ 1 | Sex / Subject, data = nlme::Orthodont)
+  params <- model_parameters(m_nested, effects = "random", group_level = TRUE)
+  expect_identical(as.vector(table(params$Group)[c("Sex", "Subject")]), c(2L, 27L))
+})
