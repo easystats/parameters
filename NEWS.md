@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).
@@ -24,6 +26,11 @@
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
   Internal calls no longer show the hint.
+
+* `model_parameters()` returns a `Response` column for **brms** models with
+  `categorical()` or `multinomial()` family, and `print()` groups the table by
+  response level. This requires the corresponding change in **insight**
+  (#1277).
 
 * `standardize_parameters()` and `standardize_info()` no longer fail with "missing value where TRUE/FALSE needed" for models with terms of unknown type, e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns the standardized coefficients. Methods `"smart"` and `"posthoc"` cannot assume a standard deviation for non-binary terms of unknown type and return `NA` with a warning.
 
