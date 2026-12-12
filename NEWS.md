@@ -22,6 +22,11 @@
 
 ## Bug fixes
 
+* `equivalence_test()` computed the `SGPV` for `rule = "classic"` and
+  `rule = "cet"` with the 95% critical value for the 90% interval, which
+  overstated the `SGPV`. The `SGPV` now uses the level of the interval that is
+  reported and no longer depends on `rule` (#849).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
