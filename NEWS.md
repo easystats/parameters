@@ -37,6 +37,12 @@
   count models with non-log links, such as `poisson("sqrt")`. These models now
   use the generic label "Coefficient".
 
+* `model_parameters()` for `mira` objects no longer fails with "formal argument
+  matched by multiple actual arguments" when `bootstrap`, `iterations`,
+  `merge_by`, or `standardize` is passed. This fixes `sjPlot::tab_model()` for
+  `mira` objects (strengejacke/sjPlot#811). `bootstrap = TRUE` gives a message,
+  because bootstrapping is not available for pooled models.
+
 * `format_parameters()` and `model_parameters()` cleaned only the first
   `as.factor()`, `factor()` or similar term in a parameter name. Interactions
   of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`

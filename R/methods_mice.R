@@ -162,20 +162,33 @@ model_parameters.mira <- function(model,
   insight::check_if_installed("mice")
   micemodel <- suppressWarnings(mice::pool(model))
 
-  out <- .model_parameters_generic(
-    model = micemodel,
-    ci = ci,
-    bootstrap = FALSE,
-    iterations = 10,
-    merge_by = "Parameter",
-    standardize = NULL,
-    exponentiate = exponentiate,
-    p_adjust = p_adjust,
-    keep_parameters = keep,
-    drop_parameters = drop,
-    verbose = verbose,
-    ...
+  # these arguments are set below, so they must not be passed again via `...`
+  dot_args <- list(...)
+  if (isTRUE(dot_args[["bootstrap"]]) && verbose) {
+    insight::format_alert(
+      "Bootstrapping is not available for pooled `mira` models. `bootstrap` is ignored."
+    )
+  }
+  fixed_args <- c("bootstrap", "iterations", "merge_by", "standardize")
+  dot_args[names(dot_args) %in% fixed_args] <- NULL
+
+  fun_args <- c(
+    list(
+      model = micemodel,
+      ci = ci,
+      bootstrap = FALSE,
+      iterations = 10,
+      merge_by = "Parameter",
+      standardize = NULL,
+      exponentiate = exponentiate,
+      p_adjust = p_adjust,
+      keep_parameters = keep,
+      drop_parameters = drop,
+      verbose = verbose
+    ),
+    dot_args
   )
+  out <- do.call(".model_parameters_generic", fun_args)
 
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(model))
   out
