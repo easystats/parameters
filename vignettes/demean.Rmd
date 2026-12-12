@@ -381,6 +381,9 @@ d <- datawizard::demean(d, c("x", "y"), by = "grp")
 Let's look at the raw data...
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Scatter plot of simulated typing errors against typing speed, with grey
+#|   points and no fitted line.
 ggplot(d, aes(x, y)) +
   geom_point(colour = "#555555", size = 2.5, alpha = 0.5) +
   labs(x = "Typing Speed", y = "Typing Errors", colour = "Type Experience")
@@ -392,6 +395,9 @@ We can now assume a (linear) relationship between typing errors and typing
 speed.
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Scatter plot of typing errors against typing speed with a single grey
+#|   linear regression line fitted to all points, which slopes downward.
 ggplot(d, aes(x, y)) +
   geom_point(colour = "#555555", size = 2.5, alpha = 0.5) +
   geom_smooth(method = "lm", se = FALSE, colour = "#555555") +
@@ -410,6 +416,10 @@ However, we have ignored the clustered structure in our data, in this example
 due to repeated measurements.
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Scatter plot of typing errors against typing speed with points colored
+#|   by typing experience group and one overall linear fit. Each group forms
+#|   a separate cluster of points.
 ggplot(d, aes(x, y)) +
   geom_point(mapping = aes(colour = grp), size = 2.5, alpha = 0.5) +
   geom_smooth(method = "lm", se = FALSE, colour = "#555555") +
@@ -436,6 +446,10 @@ fe_pred$y <- predict(fe_model, newdata = fe_pred)
 ```
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Scatter plot of typing errors against typing speed with points colored
+#|   by group and one line per group from the fixed effects model. The lines
+#|   are parallel and slope upward.
 ggplot(d, aes(x, y)) +
   geom_line(data = fe_pred, aes(colour = grp)) +
   ## geom_smooth(mapping = aes(colour = grp), method = "lm", se = FALSE) +
@@ -461,6 +475,10 @@ a "weighted average" of the within- and between-effects, let us look at the
 between-effect now.
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Scatter plot of typing errors against typing speed with points colored
+#|   by group and a grey line fitted to the group means, which slopes steeply
+#|   downward.
 ggplot(d, aes(x, y)) +
   geom_point(mapping = aes(colour = grp), size = 2.2, alpha = 0.6) +
   geom_smooth(mapping = aes(x = x_between, y = y_between), method = "lm", se = FALSE, colour = "#444444") +
@@ -488,6 +506,10 @@ ri_pred$y <- predict(object = m4, newdata = fe_pred)
 ```
 
 ```{r echo=FALSE}
+#| fig.alt: >-
+#|   Scatter plot of typing errors against typing speed with points colored
+#|   by group, one upward within-group line per group from the mixed model
+#|   and a grey between-group line sloping downward.
 ggplot(d, aes(x, y)) +
   ## geom_smooth(mapping = aes(colour = grp), method = "lm", se = FALSE) +
   geom_line(data = ri_pred, aes(colour = grp)) +
@@ -519,6 +541,11 @@ model_parameters(m5) |> display(format = "tt", by = "Component")
 ```
 
 ```{r crewb-fit, echo = FALSE}
+#| fig.alt: >-
+#|   Same scatter plot as before with within-group lines from the random-
+#|   slope model as solid lines and the random-intercept model as dashed
+#|   lines, plus the grey between-group line. The solid lines are slightly
+#|   non-parallel.
 crewb_pred <- fe_pred ## same setup as FE predictions
 crewb_pred$y <- predict(object = m5, newdata = crewb_pred)
 ggplot(d, aes(x, y)) +
