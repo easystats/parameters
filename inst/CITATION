@@ -1,3 +1,5 @@
+citation(auto = meta)
+
 bibentry(
   bibtype = "article",
 	title = "Extracting, Computing and Exploring the Parameters of Statistical Models using {R}.",
