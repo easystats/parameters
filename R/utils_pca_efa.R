@@ -195,6 +195,10 @@ predict.parameters_efa <- function(
     }
     out <- as.matrix(newdata) %*% as.matrix(attri$model$loadings)
     out <- stats::setNames(as.data.frame(out), paste0("Component", seq_len(ncol(out))))
+  } else if (inherits(attri$model, "scpca")) {
+    insight::format_error(
+      "Scores for `newdata` are not available for `scPCA` objects, because the object does not store the centers and scales of the variables." # nolint
+    )
   } else if (inherits(attri$model, c("psych", "fa", "principal"))) {
     out <- as.data.frame(stats::predict(
       attri$model,
@@ -442,8 +446,13 @@ print.parameters_omega_summary <- function(x, ...) {
   if (is.null(attributes(x)$type)) {
     footer <- NULL
   } else {
+    footer_fun <- if (identical(attributes(x)$type, "scpca")) {
+      .text_scpca_footer
+    } else {
+      .text_components_variance
+    }
     footer <- c(
-      .text_components_variance(
+      footer_fun(
         x,
         sep = ifelse(format %in% c("markdown", "html"), "", "\n")
       ),

@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `model_parameters()` supports sparse contrastive PCA objects from the **scPCA**
+  package. It returns the loadings in the same format as for other PCA methods
+  and stores the contrast parameter and penalty in attributes (#213).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes

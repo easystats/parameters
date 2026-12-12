@@ -1,6 +1,6 @@
 #' Parameters from PCA, FA, CFA, SEM
 #'
-#' Format structural models from the **psych** or **FactoMineR** packages. There
+#' Format structural models from the **psych**, **FactoMineR** or **scPCA** packages. There
 #' is a `summary()` method for the returned output from `model_parameters()`, to
 #' show further information. See 'Examples'.
 #'
@@ -80,7 +80,22 @@
 #' }
 #'
 #'
-#' # lavaan -------------------------------------
+#' # Sparse contrastive PCA (scPCA) ---------
+#' \donttest{
+#' if (requireNamespace("scPCA", quietly = TRUE)) {
+#'   data("toy_df", package = "scPCA")
+#'   data("background_df", package = "scPCA")
+#'   set.seed(1)
+#'   fit <- scPCA::scPCA(
+#'     as.matrix(toy_df[, 1:10]),
+#'     as.matrix(background_df[, 1:10]),
+#'     n_centers = 2, contrasts = c(1, 10), penalties = 0.1, n_eigen = 2
+#'   )
+#'   model_parameters(fit)
+#' }
+#' }
+#'
+#' #' # lavaan -------------------------------------
 #' # Confirmatory Factor Analysis (CFA) ---------
 #'
 #' data(HolzingerSwineford1939, package = "lavaan")
