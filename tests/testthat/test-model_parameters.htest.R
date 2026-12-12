@@ -44,7 +44,8 @@ test_that("model_parameters.htest", {
   tt <- t.test(iris$Sepal.Width, mu = 1)
   expect_equal(params$CI_low, tt$conf.int[1] - 1, tolerance = 1e-8)
   expect_equal(params$CI_high, tt$conf.int[2] - 1, tolerance = 1e-8)
-  expect_true(params$CI_low < params$Difference && params$Difference < params$CI_high)
+  expect_lt(params$CI_low, params$Difference)
+  expect_lt(params$Difference, params$CI_high)
 })
 
 test_that("Wilcoxon rank-sum tests report recoverable group medians", {
