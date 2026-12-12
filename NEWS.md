@@ -2,6 +2,9 @@
 
 ## Changes
 
+* New article "Moving from broom.mixed to parameters" maps common *broom.mixed*
+  calls to *parameters* and lists features that *parameters* lacks (#1095).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
