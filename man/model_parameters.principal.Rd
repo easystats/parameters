@@ -184,7 +184,7 @@ if (requireNamespace("scPCA", quietly = TRUE)) {
 }
 }
 
-#' # lavaan -------------------------------------
+# lavaan -------------------------------------
 # Confirmatory Factor Analysis (CFA) ---------
 
 data(HolzingerSwineford1939, package = "lavaan")

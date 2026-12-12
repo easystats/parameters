@@ -55,6 +55,8 @@ model_parameters.scpca <- function(model,
 
   loadings$Complexity <- (apply(loadings[, loading_cols, drop = FALSE], 1, function(x) sum(x^2)))^2 /
     apply(loadings[, loading_cols, drop = FALSE], 1, function(x) sum(x^4))
+  # complexity is undefined for variables with zero loadings on all components
+  loadings$Complexity[is.nan(loadings$Complexity)] <- NA
 
   # Add attributes
   names(scores) <- components

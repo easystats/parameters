@@ -29,6 +29,12 @@ test_that("model_parameters.scpca", {
   expect_equal(sum(s$Variance_Proportion), 1, tolerance = 1e-8)
   expect_s3_class(summary(out), "parameters_pca_summary")
 
+  # complexity is NA for variables with zero loadings on all components
+  zero_rows <- rowSums(abs(fit$rotation)) == 0
+  expect_true(any(zero_rows))
+  expect_true(all(is.na(out$Complexity[zero_rows])))
+  expect_false(anyNA(out$Complexity[!zero_rows]))
+
   # predict
   expect_equal(as.matrix(predict(out)), unname(fit$x), ignore_attr = TRUE)
   expect_error(predict(out, newdata = toy_df[, 1:10]), regex = "newdata")
