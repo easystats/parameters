@@ -3,7 +3,6 @@
 ^\.Rproj\.user$
 ^\.travis.yml
 ^\_pkgdown.yml
-^LICENSE
 ^docs/.
 ^README.Rmd
 ^air.toml
@@ -29,3 +28,4 @@
 ^CRAN-SUBMISSION$
 ^\.github$
 ^GEMINI\.md$
+^LICENSE\.md$

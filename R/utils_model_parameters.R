@@ -536,6 +536,16 @@
     params$Group <- .safe(gsub("(.*): (.*)", "\\2", clean_params$Group))
   }
 
+  # add Response variable for categorical and multinomial models (#1277), so
+  # coefficients can be assigned to their response level
+  if (
+    !"Response" %in% colnames(params) &&
+      !is.null(clean_params$Response) &&
+      !all(is.na(clean_params$Response))
+  ) {
+    params$Response <- clean_params$Response[match(params$Parameter, clean_params$Parameter)]
+  }
+
   attr(params, "cleaned_parameters") <- named_clean_params
   attr(params, "pretty_names") <- named_clean_params
 
