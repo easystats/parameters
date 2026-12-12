@@ -68,6 +68,10 @@ As an example in the tutorial below, we will use the **iris** dataset, for which
 
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris observations on the first two principal
+#|   components, colored by Species. Setosa is clearly separated while
+#|   versicolor and virginica partly overlap.
 library(ggplot2)
 library(parameters)
 library(see)
@@ -102,6 +106,10 @@ Because there is no clearly better method, we have implemented in *easystats* a 
 
 
 ```{r}
+#| fig.alt: >-
+#|   Bar chart of the percentage of methods that suggest each number of
+#|   clusters from 1 to 10. Two clusters is the most frequent choice,
+#|   followed by three, and the bar for two is highlighted.
 n <- n_clusters(data, package = c("easystats", "NbClust", "mclust"))
 n
 plot(n)
@@ -129,6 +137,9 @@ Note that we can also visualize the **centers** (i.e., the "average" of each var
 
 
 ```{r}
+#| fig.alt: >-
+#|   Bar chart of the cluster centers from k-means, showing the standardized
+#|   mean of each of the four iris variables for each of three clusters.
 plot(summary(rez_kmeans)) # Visualize cluster centers
 ```
 
@@ -145,6 +156,10 @@ predict(rez_kmeans) # Get clusters
 Hierarchical clustering is also a common clustering algorithm, available in base R through the `hclust()` function. This method is a bit different in the sense that is does not straight up return clusters. Instead, in creates a hierarchical structure (a *dendrogram*), a tree from which we can *cut* branches to get a given number of clusters. Note that this "tree" cutting can be done in an unsupervised fashion too using bootstrapping (which we will apply in the next section).
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 labeled by row number
+#|   and colored by hierarchical cluster, with three clusters and their
+#|   centers marked.
 rez_hclust <- cluster_analysis(data, n = 3, method = "hclust")
 
 rez_hclust # Show results
@@ -168,6 +183,10 @@ rez_hkmeans # Show results
 Clustering around "medoids", instead of "centroid", is considered to be a more robust version of K-means. See `cluster::pam()` for more information.
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 labeled by row number
+#|   and colored by PAM cluster, with three clusters and their medoids
+#|   marked.
 rez_pam <- cluster_analysis(data, n = 3, method = "pam")
 
 rez_pam # Show results
@@ -186,6 +205,10 @@ Unsupervised clustering methods estimate the optimal number of clusters themselv
 This method computes p-values for each cluster of the hierarchical cluster structure, and returns the **significant** clusters. This method can return a larger number of smaller clusters and, because it's based on bootstrapping, is quite slow.
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 colored by bootstrapped
+#|   hierarchical cluster. Many small clusters appear and some rows remain
+#|   unassigned in grey.
 rez_hclust2 <- cluster_analysis(data,
   n = NULL,
   method = "hclust",
@@ -205,6 +228,10 @@ Although the DBSCAN method is quite powerful to identify clusters, it is highly 
 The "optimal" **eps** value can be estimated using the [`n_clusters_dbscan()`](https://easystats.github.io/parameters/reference/cluster_analysis.html) function:
 
 ```{r}
+#| fig.alt: >-
+#|   Line plot of sorted k-nearest-neighbor distances (EPS value) against
+#|   observations for DBSCAN, rising steeply at the end, with a dotted
+#|   horizontal line at the estimated elbow.
 eps <- n_clusters_dbscan(data, min_size = 0.1)
 eps
 plot(eps)
@@ -213,6 +240,10 @@ plot(eps)
 It seems like the numeric method to find the elbow of the curve doesn't work well, and returns a value that is too high. Based on visual assessment, the elbow seems to be located around `eps = 1.45`.
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 colored by DBSCAN
+#|   cluster. Two clusters are found, one containing setosa, and unassigned
+#|   outliers are shown in grey.
 rez_dbscan <- cluster_analysis(data, method = "dbscan", dbscan_eps = 1.45)
 
 rez_dbscan # Show results
@@ -224,6 +255,10 @@ plot(rez_dbscan) + theme_modern() # Visualize
 Hierarchical DBSCAN is a variant that does not require the critical **EPS** argument. It computes the hierarchy of all DBSCAN solutions, and then finds the optimal cuts in the hierarchy using a stability-based extraction method.
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 colored by HDBSCAN
+#|   cluster. Two clusters are found, one containing setosa, and unassigned
+#|   outliers are shown in grey.
 rez_hdbscan <- cluster_analysis(data, method = "hdbscan")
 
 rez_hdbscan # Show results
@@ -238,6 +273,9 @@ plot(rez_hdbscan) + theme_modern() # Visualize
 This is K-Medoids with an integrated estimation of the number of clusters. See `fpc::pamk` for more details.
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 colored by PAMK
+#|   cluster. The method finds two clusters, one containing setosa.
 rez_pamk <- cluster_analysis(data, method = "pamk")
 
 rez_pamk # Show results
@@ -251,6 +289,10 @@ plot(rez_pamk) + theme_modern() # Visualize
 Model-based clustering based on finite Gaussian mixture models. Models are estimated by EM algorithm initialized by hierarchical model-based agglomerative clustering. The optimal model is then selected according to BIC.
 
 ```{r}
+#| fig.alt: >-
+#|   Scatter plot of the iris rows on PCA-1 and PCA-2 colored by cluster from
+#|   the Gaussian mixture model. The model finds two clusters, one containing
+#|   setosa.
 library(mclust)
 
 rez_mixture <- cluster_analysis(data, method = "mixture")
@@ -269,6 +311,10 @@ Metaclustering is based on the hypothesis that, as each clustering algorithm emb
 
 
 ```{r}
+#| fig.alt: >-
+#|   Heatmap with dendrograms of the probability that each pair of
+#|   observations shares a cluster, using an inferno palette. One block of
+#|   rows 1 to 50 forms a metacluster separate from the rest.
 list_of_results <- list(
   rez_kmeans, rez_hclust, rez_hkmeans, rez_pam,
   rez_hclust2, rez_dbscan, rez_hdbscan, rez_mixture

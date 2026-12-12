@@ -76,6 +76,10 @@ In case you want to file an issue or contribute in another way to the package, p
 ## Model's parameters description
 
 ```{r echo=FALSE, fig.align='center', dpi=96}
+#| fig.alt: >-
+#|   Diagram in which functions from many modeling packages, such as lm, glm,
+#|   lmer, sem and brm, feed into model_parameters(), which outputs a table
+#|   of parameters with coefficient, statistic and significance.
 knitr::include_graphics("man/figures/figure1.png")
 ```
 
@@ -130,6 +134,10 @@ model_parameters(model)
 ## Variable and parameters selection
 
 ```{r echo=FALSE, fig.align='center', dpi=96}
+#| fig.alt: >-
+#|   Diagram in which a table of parameters for the model y ~ x1 * x2 * x3 *
+#|   x4 goes through parameters_selection() and yields a reduced table with
+#|   only the selected parameters x2, x4 and x2:x4.
 knitr::include_graphics("man/figures/figure2.png")
 ```
 
