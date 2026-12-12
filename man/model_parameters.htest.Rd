@@ -161,7 +161,7 @@ are still available by name and reproduce the reported \code{W} statistic.
 This includes qualified columns such as \code{data$score}. For tests called
 with a formula, \code{Median_Group1} and \code{Median_Group2} report the medians
 of the first and second level of the grouping variable. With
-verb{data = }, the data frame is not stored in the test object. The medians
+\verb{data = }, the data frame is not stored in the test object. The medians
 are reported if exactly one data frame in the calling environments
 contains both variables and reproduces the reported \code{W} statistic.
 }
