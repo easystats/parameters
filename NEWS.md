@@ -1,5 +1,12 @@
 # parameters (devel)
 
+## New features
+
+* New function `compare_nested()` refits a model without each term (or each
+  parameter) of its fixed effects and compares the reduced models with the full
+  model. By default, it returns likelihood ratio tests and p-values per term.
+  Custom comparison functions are supported (#602).
+
 ## Changes
 
 * The package license changed from GPL-3 to MIT (#368).
