@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `standardize_parameters()` and `model_parameters(standardize = )` support
   post hoc standardization (`"posthoc"`, `"basic"`, `"smart"`, `"pseudo"`) of
   multivariate linear models, such as `lm(cbind(y1, y2) ~ x)`. Each response is
@@ -30,6 +32,11 @@
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
   Internal calls no longer show the hint.
+
+* `model_parameters()` returns a `Response` column for **brms** models with
+  `categorical()` or `multinomial()` family, and `print()` groups the table by
+  response level. This requires the corresponding change in **insight**
+  (#1277).
 
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
