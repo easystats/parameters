@@ -213,6 +213,7 @@ Suggests:
     rms,
     rstan,
     rstanarm,
+    rstantools,
     sampleSelection,
     sandwich,
     see (>= 0.8.1),

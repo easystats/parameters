@@ -16,10 +16,15 @@ model_parameters.stanreg <- function(model,
                                      group_level = FALSE,
                                      keep = NULL,
                                      drop = NULL,
+                                     vcov = NULL,
+                                     vcov_args = NULL,
                                      verbose = TRUE,
                                      ...) {
   # for coef(), we don't need all the attributes and just stop here
   if (effects %in% c("total", "random_total")) {
+    if (!is.null(vcov)) {
+      insight::format_error("`vcov` is not supported for `effects = \"total\"`.")
+    }
     params <- .group_level_total(model)
     params$Effects <- "total"
     class(params) <- c("parameters_coef", "see_parameters_coef", class(params))
@@ -33,6 +38,19 @@ model_parameters.stanreg <- function(model,
   if (effects == "grouplevel") {
     priors <- FALSE
   }
+
+  # infinitesimal jackknife adjustment of the fixed effects
+  ij_args <- .bayes_ij_args(
+    model,
+    vcov = vcov,
+    vcov_args = vcov_args,
+    standardize = standardize,
+    effects = effects,
+    test = test,
+    ci_method = ci_method,
+    verbose = verbose
+  )
+  ij <- if (!is.null(ij_args)) .bayes_ij(model, ij_args$cluster)
 
   # random effect SDs and correlations, computed from the Sigma[] draws
   random_sd <- NULL
@@ -59,6 +77,7 @@ model_parameters.stanreg <- function(model,
       keep_parameters = keep,
       drop_parameters = drop,
       verbose = verbose,
+      ij = ij,
       ...
     )
   } else {
@@ -128,6 +147,7 @@ model_parameters.stanreg <- function(model,
         effects = "fixed",
         standardize = standardize,
         verbose = verbose,
+        ij = ij,
         ...
       )
       params <- .bind_stanreg_random_sd(params, random_sd)
@@ -189,6 +209,10 @@ model_parameters.stanreg <- function(model,
     verbose = verbose,
     ...
   )
+
+  if (!is.null(ij)) {
+    params <- .bayes_ij_footer(params, ij, ij_args$cluster)
+  }
 
   attr(params, "parameter_info") <- .get_cleaned_parameters(params, model)
   attr(params, "object_name") <- insight::safe_deparse_symbol(substitute(model))

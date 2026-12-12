@@ -32,6 +32,8 @@
   group_level = FALSE,
   keep = NULL,
   drop = NULL,
+  vcov = NULL,
+  vcov_args = NULL,
   verbose = TRUE,
   ...
 )
@@ -217,6 +219,22 @@ frame, which can be different from how they are printed. Inspect the
 names.}
 
 \item{drop}{See \code{keep}.}
+
+\item{vcov}{\code{NULL} (the default) or \code{"IJ"}. With \code{"IJ"}, the posterior draws
+of the population-level (fixed effect, conditional) coefficients are
+rescaled so that their covariance equals the infinitesimal jackknife (IJ)
+covariance, a model-robust (sandwich-type) covariance. All summaries of
+these coefficients (centrality, dispersion, CI, \code{pd}, ROPE) are computed
+from the adjusted draws. Other parameters, \code{ESS} and \code{Rhat} are not
+adjusted. Only supported for \strong{rstanarm} and \strong{brms} models that provide
+\code{\link[rstantools:log_lik]{rstantools::log_lik()}}, with \code{effects = "fixed"} or \code{"all"}. It cannot be
+combined with \code{standardize}, Bayes factors or support intervals. See
+'Robust covariance for Bayesian models'.}
+
+\item{vcov_args}{\code{NULL} or a list with the element \code{cluster}, a vector with
+one value per observation or a one-sided formula (such as \code{~group}) that is
+evaluated in the model data. With \code{cluster}, the IJ is computed for
+cluster-level contributions. Only used if \code{vcov = "IJ"}.}
 }
 \value{
 A data frame of indices related to the model's parameters.
@@ -252,6 +270,33 @@ There is also a
 \href{https://easystats.github.io/see/articles/parameters.html}{\code{plot()}-method}
 implemented in the \href{https://easystats.github.io/see/}{\strong{see}-package}.
 }
+\section{Robust covariance for Bayesian models}{
+
+For \code{vcov = "IJ"}, let \code{theta} be the \verb{S x p} matrix of posterior draws of
+the population-level coefficients and \code{ll} the \verb{S x n} matrix of pointwise
+log-likelihood draws. The covariance \code{c_i} of \code{theta} with the \code{i}th column
+of \code{ll} is the influence of observation \code{i} on the posterior mean. The IJ
+covariance is the sum of the outer products of the centered \code{c_i}. For
+cluster-robust estimates, the \code{c_i} are summed within clusters first. The
+draws are then transformed to \verb{theta_bar + (theta - theta_bar) A'}, with
+\verb{A = V_IJ^(1/2) V_post^(-1/2)} (symmetric matrix square roots), so that their
+covariance is \code{V_IJ}. For models with flat priors, \code{V_IJ} converges to the
+HC0 sandwich covariance. The IJ treats observations (or clusters) as
+independent. It is a large-sample estimate and, like HC0, can be too small
+in small samples.
+
+References:
+\itemize{
+\item Szpiro AA, Rice KM, Lumley T (2010). Model-robust regression and a
+Bayesian "sandwich" estimator. Annals of Applied Statistics, 4(4),
+2099-2113.
+\item Giordano R, Broderick T (2023). The Bayesian infinitesimal jackknife for
+variance. arXiv:2305.06466.
+\item Mueller UK (2013). Risk of Bayesian inference in misspecified models, and
+the sandwich covariance matrix. Econometrica, 81(5), 1805-1849.
+}
+}
+
 \section{Confidence intervals and approximation of degrees of freedom}{
 
 There are different ways of approximating the degrees of freedom depending

@@ -2,6 +2,12 @@
 
 ## Changes
 
+* `model_parameters()` for **rstanarm** and **brms** models gains the arguments
+  `vcov` and `vcov_args`. With `vcov = "IJ"`, the posterior draws of the
+  population-level coefficients are adjusted to the infinitesimal jackknife
+  covariance, a model-robust (sandwich-type) covariance. `vcov_args = list(cluster = ~group)`
+  gives a cluster-robust version (#615).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
