@@ -2,13 +2,23 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).
 
+* `principal_components()` stores the data in the `"data"` attribute and the name of
+  the data in the new `"data_name"` attribute. Previously, `"data"` held the name.
+  The `"dataset"` attribute still holds the data (#350).
+
 * `model_parameters()` reports group medians for Wilcoxon rank-sum tests
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic (#492).
+
+* `model_parameters()` with `standardize = "posthoc"`, `"basic"`, `"smart"`,
+  `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
+  model is no longer deparsed to look it up.
 
 ## Bug fixes
 
@@ -16,6 +26,11 @@
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
   Internal calls no longer show the hint.
+
+* `model_parameters()` returns a `Response` column for **brms** models with
+  `categorical()` or `multinomial()` family, and `print()` groups the table by
+  response level. This requires the corresponding change in **insight**
+  (#1277).
 
 * `model_parameters()` for one-sample `t.test()` and z-tests with `mu != 0`
   reported the CI of the mean next to the `Difference`. The CI is now the CI of

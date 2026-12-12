@@ -776,3 +776,9 @@ test_that("include_response | bayes", {
     tolerance = 0.1
   )
 })
+
+test_that("model stored as object_name attribute is returned directly", {
+  m <- lm(mpg ~ wt, data = mtcars)
+  x <- structure(list(), object_name = m)
+  expect_identical(parameters:::.get_object(x), m)
+})

@@ -110,6 +110,11 @@
 #' @keywords internal
 .get_object <- function(x, attribute_name = "object_name") {
   obj_name <- attr(x, attribute_name, exact = TRUE)
+  # internally, the model itself can be stored instead of its name. Return it
+  # directly, because looking it up by its deparsed representation is slow
+  if (!is.null(obj_name) && !is.character(obj_name)) {
+    return(obj_name)
+  }
   model <- NULL
   if (!is.null(obj_name)) {
     model <- .safe(get(obj_name, envir = parent.frame()))
