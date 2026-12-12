@@ -26,9 +26,9 @@ knitr::opts_chunk$set(
 options(digits = 3)
 ```
 
-This article lists the methods a package needs to provide so that `model_parameters()` works for a new model class through its default method, `model_parameters.default()`. It also lists the _parameters_ generics a package can add for special cases. The list was derived from the source of `model_parameters.default()` and the functions it calls, and every step below runs on a toy model class.
+`model_parameters()` works for a new model class through its default method, `model_parameters.default()`, once _insight_ has three methods for the class. A package can add methods for the _parameters_ generics when the default computations do not fit its models.
 
-The _insight_ package documents the general requirements for new model classes in the vignette [Adding support for new model classes](https://easystats.github.io/insight/articles/newmodels.html). This article does not repeat that list. It shows which of those methods `model_parameters()` calls, and what happens when one is missing.
+The _insight_ vignette [Adding support for new model classes](https://easystats.github.io/insight/articles/newmodels.html) lists the general requirements for new model classes. `model_parameters()` calls a subset of these methods.
 
 ```{r}
 library(parameters)
@@ -97,7 +97,7 @@ ci(m)
 
 ## Adding the required methods
 
-`find_statistic()` returns the type of test statistic. `insight::find_statistic.default()` stops for classes that _insight_ does not know, so this method is mandatory. It is not sufficient: `standard_error()` and `ci()` still return `NULL` with a warning, and `model_parameters()` still fails.
+`find_statistic()` returns the type of test statistic. `insight::find_statistic.default()` stops for classes that _insight_ does not know, so every class needs this method. With only this method, `standard_error()` and `ci()` return `NULL` with a warning, and `model_parameters()` still fails.
 
 ```{r warning=TRUE}
 find_statistic.toy <- function(x, ...) "t-statistic"
@@ -149,7 +149,7 @@ model_parameters(lm(mpg ~ wt + hp, data = mtcars))
 
 ## Methods for further arguments
 
-The three methods above do not cover all arguments of `model_parameters()`. Each of the following arguments calls additional functions.
+Some arguments of `model_parameters()` call further functions, which need further methods.
 
 | Argument | Additional requirement | Source |
 |:---------|:-----------------------|:-------|
@@ -158,13 +158,13 @@ The three methods above do not cover all arguments of `model_parameters()`. Each
 | `bootstrap` | `insight::get_data()` and a `stats::update()` method that accepts `data` | `bootstrap_model.default()` |
 | `standardize` | methods used by `standardize_parameters()`, for example `terms()` | `standardize_parameters()` |
 
-The next chunks use `exponentiate`. `exponentiate = TRUE` fails without `model_info()`.
+`exponentiate = TRUE` fails without `model_info()`.
 
 ```{r error=TRUE}
 model_parameters(m, exponentiate = TRUE)
 ```
 
-`model_info()` returns a list with logical elements such as `is_linear` and `is_logit`. A real class builds this list from its own family and link. The toy class reuses the information of the equivalent `lm()`. Exponentiated coefficients of a linear model have no meaning here. The chunk only shows that the call runs.
+`model_info()` returns a list with logical elements such as `is_linear` and `is_logit`. A real class builds this list from its own family and link. The toy class reuses the information of the equivalent `lm()`. With this method the call runs, although exponentiated coefficients of a linear model have no standard interpretation.
 
 ```{r}
 model_info.toy <- function(x, ...) {
@@ -174,7 +174,7 @@ model_info.toy <- function(x, ...) {
 model_parameters(m, exponentiate = TRUE)
 ```
 
-The toy class fails for `standardize = "basic"` with the error `no terms component nor attribute`, and for `bootstrap = TRUE` without `get_data()`. These two rows were not completed for the toy class.
+The toy class has no `terms()` method, so `standardize = "basic"` fails with the error `no terms component nor attribute`. It also has no `get_data()` and `update()` methods, so `bootstrap = TRUE` fails.
 
 ## Adding parameters generics for special cases
 
