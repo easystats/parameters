@@ -30,7 +30,7 @@ factor_analysis.data.frame <- function(
 
   .check_rotation_starts(rotation_starts)
 
-  # FA, rotated once from the default start or from the best of several starts
+  # Use psych's rotation procedure or rotate from the selected starting matrix
   if (rotation_starts > 1) {
     unrotated <- suppressWarnings(psych::fa(
       x,

@@ -126,17 +126,16 @@ by default - therefore, standardization of the raw variables is unnecessary,
 and even undesirable when using \code{cor = "poly"}).}
 
 \item{rotation_starts}{Number of starting values for the rotation. The
-default \code{1} rotates once from the default start, which can end in a local
-minimum of the rotation criterion. Larger values rotate from the default
-start and from \code{rotation_starts - 1} random orthonormal starts, and keep
-the solution with the lowest criterion value, so the result never has a
-higher criterion than the default. Available for \code{rotation} values
+default \code{1} uses the rotation procedure from \strong{psych}, including its
+\code{n.rotations} setting. Larger values rotate from the identity matrix and
+from \code{rotation_starts - 1} random orthonormal starts, and keep the solution
+with the lowest criterion among those starts. Available for \code{rotation} values
 \code{"oblimin"}, \code{"quartimin"}, \code{"quartimax"}, \code{"geominQ"}, \code{"bentlerQ"},
 \code{"geominT"} and \code{"bentlerT"} (PCA: \code{"oblimin"} and \code{"quartimax"}), and
 requires the \strong{GPArotation} package. The starts are random, so call
 \code{\link[=set.seed]{set.seed()}} first for reproducible results. \code{rotation_starts} selects
-by the criterion value. Do not combine it with \code{n.rotations} in \code{...}, which
-selects by the hyperplane count of \strong{psych}.}
+by the criterion value. For values above \code{1}, omit \code{n.rotations} from \code{...}.
+\strong{psych} uses the hyperplane count to select among its own starts.}
 
 \item{n_obs}{An integer or a matrix.
 \itemize{
