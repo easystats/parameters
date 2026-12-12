@@ -2,6 +2,8 @@
 
 ## Changes
 
+* The package license changed from GPL-3 to MIT (#368).
+
 * `model_parameters()` supports `glmpca` objects from the **glmpca** package
   (GLM-PCA for counts and binary data). The loadings are orthogonalized with a
   singular value decomposition of the latent term on the link scale and are
@@ -29,6 +31,11 @@
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
   Internal calls no longer show the hint.
+
+* `model_parameters()` returns a `Response` column for **brms** models with
+  `categorical()` or `multinomial()` family, and `print()` groups the table by
+  response level. This requires the corresponding change in **insight**
+  (#1277).
 
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
