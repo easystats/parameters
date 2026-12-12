@@ -169,7 +169,7 @@ select_parameters.gamsel <- function(model, index = NULL, variable_names = NULL,
   nonlinear <- seq_len(p) %in% unlist(gamsel::getActive(model, index = index, type = "nonlinear"))
   out <- data.frame(
     Parameter = variable_names,
-    Type = ifelse(nonlinear, "nonlinear", ifelse(linear, "linear", "excluded")),
+    Type = c("excluded", "linear", "nonlinear")[1L + linear + 2L * nonlinear - linear * nonlinear],
     stringsAsFactors = FALSE
   )
   attr(out, "index") <- index
