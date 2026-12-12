@@ -844,3 +844,87 @@ model_parameters.glm <- function(
 
 #' @export
 model_parameters.zoo <- model_parameters.default
+
+# Classes that work with the default method. The aliases register them in
+# the NAMESPACE, so that methods(model_parameters) lists them (#746).
+
+#' @export
+model_parameters.aareg <- model_parameters.default
+
+#' @export
+model_parameters.Arima <- model_parameters.default
+
+#' @export
+model_parameters.clm <- model_parameters.default
+
+#' @export
+model_parameters.coxph <- model_parameters.default
+
+#' @export
+model_parameters.crr <- model_parameters.default
+
+#' @export
+model_parameters.drc <- model_parameters.default
+
+#' @export
+model_parameters.ergm <- model_parameters.default
+
+#' @export
+model_parameters.felm <- model_parameters.default
+
+#' @export
+model_parameters.garch <- model_parameters.default
+
+#' @export
+model_parameters.glmRob <- model_parameters.default
+
+#' @export
+model_parameters.ivreg <- model_parameters.default
+
+#' @export
+model_parameters.lm <- model_parameters.default
+
+#' @export
+model_parameters.lm.beta <- model_parameters.default
+
+#' @export
+model_parameters.lmRob <- model_parameters.default
+
+#' @export
+model_parameters.lmrob <- model_parameters.default
+
+#' @export
+model_parameters.mlogit <- model_parameters.default
+
+#' @export
+model_parameters.nlrq <- model_parameters.default
+
+#' @export
+model_parameters.nls <- model_parameters.default
+
+#' @export
+model_parameters.plm <- model_parameters.default
+
+#' @export
+model_parameters.rlm <- model_parameters.default
+
+#' @export
+model_parameters.rq <- model_parameters.default
+
+#' @export
+model_parameters.Sarlm <- model_parameters.default
+
+#' @export
+model_parameters.speedglm <- model_parameters.default
+
+#' @export
+model_parameters.speedlm <- model_parameters.default
+
+#' @export
+model_parameters.summary.lm <- model_parameters.default
+
+#' @export
+model_parameters.survreg <- model_parameters.default
+
+#' @export
+model_parameters.tobit <- model_parameters.default
