@@ -15,6 +15,7 @@ factor_analysis.data.frame <- function(
   sort = FALSE,
   threshold = NULL,
   standardize = FALSE,
+  rotation_starts = 1,
   ...
 ) {
   insight::check_if_installed("psych")
@@ -27,15 +28,39 @@ factor_analysis.data.frame <- function(
   # N factors
   n <- .get_n_factors(x, n = n, type = "FA", rotation = rotation)
 
-  # FA
-  out <- model_parameters(
-    suppressWarnings(psych::fa(
+  .check_rotation_starts(rotation_starts)
+
+  # Use psych's rotation procedure or rotate from the selected starting matrix
+  if (rotation_starts > 1) {
+    unrotated <- suppressWarnings(psych::fa(
+      x,
+      nfactors = n,
+      rotate = "none",
+      fm = factor_method,
+      ...
+    ))
+    start_matrix <- .rotation_best_start(unrotated$loadings, rotation, rotation_starts, ...)$start
+    model <- suppressWarnings(psych::fa(
+      x,
+      nfactors = n,
+      rotate = rotation,
+      fm = factor_method,
+      n.rotations = 1,
+      Tmat = start_matrix,
+      ...
+    ))
+  } else {
+    model <- suppressWarnings(psych::fa(
       x,
       nfactors = n,
       rotate = rotation,
       fm = factor_method,
       ...
-    )),
+    ))
+  }
+
+  out <- model_parameters(
+    model,
     threshold = threshold,
     sort = sort,
     ...
@@ -57,6 +82,7 @@ factor_analysis.matrix <- function(
   sort = FALSE,
   threshold = NULL,
   standardize = FALSE,
+  rotation_starts = 1,
   ...
 ) {
   # check if we have a square matrix. in this case, we assume that
@@ -91,6 +117,7 @@ factor_analysis.matrix <- function(
     sort = sort,
     threshold = threshold,
     standardize = standardize,
+    rotation_starts = rotation_starts,
     n.obs = n_obs,
     np.obs = n_matrix,
     ...

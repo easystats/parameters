@@ -4,6 +4,12 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `principal_components()` and `factor_analysis()` get the new argument
+  `rotation_starts`. Values above 1 rotate from the identity matrix and random
+  orthonormal starts and keep the solution with the lowest rotation criterion
+  among those starts. The default of 1 keeps the rotation procedure from
+  **psych** (#489).
+
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
   starting values for the rotation (#489).

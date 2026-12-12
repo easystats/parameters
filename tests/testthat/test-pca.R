@@ -122,6 +122,25 @@ test_that("predict model_parameters fa", {
 
 unloadNamespace("GPArotation")
 
+test_that("principal_components rotates from several starts (#489)", {
+  skip_if_not_installed("psych")
+  skip_if_not_installed("GPArotation")
+  d <- mtcars[, 1:7]
+  oblimin_criterion <- function(x) {
+    loadings <- as.matrix(x[, grep("^TC", names(x))])
+    utils::getFromNamespace("vgQ.oblimin", "GPArotation")(loadings)$f
+  }
+  default <- principal_components(d, n = 3, rotation = "oblimin")
+  set.seed(1)
+  best <- principal_components(d, n = 3, rotation = "oblimin", rotation_starts = 10)
+  expect_s3_class(best, "parameters_pca")
+  expect_lte(oblimin_criterion(best), oblimin_criterion(default) + 1e-6)
+  expect_error(
+    principal_components(d, n = 3, rotation = "varimax", rotation_starts = 10),
+    regexp = "only available"
+  )
+})
+
 test_that("principal_components stores data and data name in attributes", {
   d <- mtcars[, 1:7]
   for (rotation in c("varimax", "none")) {

@@ -650,3 +650,66 @@ closest_component <- function(x) {
   component_columns <- apply(loadings[loadings_columns], 1, function(i) which.max(abs(i)))
   stats::setNames(component_columns, variable_names)
 }
+
+
+# Rotation criterion values of random starts ------------------------------------
+
+# GPArotation functions that support a starting matrix (`Tmat`) and are
+# accepted by both `psych::fa()` and `psych::principal()` as `rotate` values.
+.rotation_start_methods <- c(
+  "oblimin", "quartimin", "geominQ", "bentlerQ", "geominT", "bentlerT", "quartimax"
+)
+
+
+# Draws `n_starts - 1` random orthonormal starting matrices (the first start is
+# the identity matrix, i.e. the default start of the rotation), rotates the
+# unrotated loadings `loadings` from each start with GPArotation, and returns
+# the starting matrix with the lowest value of the rotation criterion, plus the
+# criterion values of all starts. Passing the returned matrix as `Tmat` to
+# psych restarts the rotation at the best local minimum.
+.rotation_best_start <- function(loadings, rotation, n_starts, ...) {
+  .check_rotation_starts(n_starts)
+  if (!rotation %in% .rotation_start_methods) {
+    insight::format_error(paste0(
+      "`rotation_starts` is only available for the rotations ",
+      toString(paste0("`", .rotation_start_methods, "`")),
+      ". Use `rotation_starts = 1` for `rotation = \"", rotation, "\"`."
+    ))
+  }
+  insight::check_if_installed("GPArotation", reason = "to rotate from several starting values.")
+
+  # forward the arguments that GPArotation rotations know
+  dots <- list(...)
+  dots <- dots[names(dots) %in% c("gam", "delta", "normalize", "eps", "maxit")]
+
+  loadings <- unclass(loadings)
+  n_factors <- ncol(loadings)
+  rotate_fun <- getExportedValue("GPArotation", rotation)
+  starts <- c(
+    list(diag(n_factors)),
+    lapply(seq_len(as.integer(n_starts) - 1L), function(i) {
+      qr.Q(qr(matrix(stats::rnorm(n_factors^2), n_factors, n_factors)))
+    })
+  )
+
+  criterion <- vapply(starts, function(tmat) {
+    out <- tryCatch(do.call(rotate_fun, c(list(loadings, Tmat = tmat), dots)), error = function(e) NULL)
+    # converged runs only
+    if (is.null(out) || !isTRUE(out$convergence)) {
+      return(NA_real_)
+    }
+    utils::tail(out$Table, 1L)[[2L]]
+  }, numeric(1))
+
+  if (all(is.na(criterion))) {
+    return(list(start = diag(n_factors), criterion = criterion))
+  }
+  list(start = starts[[which.min(criterion)]], criterion = criterion)
+}
+
+
+.check_rotation_starts <- function(n_starts) {
+  if (!is.numeric(n_starts) || length(n_starts) != 1L || is.na(n_starts) || n_starts < 1) {
+    insight::format_error("`rotation_starts` must be a single number >= 1.")
+  }
+}
