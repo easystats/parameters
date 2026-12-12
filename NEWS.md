@@ -27,6 +27,10 @@
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
   Internal calls no longer show the hint.
 
+* `model_parameters()` for one-sample `t.test()` and z-tests with `mu != 0`
+  reported the CI of the mean next to the `Difference`. The CI is now the CI of
+  the difference (the mean minus `mu`).
+
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
   count models with non-log links, such as `poisson("sqrt")`. These models now

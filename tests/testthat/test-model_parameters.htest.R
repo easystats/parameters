@@ -40,6 +40,12 @@ test_that("model_parameters.htest", {
 
   params <- model_parameters(t.test(iris$Sepal.Width, mu = 1))
   expect_equal(params$Difference, 2.0573, tolerance = 0.05)
+  # CI belongs to the difference, not to the mean
+  tt <- t.test(iris$Sepal.Width, mu = 1)
+  expect_equal(params$CI_low, tt$conf.int[1] - 1, tolerance = 1e-8)
+  expect_equal(params$CI_high, tt$conf.int[2] - 1, tolerance = 1e-8)
+  expect_lt(params$CI_low, params$Difference)
+  expect_lt(params$Difference, params$CI_high)
 })
 
 test_that("Wilcoxon rank-sum tests report recoverable group medians", {
@@ -351,9 +357,9 @@ test_that("model_parameters-BSDA", {
     c(
       "One-sample t-Test",
       "",
-      "Parameter    | Mean |   mu | Difference |    95% CI | t(15) |     p",
-      "-------------------------------------------------------------------",
-      "Summarized x | 5.60 | 4.90 |       0.70 | [4.68,  ] |  1.33 | 0.101",
+      "Parameter    | Mean |   mu | Difference |     95% CI | t(15) |     p",
+      "--------------------------------------------------------------------",
+      "Summarized x | 5.60 | 4.90 |       0.70 | [-0.22,  ] |  1.33 | 0.101",
       "",
       "Alternative hypothesis: true mean is greater than 4.9"
     )
@@ -395,7 +401,7 @@ test_that("model_parameters-BSDA", {
       "",
       "Parameter    | Mean | mu | Difference |       95% CI |     z |      p",
       "---------------------------------------------------------------------",
-      "Summarized x | 7.02 |  2 |       5.02 | [6.72, 7.31] | 33.29 | < .001",
+      "Summarized x | 7.02 |  2 |       5.02 | [4.72, 5.31] | 33.29 | < .001",
       "",
       "Alternative hypothesis: true mean is not equal to 2"
     )
