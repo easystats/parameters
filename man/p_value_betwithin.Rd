@@ -41,10 +41,14 @@ it is recommended to approximate a more accurate number of degrees of freedom
 for such inferential statistics (see \emph{Li and Redden 2015}). The
 \emph{Between-within} denominator degrees of freedom approximation is
 recommended in particular for (generalized) linear mixed models with repeated
-measurements (longitudinal design). \code{dof_betwithin()} implements a heuristic
-based on the between-within approach. \strong{Note} that this implementation
-does not return exactly the same results as shown in \emph{Li and Redden 2015},
-but similar.
+measurements (longitudinal design). For models with one grouping factor,
+\code{dof_betwithin()} follows the rule of SAS \code{PROC MIXED} with
+\code{DDFM=BETWITHIN}. Terms that vary within clusters get \code{N - clusters - rank}
+degrees of freedom, and all other terms, including the intercept, get
+\code{clusters - rank}, where \code{rank} is the rank of the corresponding columns of
+the model matrix. For models with several grouping factors, \code{dof_betwithin()}
+uses a heuristic based on random slopes. This heuristic does not return
+exactly the same results as shown in \emph{Li and Redden 2015}, but similar.
 }
 
 \subsection{Degrees of Freedom for Longitudinal Designs (Repeated Measures)}{

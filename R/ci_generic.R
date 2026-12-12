@@ -161,7 +161,7 @@
   # check if we have a valid dof vector
   if (is.null(dof)) {
     # residual df
-    dof <- insight::get_df(x = model, type = method, verbose = FALSE)
+    dof <- .get_df_type(model, method)
     # make sure we have a value for degrees of freedom
     if (is.null(dof) || length(dof) == 0 || .is_chi2_model(model, dof)) {
       dof <- Inf
