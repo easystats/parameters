@@ -52,12 +52,6 @@ test_that("model_parameters.BFBayesFactor", {
   )
 })
 
-#   test_that("model_parameters.BFBayesFactor", {
-#   skip_on_cran()
-
-#     model <- BayesFactor::ttestBF(formula = mpg ~ am, data = df)
-#     expect_equal(model_parameters(model)$BF, c(86.58973, NA), tolerance = 1)
-#   })
 
 test_that("model_parameters.BFBayesFactor", {
   skip_if_not_installed("BayesFactor")
