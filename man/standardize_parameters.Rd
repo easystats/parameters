@@ -62,10 +62,18 @@ Models} section).}
 coefficients are computed with the delta method, which accounts for the
 uncertainty in the standard deviations of the variables (Jones & Waller,
 2015). \code{"normal"} assumes multivariate normal variables, \code{"adf"} is
-asymptotically distribution-free. Only available for linear models of
-class \code{lm} with \code{method = "basic"}, and not with \code{robust = TRUE} or weights.
-The intervals use the critical value of the \code{t} distribution with the
-residual degrees of freedom. P-values are not changed.}
+asymptotically distribution-free. Only available for models of class \code{lm}
+or \code{glm} with \code{method = "basic"} or \code{"posthoc"}, and not with
+\code{robust = TRUE}, \code{exponentiate = TRUE} or weights. For GLMs, only the
+standard deviations of the predictors enter, because the response is not
+standardized, and the coefficients keep the covariance matrix of the
+model. The intervals use the critical value of the \code{t} distribution with
+the residual degrees of freedom for linear models and of the normal
+distribution for GLMs. P-values are not changed. Standardizing is a
+rescaling by positive constants, so the null hypothesis of a standardized
+coefficient of zero is the null hypothesis of an unstandardized coefficient
+of zero. The p-value for the standardized coefficient is therefore the
+p-value of the unstandardized coefficient.}
 
 \item{...}{For \code{standardize_parameters()}, arguments passed to
 \code{\link[=model_parameters]{model_parameters()}}, such as:
@@ -170,8 +178,8 @@ The returned confidence intervals are re-scaled versions of the
 unstandardized confidence intervals, and not "true" confidence intervals of
 the standardized coefficients (cf. Jones & Waller, 2015). Set \code{delta_method}
 to \code{"normal"} or \code{"adf"} to obtain delta-method intervals for linear models
-with \code{method = "basic"}. They treat the predictors as random and include the
-uncertainty in their standard deviations.
+and GLMs with \code{method = "basic"} or \code{"posthoc"}. They treat the predictors
+as random and include the uncertainty in their standard deviations.
 }
 
 \subsection{Generalized Linear Models}{

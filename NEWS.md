@@ -3,9 +3,10 @@
 ## Changes
 
 * `standardize_parameters()` gains the argument `delta_method` (`"normal"` or
-  `"adf"`). For linear models with `method = "basic"`, it returns delta-method
-  standard errors and confidence intervals that include the uncertainty in
-  the standard deviations of the variables (Jones & Waller, 2015) (#705).
+  `"adf"`). For linear models and GLMs with `method = "basic"` or `"posthoc"`, it
+  returns delta-method standard errors and confidence intervals that include
+  the uncertainty in the standard deviations of the variables (Jones & Waller,
+  2015) (#705).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random

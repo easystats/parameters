@@ -783,7 +783,7 @@ test_that("model stored as object_name attribute is returned directly", {
   expect_identical(parameters:::.get_object(x), m)
 })
 
-test_that("standardize_parameters, delta method", {
+test_that("standardize_parameters, delta method, lm", {
   # simple regression, normal theory: SE of r is (1 - r^2) / sqrt(n)
   m <- lm(mpg ~ hp, data = mtcars)
   r <- cor(mtcars$mpg, mtcars$hp)
@@ -805,8 +805,117 @@ test_that("standardize_parameters, delta method", {
   )))
 
   expect_error(standardize_parameters(m, method = "refit", delta_method = "adf"), "basic")
+  expect_error(standardize_parameters(m, method = "smart", delta_method = "adf"), "basic")
   expect_error(
-    standardize_parameters(glm(am ~ hp, binomial(), mtcars), method = "basic", delta_method = "adf"),
-    "class `lm`"
+    standardize_parameters(m, method = "basic", delta_method = "adf", robust = TRUE),
+    "robust"
   )
+})
+
+test_that("standardize_parameters, delta method, lm equals fungible::seBeta()", {
+  skip_if_not_installed("fungible")
+  m <- lm(mpg ~ hp + wt + qsec, data = mtcars)
+  x <- as.matrix(mtcars[, c("hp", "wt", "qsec")])
+  for (type in c("normal", "adf")) {
+    estimator <- if (type == "normal") "Normal" else "ADF"
+    ref <- NULL
+    utils::capture.output(
+      ref <- fungible::seBeta(X = x, y = mtcars$mpg, estimator = estimator)
+    )
+    out <- standardize_parameters(m, method = "basic", delta_method = type)
+    expect_equal(
+      unname(attr(out, "standard_error")[-1]),
+      unname(ref$SEs),
+      tolerance = 1e-6
+    )
+    # same t critical value
+    expect_equal(out$CI_low[-1], unname(ref$CIs$lbound), tolerance = 1e-6)
+    expect_equal(out$CI_high[-1], unname(ref$CIs$ubound), tolerance = 1e-6)
+  }
+  # a Gaussian GLM is handled like a linear model
+  m2 <- glm(mpg ~ hp + wt + qsec, data = mtcars)
+  expect_equal(
+    attr(standardize_parameters(m2, method = "basic", delta_method = "adf"), "standard_error")[-1],
+    attr(standardize_parameters(m, method = "basic", delta_method = "adf"), "standard_error")[-1],
+    tolerance = 1e-6
+  )
+})
+
+test_that("standardize_parameters, delta method, posthoc", {
+  m <- lm(mpg ~ hp + wt + factor(cyl), data = mtcars)
+  basic <- standardize_parameters(m, method = "basic", delta_method = "normal")
+  post <- standardize_parameters(m, method = "posthoc", delta_method = "normal")
+  # numeric predictors are scaled identically in both methods
+  expect_equal(post$Std_Coefficient[2:3], basic$Std_Coefficient[2:3], tolerance = 1e-6)
+  expect_equal(
+    attr(post, "standard_error")[2:3],
+    attr(basic, "standard_error")[2:3],
+    tolerance = 1e-6
+  )
+  # factor levels are not scaled by their SD, only by the SD of the response
+  expect_equal(
+    post$Std_Coefficient[4:5],
+    unname(coef(m)[4:5] / sd(mtcars$mpg)),
+    tolerance = 1e-6
+  )
+  expect_true(all(is.finite(attr(post, "standard_error")[-1])))
+  expect_true(all(post$CI_low[-1] < post$Std_Coefficient[-1]))
+})
+
+test_that("standardize_parameters, delta method, glm", {
+  m <- glm(am ~ hp + wt, data = mtcars, family = binomial())
+  n <- nrow(mtcars)
+  for (type in c("normal", "adf")) {
+    out <- standardize_parameters(m, method = "basic", delta_method = type)
+    # closed form with independent coefficients and predictor SDs: normal theory
+    # gives Var(SD) = SD^2 / (2 n)
+    b <- coef(m)[-1]
+    s <- apply(mtcars[, c("hp", "wt")], 2, sd)
+    se_normal <- sqrt(s^2 * diag(vcov(m))[-1] + b^2 * s^2 / (2 * n))
+    if (type == "normal") {
+      expect_equal(unname(attr(out, "standard_error")[-1]), unname(se_normal), tolerance = 1e-2)
+    }
+    # coefficients and intercept are unchanged
+    ref <- standardize_parameters(m, method = "basic")
+    expect_equal(out$Std_Coefficient, ref$Std_Coefficient, tolerance = 1e-6)
+    expect_equal(out$CI_low[1], ref$CI_low[1], tolerance = 1e-6)
+    expect_true(all(out$CI_low[-1] < out$Std_Coefficient[-1]))
+    expect_true(all(out$CI_high[-1] > out$Std_Coefficient[-1]))
+  }
+  # the SE is larger than the rescaled SE of the coefficient
+  out <- standardize_parameters(m, method = "basic", delta_method = "normal")
+  expect_true(all(attr(out, "standard_error")[-1] > s * sqrt(diag(vcov(m))[-1])))
+
+  # posthoc with a factor
+  m <- glm(am ~ hp + factor(cyl), data = mtcars, family = binomial())
+  out <- standardize_parameters(m, method = "posthoc", delta_method = "adf")
+  expect_equal(
+    out$Std_Coefficient[3:4],
+    unname(coef(m)[3:4]),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    attr(out, "standard_error")[3:4],
+    unname(sqrt(diag(vcov(m)))[3:4]),
+    tolerance = 1e-6
+  )
+  expect_error(
+    standardize_parameters(m, method = "posthoc", delta_method = "adf", exponentiate = TRUE),
+    "exponentiate"
+  )
+})
+
+test_that("standardize_parameters, delta method does not change p-values", {
+  m <- lm(mpg ~ hp + wt, data = mtcars)
+  p_unstd <- parameters::p_value(m)$p
+  out <- standardize_parameters(m, method = "basic", delta_method = "adf")
+  # standardizing rescales by positive constants: the p-value of the
+  # standardized coefficient is the p-value of the unstandardized one
+  expect_equal(
+    2 * pt(-abs(coef(m) / sqrt(diag(vcov(m)))), df.residual(m)),
+    p_unstd,
+    ignore_attr = TRUE,
+    tolerance = 1e-6
+  )
+  expect_false("p" %in% colnames(out))
 })

@@ -140,6 +140,7 @@ Suggests:
     fastICA,
     fixest,
     fpc,
+    fungible,
     gam,
     gamlss,
     gee,
