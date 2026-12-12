@@ -29,16 +29,8 @@ knitr::opts_chunk$set(
   out.width = "100%"
 )
 
-if (!requireNamespace("poorman", quietly = TRUE) ||
-  !requireNamespace("see", quietly = TRUE) ||
-  !requireNamespace("lavaan", quietly = TRUE) ||
-  !requireNamespace("performance", quietly = TRUE) ||
-  !requireNamespace("nFactors", quietly = TRUE) ||
-  !requireNamespace("datawizard", quietly = TRUE) ||
-  !requireNamespace("GPArotation", quietly = TRUE) ||
-  !requireNamespace("psych", quietly = TRUE)) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+pkgs <- c("datawizard", "GPArotation", "lavaan", "nFactors", "performance", "poorman", "psych", "see")
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   library(parameters)
   library(performance)
   library(GPArotation)
@@ -46,6 +38,8 @@ if (!requireNamespace("poorman", quietly = TRUE) ||
   library(nFactors)
   library(poorman)
   library(lavaan)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 
 set.seed(333)
