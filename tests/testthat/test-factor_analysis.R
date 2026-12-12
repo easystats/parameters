@@ -155,8 +155,8 @@ test_that("factor_analysis keeps the best rotation of several starts (#489)", {
   # criterion of the rotated pattern loadings, computed independently of the
   # rotation call
   geomin_criterion <- function(x) {
-    loadings <- as.matrix(x[, grep("^MR", names(x))])
-    utils::getFromNamespace("vgQ.geomin", "GPArotation")(loadings)$f
+    pattern <- as.matrix(x[, grep("^MR", names(x))])
+    utils::getFromNamespace("vgQ.geomin", "GPArotation")(pattern)$f
   }
 
   # 5-factor solution of the Harman74 data has local minima for "geominQ"
