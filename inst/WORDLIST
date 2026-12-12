@@ -310,6 +310,7 @@ loadings
 logistf
 logitsf
 marginaleffects
+marginality
 maxLik
 mblogit
 mclogit
