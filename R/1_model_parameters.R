@@ -438,7 +438,7 @@ parameters <- model_parameters
 #'   case of bootstrapped frequentist models.
 #' @param standardize The method used for standardizing the parameters. Can be
 #'   `NULL` (default; no standardization), `"refit"` (for re-fitting the model
-#'   on standardized data) or one of `"basic"`, `"posthoc"`, `"smart"`,
+#'   on standardized data) or one of `"basic"`, `"posthoc"`, `"smart"`, `"exact"`,
 #'   `"pseudo"`. See 'Details' in [`standardize_parameters()`].
 #'   **Importantly**:
 #'   - The `"refit"` method does *not* standardize categorical predictors (i.e.

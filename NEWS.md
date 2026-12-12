@@ -2,6 +2,13 @@
 
 ## Changes
 
+* `standardize_parameters()` and `model_parameters(standardize = )` gain the
+  method `"exact"` for models of class `lm`, `glm` and `merMod`. It reproduces
+  the coefficients of `method = "refit"` without refitting the model, also for
+  interactions between continuous predictors and between continuous
+  predictors and factors, for which `"smart"` differs from `"refit"`. It
+  transforms the coefficients and their covariance matrix with the linear map
+  between the original and the standardized model matrix (#708).
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
