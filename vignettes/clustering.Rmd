@@ -22,9 +22,7 @@ knitr::opts_chunk$set(
 )
 
 pkgs <- c("cluster", "dbscan", "factoextra", "fpc", "ggplot2", "mclust", "NbClust", "performance", "pvclust", "see")
-if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   library(parameters)
   library(NbClust)
   library(performance)
@@ -35,6 +33,8 @@ if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE)
   library(dbscan)
   library(factoextra)
   library(pvclust)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 ```
 

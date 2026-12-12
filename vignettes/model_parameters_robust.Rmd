@@ -30,11 +30,11 @@ knitr::opts_chunk$set(
 )
 
 pkgs <- c("clubSandwich", "lme4", "poorman", "sandwich")
-if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   library(parameters)
   library(poorman)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 
 set.seed(333)

@@ -30,9 +30,7 @@ knitr::opts_chunk$set(
 )
 
 pkgs <- c("datawizard", "GPArotation", "lavaan", "nFactors", "performance", "poorman", "psych", "see")
-if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   library(parameters)
   library(performance)
   library(GPArotation)
@@ -40,6 +38,8 @@ if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE)
   library(nFactors)
   library(poorman)
   library(lavaan)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 
 set.seed(333)
