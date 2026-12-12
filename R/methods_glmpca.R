@@ -27,10 +27,10 @@ model_parameters.glmpca <- function(model,
   component_names <- paste0("PC", seq_len(n))
 
   # loadings scaled by the standard deviation of each component, as for PCA
-  loadings <- as.data.frame(
+  loadings_df <- as.data.frame(
     (qr.Q(qr_u) %*% sv$u) %*% diag(sv$d / sqrt(n_obs), nrow = n)
   )
-  names(loadings) <- component_names
+  names(loadings_df) <- component_names
   scores <- as.data.frame((qr.Q(qr_v) %*% sv$v) %*% diag(sv$d, nrow = n))
   names(scores) <- component_names
   row.names(scores) <- row.names(factors_raw)
@@ -46,57 +46,57 @@ model_parameters.glmpca <- function(model,
   data_summary$Variance_Proportion <- data_summary$Variance / sum(data_summary$Variance)
 
   # Format
-  loadings <- cbind(data.frame(Variable = variable_names), loadings)
-  row.names(loadings) <- NULL
+  loadings_df <- cbind(data.frame(Variable = variable_names), loadings_df)
+  row.names(loadings_df) <- NULL
 
   # Labels
   if (is.null(labels)) {
     loading_cols <- 2:(n + 1)
   } else {
-    loadings$Label <- labels
-    loadings <- loadings[c("Variable", "Label", component_names)]
+    loadings_df$Label <- labels
+    loadings_df <- loadings_df[c("Variable", "Label", component_names)]
     loading_cols <- 3:(n + 2)
   }
 
-  loadings$Complexity <- (apply(loadings[, loading_cols, drop = FALSE], 1, function(x) sum(x^2)))^2 /
-    apply(loadings[, loading_cols, drop = FALSE], 1, function(x) sum(x^4))
+  loadings_df$Complexity <- (apply(loadings_df[, loading_cols, drop = FALSE], 1, function(x) sum(x^2)))^2 /
+    apply(loadings_df[, loading_cols, drop = FALSE], 1, function(x) sum(x^4))
 
   # Add attributes
-  attr(loadings, "summary") <- data_summary
-  attr(loadings, "model") <- model
-  attr(loadings, "rotation") <- "none"
-  attr(loadings, "scores") <- scores
-  attr(loadings, "additional_arguments") <- list(...)
-  attr(loadings, "n") <- n
-  attr(loadings, "threshold") <- threshold
-  attr(loadings, "sort") <- sort
-  attr(loadings, "type") <- "glmpca"
-  attr(loadings, "loadings_columns") <- loading_cols
+  attr(loadings_df, "summary") <- data_summary
+  attr(loadings_df, "model") <- model
+  attr(loadings_df, "rotation") <- "none"
+  attr(loadings_df, "scores") <- scores
+  attr(loadings_df, "additional_arguments") <- list(...)
+  attr(loadings_df, "n") <- n
+  attr(loadings_df, "threshold") <- threshold
+  attr(loadings_df, "sort") <- sort
+  attr(loadings_df, "type") <- "glmpca"
+  attr(loadings_df, "loadings_columns") <- loading_cols
 
   # Sorting
   if (isTRUE(sort)) {
-    loadings <- .sort_loadings(loadings)
+    loadings_df <- .sort_loadings(loadings_df)
   }
 
   # Replace by NA all cells below threshold
   if (!is.null(threshold)) {
-    loadings <- .filter_loadings(loadings, threshold = threshold)
+    loadings_df <- .filter_loadings(loadings_df, threshold = threshold)
   }
 
   # Add some more attributes
-  attr(loadings, "loadings_long") <- .long_loadings(
-    loadings,
+  attr(loadings_df, "loadings_long") <- .long_loadings(
+    loadings_df,
     threshold = threshold,
     loadings_columns = loading_cols
   )
-  attr(loadings, "closest_component") <- .closest_component(
-    loadings,
+  attr(loadings_df, "closest_component") <- .closest_component(
+    loadings_df,
     loadings_columns = loading_cols,
     variable_names = variable_names
   )
 
   # add class-attribute for printing
-  class(loadings) <- unique(c("parameters_pca", "see_parameters_pca", class(loadings)))
+  class(loadings_df) <- unique(c("parameters_pca", "see_parameters_pca", class(loadings_df)))
 
-  loadings
+  loadings_df
 }

@@ -275,6 +275,7 @@ glm
 glm's
 glmgee
 glmmTMB
+glmpca
 glmx
 glmtoolbox
 hclust
@@ -287,6 +288,7 @@ https
 hyperspectral
 interpretability
 interpretable
+invertible
 io
 ivfixed
 ivprobit
@@ -339,6 +341,7 @@ nlme
 nnet
 nubmer
 onwards
+orthogonalizes
 pam
 pamk
 patilindrajeets
