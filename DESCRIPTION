@@ -217,6 +217,7 @@ Suggests:
     sandwich,
     see (>= 0.8.1),
     serp,
+    spaMM,
     sparsepca,
     survey,
     survival,

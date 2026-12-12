@@ -158,6 +158,7 @@
 # spaMM -------------------
 
 .extract_random_variances.HLfit <- function(model, ci = 0.95, effects = "random", ...) {
+  insight::check_if_installed("spaMM")
   vc <- spaMM::VarCorr(model)
   is_resid <- vc$Group == "Residual"
   # standard deviations of random intercepts, slopes and the residual
@@ -174,7 +175,7 @@
   if (length(cor_cols)) {
     cors <- do.call(rbind, lapply(unique(vc$Group[!is_resid]), function(g) {
       rows <- which(vc$Group == g)
-      terms <- gsub("(Intercept)", "Intercept", vc$Term[rows], fixed = TRUE)
+      term_names <- gsub("(Intercept)", "Intercept", vc$Term[rows], fixed = TRUE)
       out <- NULL
       # the k-th "Cor" column holds correlations with the k-th term
       for (k in seq_along(cor_cols)) {
@@ -182,7 +183,7 @@
           value <- vc[[cor_cols[k]]][rows[j]]
           if (j > k && !is.na(value)) {
             out <- rbind(out, data.frame(
-              Parameter = paste0("Cor (", terms[k], "~", terms[j], ")"),
+              Parameter = paste0("Cor (", term_names[k], "~", term_names[j], ")"),
               Coefficient = value,
               Group = g,
               stringsAsFactors = FALSE

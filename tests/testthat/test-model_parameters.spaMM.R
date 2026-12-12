@@ -14,6 +14,6 @@ test_that("model_parameters.HLfit, random effects", {
 
   out <- model_parameters(m, effects = "all")
   expect_identical(unique(out$Effects), c("fixed", "random"))
-  expect_identical(nrow(out), 6L)
-  expect_identical(nrow(model_parameters(m)), 2L)
+  expect_shape(out, nrow = 6L)
+  expect_shape(model_parameters(m), nrow = 2L)
 })
