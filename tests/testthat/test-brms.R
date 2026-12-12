@@ -113,3 +113,20 @@ test_that("mp, studies in meta analysis correctly printed", {
     )
   )
 })
+
+test_that("model_parameters, brms categorical model has Response column, #1277", {
+  m <- suppressWarnings(insight::download_model("brms_categorical_1_fct"))
+  skip_if(is.null(m))
+  # requires the Response column of clean_parameters() for categorical models
+  skip_if_not("Response" %in% colnames(insight::clean_parameters(m)))
+  out <- model_parameters(m, verbose = FALSE)
+  expect_identical(out$Response, c("4", "5", "4", "5"))
+  expect_identical(
+    insight::clean_parameters(m)$Cleaned_Parameter,
+    c("(Intercept)", "(Intercept)", "mpg", "mpg")
+  )
+  # print groups by response level
+  txt <- capture.output(print(out))
+  expect_true(any(grepl("Response level: 4", txt, fixed = TRUE)))
+  expect_true(any(grepl("Response level: 5", txt, fixed = TRUE)))
+})
