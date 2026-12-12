@@ -20,7 +20,15 @@
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
 
+* `model_parameters()` for *metafor* `rma.uni()` models reports the
+  heterogeneity estimates `tau2`, `tau`, `I2` and `H2` with confidence
+  intervals from `confint()` as random effects. For models with moderators,
+  they describe the residual heterogeneity (easystats/insight#726).
+
 ## Bug fixes
+
+* `model_parameters()` for *metafor* `rma()` models with a continuous moderator
+  no longer fails with an error about differing numbers of rows.
 
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
