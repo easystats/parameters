@@ -118,6 +118,22 @@ A data frame of indices related to the model's parameters.
 \description{
 Extract and compute indices and measures to describe parameters of meta-analysis models.
 }
+\details{
+For random-effects and mixed-effects models fitted with \code{\link[metafor:rma.uni]{metafor::rma.uni()}},
+the table contains the heterogeneity estimates \code{tau2} (between-study
+variance), \code{tau} (its square root), \code{I2} (percentage of total variability
+that is due to heterogeneity) and \code{H2} (ratio of total to sampling
+variability) as rows with \code{Effects = "random"}. For models with moderators,
+these describe the residual heterogeneity. The point estimates are taken
+from the model object. Confidence intervals are computed by
+\code{\link[metafor:confint.rma]{metafor::confint.rma.uni()}}, which uses the Q-profile method for the
+default \code{method = "REML"} and the other estimators supported by \code{metafor}.
+\code{I2} is reported in percent, as in \code{metafor}. The rows are not added for
+fixed-effects models, for models with a fixed \code{tau2}, or when \code{standardize}
+is used, because the heterogeneity estimates are then not on the scale of the
+reported coefficients. They are not affected by \code{exponentiate}, and they are
+always on the scale of the effect size measure of the model.
+}
 \examples{
 library(parameters)
 mydat <<- data.frame(

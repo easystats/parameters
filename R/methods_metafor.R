@@ -46,6 +46,22 @@
 #' }
 #' }
 #'
+#' @details
+#' For random-effects and mixed-effects models fitted with [metafor::rma.uni()],
+#' the table contains the heterogeneity estimates `tau2` (between-study
+#' variance), `tau` (its square root), `I2` (percentage of total variability
+#' that is due to heterogeneity) and `H2` (ratio of total to sampling
+#' variability) as rows with `Effects = "random"`. For models with moderators,
+#' these describe the residual heterogeneity. The point estimates are taken
+#' from the model object. Confidence intervals are computed by
+#' [metafor::confint.rma.uni()], which uses the Q-profile method for the
+#' default `method = "REML"` and the other estimators supported by `metafor`.
+#' `I2` is reported in percent, as in `metafor`. The rows are not added for
+#' fixed-effects models, for models with a fixed `tau2`, or when `standardize`
+#' is used, because the heterogeneity estimates are then not on the scale of the
+#' reported coefficients. They are not affected by `exponentiate`, and they are
+#' always on the scale of the effect size measure of the model.
+#'
 #' @return A data frame of indices related to the model's parameters.
 #' @export
 model_parameters.rma <- function(
@@ -91,6 +107,11 @@ model_parameters.rma <- function(
     if (group_variable %in% colnames(model_data)) {
       subgroups <- sort(unique(model_data[[group_variable]]))
     }
+  }
+
+  # continuous moderators have no subgroups
+  if (length(subgroups) != nrow(meta_analysis_overall)) {
+    subgroups <- NULL
   }
 
   if (nrow(meta_analysis_overall) > 1 && !is.null(subgroups)) {
@@ -150,6 +171,13 @@ model_parameters.rma <- function(
     out <- out[out$Parameter == "Overall", ]
   }
 
+  # heterogeneity (random effects variance components)?
+  heterogeneity <- .metafor_heterogeneity(model, ci, standardize)
+  if (!is.null(heterogeneity)) {
+    out$Effects <- "fixed"
+    out <- .metafor_add_heterogeneity(out, heterogeneity)
+  }
+
   original_attributes$names <- names(out)
   original_attributes$row.names <- seq_len(nrow(out))
   original_attributes$pretty_names <- stats::setNames(out$Parameter, out$Parameter)
@@ -163,10 +191,73 @@ model_parameters.rma <- function(
   if (!"Method" %in% names(out)) {
     out$Method <- "Meta-analysis using 'metafor'"
   }
+  # heterogeneity rows have no method, use the method of the other rows
+  if (anyNA(out$Method) && !all(is.na(out$Method))) {
+    out$Method[is.na(out$Method)] <- out$Method[!is.na(out$Method)][1]
+  }
 
   attr(out, "title") <- unique(out$Method)
 
   out
+}
+
+
+# heterogeneity estimates (tau2, tau, I2, H2) of random-effects models fitted
+# with `rma.uni()`. Estimates come from the model object, confidence intervals
+# from `confint()`. Returns `NULL` if not available.
+.metafor_heterogeneity <- function(model, ci, standardize = NULL) {
+  if (
+    !inherits(model, "rma.uni") ||
+      length(ci) != 1L ||
+      is.na(ci) ||
+      !is.null(standardize) ||
+      isTRUE(model$method %in% c("FE", "EE")) ||
+      isTRUE(model$tau2.fix) ||
+      is.null(model$tau2) ||
+      is.null(model$I2) ||
+      is.null(model$H2)
+  ) {
+    return(NULL)
+  }
+
+  ci_random <- tryCatch(
+    suppressWarnings(stats::confint(model, level = 100 * ci)$random),
+    error = function(e) NULL
+  )
+  if (is.null(ci_random) || nrow(ci_random) != 4L) {
+    ci_random <- matrix(
+      NA_real_,
+      nrow = 4L,
+      ncol = 3L,
+      dimnames = list(NULL, c("estimate", "ci.lb", "ci.ub"))
+    )
+  }
+
+  out <- data.frame(
+    Parameter = c("tau2", "tau", "I2", "H2"),
+    Coefficient = c(model$tau2, sqrt(model$tau2), model$I2, model$H2),
+    CI = ci,
+    CI_low = as.vector(ci_random[, "ci.lb"]),
+    CI_high = as.vector(ci_random[, "ci.ub"]),
+    stringsAsFactors = FALSE
+  )
+  out$Effects <- "random"
+  out
+}
+
+
+# append heterogeneity rows to the table of fixed effects, columns that are
+# not available for heterogeneity estimates are filled with `NA`
+.metafor_add_heterogeneity <- function(out, heterogeneity) {
+  heterogeneity$Group <- "Heterogeneity"
+  # models with subgroups are printed by subgroup
+  if ("Subgroup" %in% names(out)) {
+    heterogeneity$Subgroup <- "Heterogeneity"
+  }
+  out$Group <- ""
+  missing_columns <- setdiff(names(out), names(heterogeneity))
+  heterogeneity[missing_columns] <- NA
+  rbind(out, heterogeneity[names(out)])
 }
 
 
