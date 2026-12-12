@@ -94,9 +94,11 @@ test_that("es_type = 'default' reports the default effect size of htest objects"
 test_that("es_type = 'default' leaves tests without default effect size unchanged", {
   skip_if_not_installed("effectsize")
   m <- cor.test(mtcars$mpg, mtcars$cyl)
-  expect_silent(out <- model_parameters(m, es_type = "default"))
+  expect_silent(model_parameters(m, es_type = "default"))
+  out <- model_parameters(m, es_type = "default")
   expect_equal(out, model_parameters(m), ignore_attr = TRUE)
   m <- binom.test(5, 10)
-  expect_silent(out <- model_parameters(m, es_type = "default"))
+  expect_silent(model_parameters(m, es_type = "default"))
+  out <- model_parameters(m, es_type = "default")
   expect_equal(out, model_parameters(m), ignore_attr = TRUE)
 })

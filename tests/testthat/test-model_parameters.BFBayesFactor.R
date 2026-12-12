@@ -211,7 +211,7 @@ test_that("model_parameters.BFBayesFactor, es_type = 'default'", {
   expect_true(all(c("Cramers_v_adjusted", "Cramers_CI_low") %in% names(out)))
 
   model <- BayesFactor::correlationBF(x[1:10], y[1:10])
-  expect_equal(
+  expect_identical(
     model_parameters(model, es_type = "default")$Parameter,
     model_parameters(model)$Parameter
   )
