@@ -102,7 +102,7 @@ test_that("bootstrap_model and model_parameters, bootstrap svyglm", {
     unname(apply(boot, 2, stats::quantile, probs = 0.025)),
     tolerance = 1e-8
   )
-  expect_identical(attributes(out)$bootstrap, TRUE)
+  expect_true(attributes(out)$bootstrap)
   wald <- model_parameters(m)
   width <- wald$CI_high - wald$CI_low
   expect_lt(max(abs(out$CI_low - wald$CI_low) / width), 0.2)
@@ -146,4 +146,29 @@ test_that("bootstrap_model svyglm with replicate weights", {
   m <- survey::svyglm(api00 ~ ell + meals, design = rep_design)
   boot <- bootstrap_model(m, iterations = 1000)
   expect_identical(nrow(boot), 50L)
+})
+
+test_that("bootstrap svyglm, formula in a variable and footer", {
+  data(api, package = "survey")
+  dstrat <- survey::svydesign(
+    id = ~1,
+    strata = ~stype,
+    weights = ~pw,
+    data = apistrat,
+    fpc = ~fpc
+  )
+  f <- api00 ~ ell + meals
+  m <- survey::svyglm(f, design = dstrat)
+  set.seed(1)
+  boot <- bootstrap_model(m, iterations = 50)
+  expect_identical(dim(boot), c(50L, 3L))
+  set.seed(1)
+  out <- model_parameters(m, bootstrap = TRUE, iterations = 50)
+  # the footer is printed as a message
+  printed <- capture.output({
+    msgs <- capture.output(print(out), type = "message")
+  })
+  footer <- paste(c(printed, msgs), collapse = "\n")
+  expect_match(footer, "design-based bootstrap", fixed = TRUE)
+  expect_false(grepl("naive bootstrap", footer, fixed = TRUE))
 })

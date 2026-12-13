@@ -800,11 +800,16 @@ format.parameters_sem <- function(
     )
 
     if (isTRUE(bootstrap)) {
-      sampling_method <- ifelse(
-        isTRUE(.unicode_symbols()),
-        "na\u0131ve bootstrap",
-        "naive bootstrap"
-      )
+      sampling_method <- if (any(model_class %in% c("svyglm", "svyolr"))) {
+        # survey models are bootstrapped with replicate weights of the design
+        "design-based bootstrap"
+      } else {
+        ifelse(
+          isTRUE(.unicode_symbols()),
+          "na\u0131ve bootstrap",
+          "naive bootstrap"
+        )
+      }
     } else if (isTRUE(simulated)) {
       sampling_method <- "simulated multivariate normal"
     } else {

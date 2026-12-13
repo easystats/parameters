@@ -118,10 +118,16 @@ bootstrap_model.svyolr <- bootstrap_model.svyglm
   }
   fit_call$design <- repdesign
   fit_call$return.replicates <- TRUE
+  # evaluate where the model was fitted, so that objects named in the call
+  # (e.g. a formula stored in a variable) are found
+  fit_env <- .safe(environment(stats::formula(model)))
+  if (is.null(fit_env)) {
+    fit_env <- globalenv()
+  }
   fit <- if (verbose) {
-    eval(fit_call)
+    eval(fit_call, envir = fit_env)
   } else {
-    suppressMessages(suppressWarnings(eval(fit_call)))
+    suppressMessages(suppressWarnings(eval(fit_call, envir = fit_env)))
   }
 
   out <- as.data.frame(fit$replicates)
