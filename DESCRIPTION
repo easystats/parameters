@@ -1,7 +1,7 @@
 Type: Package
 Package: parameters
 Title: Processing of Model Parameters
-Version: 0.31.0.10
+Version: 0.31.0.11
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -153,7 +153,6 @@ Suggests:
     haven,
     httr2,
     Hmisc,
-    INLA,
     ivreg,
     knitr,
     lavaan,
@@ -233,7 +232,6 @@ Suggests:
     WeightIt (>= 1.2.0),
     withr,
     WRS2
-Additional_repositories: https://inla.r-inla-download.org/R/stable
 VignetteBuilder:
     knitr
 Encoding: UTF-8
