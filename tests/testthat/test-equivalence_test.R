@@ -149,3 +149,32 @@ test_that("equivalence_test, unequal rope-range, plots", {
     variant = snapshot_variant()
   )
 })
+
+test_that("equivalence_test.estimate_means() keeps idvars columns", {
+  skip_if_not_installed("modelbased")
+  skip_if_not_installed("emmeans")
+
+  # the call is re-evaluated by equivalence_test(), so the model must be global
+  m_idvars <- lm(mpg ~ factor(cyl) * am + wt, data = mtcars)
+  assign("m_idvars", m_idvars, envir = globalenv())
+  withr::defer(rm("m_idvars", envir = globalenv()))
+  em <- modelbased::estimate_means(m_idvars, by = c("cyl", "am"), backend = "emmeans")
+
+  # without idvars, only the first focal term identifies rows
+  out <- equivalence_test(em)
+  expect_null(attr(out, "idvars"))
+  expect_false("am" %in% colnames(out))
+
+  # modelbased and bayestestR set the attribute for Bayesian models
+  attr(em, "idvars") <- c("cyl", "am")
+  out <- equivalence_test(em)
+  expect_identical(attr(out, "idvars"), c("cyl", "am"))
+  expect_identical(colnames(out)[1:2], c("cyl", "am"))
+  expect_identical(out$am, as.data.frame(em)$am)
+  expect_identical(nrow(out), nrow(em))
+
+  # attribute survives formatting
+  fmt <- format(out)
+  expect_true(all(c("cyl", "am") %in% colnames(fmt)))
+  expect_output(print(out), "cyl | am", fixed = TRUE)
+})

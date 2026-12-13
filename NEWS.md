@@ -20,6 +20,13 @@
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
 
+* `print()`, `format()` and related methods keep the columns named in the
+  `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
+  in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
+  `equivalence_test()` for **modelbased** objects keeps the `"idvars"` attribute
+  and the columns it names. Row identification by several columns requires
+  insight#1369 (#1023).
+
 ## Bug fixes
 
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
