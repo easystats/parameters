@@ -20,6 +20,13 @@
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
 
+* `model_parameters()` and `bootstrap_model()` support `bootstrap = TRUE` for
+  `survey::svyglm()` and `survey::svyolr()` models. The survey design is
+  converted to a bootstrap replicate-weights design with
+  `survey::as.svrepdesign(type = "bootstrap")`, and the model is refitted with
+  each set of replicate weights. Previously, `bootstrap` was ignored for
+  `svyglm()` models, and `svyolr()` models failed (#918).
+
 ## Bug fixes
 
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
