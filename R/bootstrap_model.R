@@ -53,9 +53,9 @@
 #' Models from **survey** (`svyglm()` and `svyolr()`) are not bootstrapped by
 #' resampling cases, because this ignores the survey design. Instead, the design
 #' is converted to a bootstrap replicate-weights design with
-#' `survey::as.svrepdesign(type = "bootstrap", replicates = iterations)` (a
-#' rescaled bootstrap, see Canty and Davison, 1999, and the **survey**
-#' documentation), and the model is refitted once per set of replicate weights.
+#' `survey::as.svrepdesign(type = "bootstrap", replicates = iterations)` (the
+#' bootstrap of Canty and Davison, 1999, see the **survey** documentation), and
+#' the model is refitted once per set of replicate weights.
 #' The returned data frame contains the replicate coefficients. If the design
 #' already is a replicate-weights design, its replicates are used and
 #' `iterations` is ignored. Arguments like `type` or `parallel` do not apply.

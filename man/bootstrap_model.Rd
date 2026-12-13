@@ -88,9 +88,9 @@ errors can be too small.
 Models from \strong{survey} (\code{svyglm()} and \code{svyolr()}) are not bootstrapped by
 resampling cases, because this ignores the survey design. Instead, the design
 is converted to a bootstrap replicate-weights design with
-\code{survey::as.svrepdesign(type = "bootstrap", replicates = iterations)} (a
-rescaled bootstrap, see Canty and Davison, 1999, and the \strong{survey}
-documentation), and the model is refitted once per set of replicate weights.
+\code{survey::as.svrepdesign(type = "bootstrap", replicates = iterations)} (the
+bootstrap of Canty and Davison, 1999, see the \strong{survey} documentation), and
+the model is refitted once per set of replicate weights.
 The returned data frame contains the replicate coefficients. If the design
 already is a replicate-weights design, its replicates are used and
 \code{iterations} is ignored. Arguments like \code{type} or \code{parallel} do not apply.

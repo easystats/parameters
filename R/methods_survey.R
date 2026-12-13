@@ -76,9 +76,9 @@ bootstrap_model.svyolr <- bootstrap_model.svyglm
 
 # replicate-weight bootstrap for models fitted with survey::svyglm() and
 # survey::svyolr(). Resampling cases would ignore the sampling design, so the
-# design is converted to a bootstrap replicate-weights design (Rao-Wu rescaled
-# bootstrap, see ?survey::as.svrepdesign), and the model is refitted with each
-# set of replicate weights.
+# design is converted to a bootstrap replicate-weights design (the bootstrap of
+# Canty and Davison, see ?survey::as.svrepdesign), and the model is refitted
+# with each set of replicate weights.
 .bootstrap_survey <- function(model, iterations = 1000, verbose = FALSE) {
   insight::check_if_installed("survey")
 
