@@ -2,6 +2,12 @@
 
 ## Changes
 
+* `model_parameters()` supports `inla` models (*INLA*), including their fixed
+  effects priors. It uses posterior draws from `insight::get_parameters()`.
+  `standard_error()` and `p_value()` have `inla` methods. This needs an
+  *insight* version with `inla` support. Bayes factors (`test = "bf"`) need a
+  *bayestestR* version with `inla` support (easystats/bayestestR#457).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
