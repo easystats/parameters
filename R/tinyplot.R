@@ -354,7 +354,7 @@ tinyplot.parameters_model <- function(
 #'     follows the density of the draws.)
 #' - the _functional_ equivalents of the above plot types, e.g.
 #'   [`tinyplot::type_density()`], [`tinyplot::type_ridge()`], etc. These forms
-#'   are useful for (safely) passing type-specific customizatons, e.g.
+#'   are useful for (safely) passing type-specific customizations, e.g.
 #'   `type = type_ridge(scale = 1)`, although they should also propagate if
 #'   passed through `...`. See Examples.
 #' @param data The model that was used to create `x`. Usually not needed:
@@ -514,13 +514,13 @@ tinyplot.parameters_simulate <- function(
 
   summary_stats <- as.data.frame(x)
 
-  # `simulate_model()` returns one column per row of `x`, in the same order
-  # (both come from the same call). that positional match is what lets us carry
-  # over the labels and the effects/component/response columns, and it is also
-  # our guard against a model that no longer matches `x`.
-  if (ncol(draws) != nrow(summary_stats)) {
+  # match the draws to the rows of `x`, so that we can carry over the labels and
+  # the effects/component/response columns. this is also our guard against a
+  # model that does not match `x`.
+  draws <- .tinyplot_match_draws(draws, summary_stats)
+  if (is.null(draws)) {
     insight::format_error(
-      "The model does not match this object: it has a different number of parameters.",
+      "The model does not match this object: its parameters are different.",
       "Please provide the model that was used to create it through the `data` argument."
     )
   }
@@ -694,10 +694,13 @@ tinyplot.parameters_simulate <- function(
       .register_tinytheme()
       theme <- "easystats"
     } else if (length(extra)) {
-      # `tinytheme_get()` only knows the name of the global theme, so any tweaks
-      # the user made to it are lost for this one plot. leaving the theme alone
-      # (`NULL`) avoids that, but we need a theme to carry the extra parameters.
-      theme <- current
+      # we need a theme to carry the extra parameters, but `tinytheme_get()` only
+      # knows the name of the global theme. so pass on its current parameters
+      # too, which include any tweaks the user made to it. `tinyplot()` restores
+      # the global theme afterwards.
+      current_pars <- tinyplot::tpar()
+      current_pars[["tinytheme"]] <- NULL
+      theme <- c(list(theme = current), current_pars)
     } else {
       return(NULL)
     }
@@ -738,6 +741,33 @@ tinyplot.parameters_simulate <- function(
     }
   }
   dots
+}
+
+
+# match the columns of re-simulated `draws` to the rows of the summary `x`, or
+# return `NULL` if they don't match. `simulate_model()` usually names its columns
+# like the parameters, in the same order. multivariate (mlm) models append the
+# response, and multinomial ones repeat the names across responses, so names
+# alone are not always unique. and if `x` was simulated for a subset of the
+# model, e.g. `component = "conditional"`, the default re-simulation may return
+# more columns than `x` has rows, which we then select by name.
+#' @keywords internal
+.tinyplot_match_draws <- function(draws, x) {
+  draw_names <- colnames(draws)
+  keys <- list(x$Parameter)
+  if ("Response" %in% colnames(x)) {
+    keys <- c(keys, list(paste0(x$Parameter, x$Response)))
+  }
+  for (k in keys) {
+    if (identical(k, draw_names)) {
+      return(draws)
+    }
+  }
+  if (!anyDuplicated(draw_names) && !anyDuplicated(x$Parameter) &&
+    all(x$Parameter %in% draw_names)) {
+    return(draws[x$Parameter])
+  }
+  NULL
 }
 
 

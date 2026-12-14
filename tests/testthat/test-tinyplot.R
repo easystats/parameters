@@ -69,6 +69,11 @@ test_that("tinyplot methods use the easystats theme by default", {
   tinyplot::tinytheme("clean", facet.bg = "gray90")
   on.exit(tinyplot::tinytheme(), add = TRUE)
   expect_null(grab(mp)$theme)
+  # size arguments need a theme to carry them, which keeps those tweaks too
+  theme <- grab(mp, size_axis_text = 2)$theme
+  expect_identical(theme$theme, "clean")
+  expect_identical(theme$facet.bg, "gray90")
+  expect_identical(theme$cex.axis, 2)
   tinyplot::tinytheme()
 
   model <- lm(mpg ~ wt + drat, data = mtcars)
@@ -376,8 +381,8 @@ test_that("tinyplot.parameters_simulate works", {
   on.exit(grDevices::dev.off())
 
   set.seed(123)
-  model <- lm(mpg ~ wt + drat + factor(am), data = mtcars)
-  result <- simulate_parameters(model)
+  sim_model <- lm(mpg ~ wt + drat + factor(am), data = mtcars)
+  result <- simulate_parameters(sim_model)
 
   expect_no_error(tinyplot::tinyplot(result))
   out <- withVisible(tinyplot::tinyplot(result))
@@ -393,8 +398,8 @@ test_that("tinyplot.parameters_simulate supports all plot types", {
   on.exit(grDevices::dev.off())
 
   set.seed(123)
-  model <- lm(mpg ~ wt + drat, data = mtcars)
-  result <- simulate_parameters(model)
+  sim_model <- lm(mpg ~ wt + drat, data = mtcars)
+  result <- simulate_parameters(sim_model)
 
   for (plot_type in c("density", "ridge", "violin", "boxplot", "jitter", "sina")) {
     expect_no_error(tinyplot::tinyplot(result, type = plot_type))
@@ -410,10 +415,10 @@ test_that("tinyplot.parameters_simulate supports all plot types", {
 test_that("tinyplot.parameters_simulate puts the first parameter on top", {
   skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
 
-  model <- lm(mpg ~ wt + drat, data = mtcars)
-  result <- simulate_parameters(model)
+  sim_model <- lm(mpg ~ wt + drat, data = mtcars)
+  result <- simulate_parameters(sim_model)
   grab <- function(...) {
-    .grab_tinyplot_args(tinyplot.parameters_simulate, result, data = model, ...)
+    .grab_tinyplot_args(tinyplot.parameters_simulate, result, data = sim_model, ...)
   }
 
   # parameters on the horizontal axis keep model order, left to right
@@ -436,8 +441,8 @@ test_that("tinyplot.parameters_simulate arguments work", {
   on.exit(grDevices::dev.off())
 
   set.seed(123)
-  model <- lm(mpg ~ wt + drat, data = mtcars)
-  result <- simulate_parameters(model)
+  sim_model <- lm(mpg ~ wt + drat, data = mtcars)
+  result <- simulate_parameters(sim_model)
 
   expect_no_error(tinyplot::tinyplot(result, zero = TRUE))
   expect_no_error(tinyplot::tinyplot(result, show_intercept = TRUE))
@@ -445,7 +450,7 @@ test_that("tinyplot.parameters_simulate arguments work", {
   expect_no_error(tinyplot::tinyplot(result, zero = TRUE, type = "violin", flip = TRUE))
 
   # the model can be passed explicitly, instead of being looked up
-  expect_no_error(tinyplot::tinyplot(result, data = model))
+  expect_no_error(tinyplot::tinyplot(result, data = sim_model))
 
   # axis limits and labels can be set explicitly. the estimate is on the y-axis
   # for violin/boxplot/jitter/sina, but on the x-axis for density/ridge
@@ -466,8 +471,8 @@ test_that("tinyplot.parameters_simulate extends the estimate axis to zero", {
   # scaled up so every simulated draw is far from zero, and `zero = TRUE` has
   # to widen the axis to cover it
   d <- transform(mtcars, big = mpg * 100)
-  model <- lm(big ~ wt, data = d)
-  result <- simulate_parameters(model)
+  sim_model <- lm(big ~ wt, data = d)
+  result <- simulate_parameters(sim_model)
 
   usr <- function(...) {
     grDevices::pdf(NULL)
@@ -492,15 +497,35 @@ test_that("tinyplot.parameters_simulate errors when the model does not match", {
   on.exit(grDevices::dev.off())
 
   set.seed(123)
-  model <- lm(mpg ~ wt + drat, data = mtcars)
-  result <- simulate_parameters(model)
+  sim_model <- lm(mpg ~ wt + drat, data = mtcars)
+  result <- simulate_parameters(sim_model)
 
-  # a model with a different number of parameters cannot supply the draws
+  # a model with different parameters cannot supply the draws, whether or not
+  # it has the same number of them
   other_model <- lm(mpg ~ cyl, data = mtcars)
   expect_error(
     tinyplot::tinyplot(result, data = other_model),
     regexp = "does not match this object"
   )
+  other_model <- lm(mpg ~ cyl + gear, data = mtcars)
+  expect_error(
+    tinyplot::tinyplot(result, data = other_model),
+    regexp = "does not match this object"
+  )
+})
+
+
+test_that("tinyplot.parameters_simulate handles multivariate models", {
+  skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
+
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+
+  # the draws of an mlm append the response to the parameter names
+  set.seed(123)
+  sim_model <- lm(cbind(mpg, hp) ~ wt, data = mtcars)
+  result <- simulate_parameters(sim_model)
+  expect_no_error(tinyplot::tinyplot(result))
 })
 
 
@@ -513,18 +538,23 @@ test_that("tinyplot.parameters_simulate handles multiple components", {
 
   data("Salamanders", package = "glmmTMB")
   set.seed(123)
-  model <- glmmTMB::glmmTMB(
+  sim_model <- glmmTMB::glmmTMB(
     count ~ spp + mined + (1 | site),
     ziformula = ~mined,
     family = poisson(),
     data = Salamanders
   )
-  result <- simulate_parameters(model)
+  result <- simulate_parameters(sim_model)
 
   # zero-inflation parameters keep their suffix, so they stay distinguishable
   expect_true(any(grepl("_zi$", as.data.frame(result)$Parameter)))
   expect_no_error(tinyplot::tinyplot(result))
   expect_no_error(tinyplot::tinyplot(result, component = "zero_inflated"))
+
+  # simulating only some components still works: the re-simulated draws then
+  # include the other components, too, which are matched away by name
+  result_cond <- simulate_parameters(sim_model, component = "conditional")
+  expect_no_error(tinyplot::tinyplot(result_cond))
 
   # the suffix must not hide the intercept from `show_intercept`: both
   # "(Intercept)" and "(Intercept)_zi" are dropped by default, and kept on request
@@ -556,8 +586,8 @@ test_that("tinyplot.parameters_simulate handles multinomial models", {
   on.exit(grDevices::dev.off())
 
   set.seed(123)
-  model <- nnet::multinom(Species ~ Sepal.Width, data = iris, trace = FALSE)
-  result <- simulate_parameters(model)
+  sim_model <- nnet::multinom(Species ~ Sepal.Width, data = iris, trace = FALSE)
+  result <- simulate_parameters(sim_model)
   expect_no_error(tinyplot::tinyplot(result))
 })
 

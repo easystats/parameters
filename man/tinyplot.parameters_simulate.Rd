@@ -38,7 +38,7 @@ follows the density of the draws.)
 }
 \item the \emph{functional} equivalents of the above plot types, e.g.
 \code{\link[tinyplot:type_density]{tinyplot::type_density()}}, \code{\link[tinyplot:type_ridge]{tinyplot::type_ridge()}}, etc. These forms
-are useful for (safely) passing type-specific customizatons, e.g.
+are useful for (safely) passing type-specific customizations, e.g.
 \code{type = type_ridge(scale = 1)}, although they should also propagate if
 passed through \code{...}. See Examples.
 }}
