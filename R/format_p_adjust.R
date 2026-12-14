@@ -277,6 +277,45 @@ format_p_adjust <- function(method) {
 }
 
 
+# adjusted CIs for emmeans objects -----
+
+# `emmeans` adjusts CIs with the same method as p-values for "tukey",
+# "scheffe", "sidak", "bonferroni", and "mvt". For the other methods of
+# `stats::p.adjust()`, it uses a Bonferroni adjustment for CIs. We use the
+# CIs of `emmeans`, so that they match `summary(x, infer = TRUE, adjust = )`.
+# `.p_adjust()` applies the methods of `stats::p.adjust()` to all rows, while
+# `emmeans` adjusts within each `by` group. For these methods, the CIs treat
+# all rows as one family (`by = NULL`), so that CIs and p-values agree.
+.ci_adjust_emmeans <- function(model, params, p_adjust, ci, verbose = TRUE) {
+  all_methods <- c(stats::p.adjust.methods, "tukey", "scheffe", "sidak", "mvt")
+  method <- all_methods[match(tolower(p_adjust), tolower(all_methods))]
+  if (is.na(method) || method == "none" || !all(c("CI_low", "CI_high") %in% colnames(params))) {
+    return(params)
+  }
+  s <- if (method %in% stats::p.adjust.methods) {
+    .safe(summary(model, level = ci, adjust = method, infer = c(TRUE, FALSE), by = NULL))
+  } else {
+    .safe(summary(model, level = ci, adjust = method, infer = c(TRUE, FALSE)))
+  }
+  if (!is.null(s)) {
+    s <- as.data.frame(s)
+  }
+  ci_low <- if (is.null(s)) NULL else s[[grep("lower.CL|LCL", colnames(s))[1]]]
+  ci_high <- if (is.null(s)) NULL else s[[grep("upper.CL|UCL", colnames(s))[1]]]
+  if (is.null(ci_low) || is.null(ci_high) || length(ci_low) != nrow(params)) {
+    if (verbose) {
+      insight::format_warning(
+        paste0("Could not apply ", p_adjust, "-adjustment to confidence intervals.")
+      )
+    }
+    return(params)
+  }
+  params$CI_low <- ci_low
+  params$CI_high <- ci_high
+  params
+}
+
+
 # sup-t adjustment -----
 
 .p_adjust_supt <- function(model, params) {
@@ -330,7 +369,7 @@ format_p_adjust <- function(method) {
   params$CI_low <- params$Coefficient - crit * params$SE
   params$CI_high <- params$Coefficient + crit * params$SE
   # udpate p-values
-  for (i in 1:nrow(params)) {
+  for (i in seq_len(nrow(params))) {
     params$p[i] <- 1 -
       mvtnorm::pmvt(
         lower = rep(
