@@ -42,7 +42,7 @@ for such inferential statistics (see \emph{Li and Redden 2015}). The
 \emph{Between-within} denominator degrees of freedom approximation is
 recommended in particular for (generalized) linear mixed models with repeated
 measurements (longitudinal design). For models with one grouping factor,
-\code{dof_betwithin()} follows the rule of SAS \code{PROC MIXED} with
+\code{dof_betwithin()} follows the rule of SAS \verb{PROC MIXED} with
 \code{DDFM=BETWITHIN}. Terms that vary within clusters get \code{N - clusters - rank}
 degrees of freedom, and all other terms, including the intercept, get
 \code{clusters - rank}, where \code{rank} is the rank of the corresponding columns of
