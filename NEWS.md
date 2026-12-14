@@ -32,6 +32,12 @@
 
 ## Bug fixes
 
+* `format_parameters()` (and the table output of `model_parameters()`) shows
+  the factor levels in coefficient labels for contrast matrices without column
+  names, such as `contrasts = list(x = contr.treatment(3, 1))`. Before, the
+  labels showed the level indices, e.g. `drug [2]` instead of `drug [placebo]`
+  (strengejacke/sjPlot#711).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.

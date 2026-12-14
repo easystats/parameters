@@ -161,6 +161,8 @@ parameters_type <- function(model, ...) {
   }
 
   out$Parameter <- original_parameter
+  # factor levels for coefficients of contrast matrices with index-named columns
+  attr(out, "level_labels") <- reference$level_labels
   out
 }
 
@@ -356,6 +358,14 @@ parameters_type <- function(model, ...) {
     )
   }
 
+  # contrast matrices without column names, e.g. `contr.treatment(3)`, get the
+  # level indices as column names. Remember them, so that the indices can be
+  # replaced by the factor levels in parameter labels
+  index_columns <- lapply(contrast_coding, function(i) {
+    cn <- if (is.array(i)) colnames(i) else NULL
+    if (!is.null(cn) && all(grepl("^[0-9]+$", cn))) cn else NULL
+  })
+
   # if contrasts are given as matrix, find related contrast name
   if (!is.null(contrast_coding)) {
     contrast_coding <- lapply(contrast_coding, function(i) {
@@ -392,6 +402,14 @@ parameters_type <- function(model, ...) {
 
   out$levels <- NA
   out$levels_parent <- NA
+  out$level_labels <- NULL
+  if (!is.null(names(index_columns))) {
+    names(index_columns) <- gsub(
+      "(as\\.ordered|ordered|as\\.factor|factor)\\((.*)\\)",
+      "\\2",
+      names(index_columns)
+    )
+  }
 
   # clean names from on-the-fly conversion, like "as.ordered(x)"
   if (!is.null(contrast_coding) && !is.null(names(contrast_coding))) {
@@ -438,6 +456,18 @@ parameters_type <- function(model, ...) {
     }
     out$levels_parent <- c(out$levels_parent, rep(fac, length(levels)))
     out$levels <- c(out$levels, levels)
+
+    # labels for coefficients of index-named contrast matrices
+    if (!is.null(index_columns[[fac]])) {
+      fac_levels <- if (is.factor(data[[fac]])) levels(data[[fac]]) else sort(unique(data[[fac]]))
+      idx <- as.integer(index_columns[[fac]])
+      if (all(idx <= length(fac_levels))) {
+        out$level_labels <- c(
+          out$level_labels,
+          stats::setNames(as.character(fac_levels[idx]), paste0(fac, index_columns[[fac]]))
+        )
+      }
+    }
   }
   out$levels <- out$levels[!is.na(out$levels)]
   out$levels_parent <- out$levels_parent[!is.na(out$levels_parent)]

@@ -420,5 +420,35 @@ withr::with_options(
         c("am [1] * cyl [6]", "am [1] * cyl [8]")
       )
     })
+    test_that("format_parameters, contrast matrices without column names", {
+      # https://github.com/strengejacke/sjPlot/issues/711
+      set.seed(2)
+      d <- data.frame(
+        y = runif(100),
+        drug = as.factor(sample(c("nonsense", "useful", "placebo"), 100, TRUE)),
+        group = as.factor(sample(c("control", "treatment"), 100, TRUE))
+      )
+      model <- lm(
+        y ~ drug * group,
+        data = d,
+        contrasts = list(group = contr.treatment(2, 1), drug = contr.treatment(3, 1))
+      )
+      fp <- format_parameters(model)
+      expect_identical(
+        unname(fp),
+        c(
+          "(Intercept)", "drug [placebo]", "drug [useful]", "group [treatment]",
+          "drug [placebo] * group [treatment]", "drug [useful] * group [treatment]"
+        )
+      )
+      expect_identical(names(fp), names(coef(model)))
+      # base level is not the first level
+      model <- lm(
+        y ~ drug,
+        data = d,
+        contrasts = list(drug = contr.treatment(3, 2))
+      )
+      expect_identical(unname(format_parameters(model)), c("(Intercept)", "drug [nonsense]", "drug [useful]"))
+    })
   }
 )
