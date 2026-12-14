@@ -441,7 +441,7 @@ withr::with_options(
           "drug [placebo] * group [treatment]", "drug [useful] * group [treatment]"
         )
       )
-      expect_identical(names(fp), names(coef(model)))
+      expect_named(fp, names(coef(model)))
       # base level is not the first level
       model <- lm(
         y ~ drug,
@@ -449,6 +449,81 @@ withr::with_options(
         contrasts = list(drug = contr.treatment(3, 2))
       )
       expect_identical(unname(format_parameters(model)), c("(Intercept)", "drug [nonsense]", "drug [useful]"))
+    })
+    test_that("format_parameters, contrast matrices for factors with digit levels", {
+      set.seed(3)
+      d <- data.frame(
+        y = runif(120),
+        dose = factor(sample(c("0", "1", "2"), 120, TRUE)),
+        flag = factor(sample(c("0", "1"), 120, TRUE))
+      )
+      # matrix named by level: columns "1" and "2" are the levels
+      m1 <- lm(y ~ dose, data = d, contrasts = list(dose = contr.treatment(levels(d$dose))))
+      expect_named(coef(m1), c("(Intercept)", "dose1", "dose2"))
+      expect_identical(unname(format_parameters(m1)), c("(Intercept)", "dose [1]", "dose [2]"))
+      m2 <- lm(y ~ flag, data = d, contrasts = list(flag = contr.treatment(c("0", "1"))))
+      expect_identical(unname(format_parameters(m2)), c("(Intercept)", "flag [1]"))
+      # matrix named by index: columns "2" and "3" are indices of the levels "1" and "2"
+      m3 <- lm(y ~ dose, data = d, contrasts = list(dose = contr.treatment(3)))
+      expect_named(coef(m3), c("(Intercept)", "dose2", "dose3"))
+      expect_identical(unname(format_parameters(m3)), c("(Intercept)", "dose [1]", "dose [2]"))
+      m4 <- lm(y ~ dose, data = d, contrasts = list(dose = contr.treatment(3, 2)))
+      expect_identical(unname(format_parameters(m4)), c("(Intercept)", "dose [0]", "dose [2]"))
+      # model without custom contrasts
+      m5 <- lm(y ~ dose, data = d)
+      expect_identical(unname(format_parameters(m5)), c("(Intercept)", "dose [1]", "dose [2]"))
+    })
+    test_that("format_parameters, contrast matrices named by level", {
+      set.seed(2)
+      d <- data.frame(
+        y = runif(100),
+        drug = factor(sample(c("nonsense", "useful", "placebo"), 100, TRUE)),
+        group = factor(sample(c("control", "treatment"), 100, TRUE))
+      )
+      model <- lm(
+        y ~ drug * group,
+        data = d,
+        contrasts = list(
+          drug = contr.treatment(levels(d$drug)),
+          group = contr.treatment(levels(d$group))
+        )
+      )
+      expect_identical(
+        unname(format_parameters(model)),
+        c(
+          "(Intercept)", "drug [placebo]", "drug [useful]", "group [treatment]",
+          "drug [placebo] * group [treatment]", "drug [useful] * group [treatment]"
+        )
+      )
+      expect_identical(
+        unname(format_parameters(model)),
+        unname(format_parameters(lm(y ~ drug * group, data = d)))
+      )
+    })
+    test_that("format_parameters, contrast matrices without column names, mixed models", {
+      skip_if_not_installed("lme4")
+      set.seed(2)
+      d <- data.frame(
+        y = runif(120),
+        drug = factor(sample(c("nonsense", "useful", "placebo"), 120, TRUE)),
+        group = factor(sample(c("control", "treatment"), 120, TRUE)),
+        id = factor(rep(1:12, 10))
+      )
+      model <- suppressMessages(lme4::lmer(
+        y ~ drug * group + (1 | id),
+        data = d,
+        contrasts = list(group = contr.treatment(2, 1), drug = contr.treatment(3, 1))
+      ))
+      expect_identical(
+        unname(format_parameters(model)),
+        c(
+          "(Intercept)", "drug [placebo]", "drug [useful]", "group [treatment]",
+          "drug [placebo] * group [treatment]", "drug [useful] * group [treatment]"
+        )
+      )
+      # default contrasts are unchanged
+      model <- suppressMessages(lme4::lmer(y ~ drug + (1 | id), data = d))
+      expect_identical(unname(format_parameters(model)), c("(Intercept)", "drug [placebo]", "drug [useful]"))
     })
   }
 )

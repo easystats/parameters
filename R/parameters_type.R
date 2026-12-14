@@ -347,7 +347,7 @@ parameters_type <- function(model, ...) {
   out$numeric <- names(data)[vapply(data, .check_for_numerics, TRUE)]
 
   # get contrast coding
-  contrast_coding <- .safe(model$contrasts)
+  contrast_coding <- .get_contrast_coding(model)
 
   # clean names from on-the-fly conversion, like "as.ordered(x)"
   if (!is.null(contrast_coding) && !is.null(names(contrast_coding))) {
@@ -359,12 +359,9 @@ parameters_type <- function(model, ...) {
   }
 
   # contrast matrices without column names, e.g. `contr.treatment(3)`, get the
-  # level indices as column names. Remember them, so that the indices can be
-  # replaced by the factor levels in parameter labels
-  index_columns <- lapply(contrast_coding, function(i) {
-    cn <- if (is.array(i)) colnames(i) else NULL
-    if (!is.null(cn) && all(grepl("^[0-9]+$", cn))) cn else NULL
-  })
+  # level indices as column names. Remember the matrices, so that the indices
+  # can be replaced by the factor levels in parameter labels
+  contrast_matrices <- Filter(is.array, as.list(contrast_coding))
 
   # if contrasts are given as matrix, find related contrast name
   if (!is.null(contrast_coding)) {
@@ -403,13 +400,6 @@ parameters_type <- function(model, ...) {
   out$levels <- NA
   out$levels_parent <- NA
   out$level_labels <- NULL
-  if (!is.null(names(index_columns))) {
-    names(index_columns) <- gsub(
-      "(as\\.ordered|ordered|as\\.factor|factor)\\((.*)\\)",
-      "\\2",
-      names(index_columns)
-    )
-  }
 
   # clean names from on-the-fly conversion, like "as.ordered(x)"
   if (!is.null(contrast_coding) && !is.null(names(contrast_coding))) {
@@ -458,15 +448,11 @@ parameters_type <- function(model, ...) {
     out$levels <- c(out$levels, levels)
 
     # labels for coefficients of index-named contrast matrices
-    if (!is.null(index_columns[[fac]])) {
-      fac_levels <- if (is.factor(data[[fac]])) levels(data[[fac]]) else sort(unique(data[[fac]]))
-      idx <- as.integer(index_columns[[fac]])
-      if (all(idx <= length(fac_levels))) {
-        out$level_labels <- c(
-          out$level_labels,
-          stats::setNames(as.character(fac_levels[idx]), paste0(fac, index_columns[[fac]]))
-        )
-      }
+    if (!is.null(contrast_matrices[[fac]])) {
+      out$level_labels <- c(
+        out$level_labels,
+        .contrast_level_labels(fac, contrast_matrices[[fac]], data[[fac]])
+      )
     }
   }
   out$levels <- out$levels[!is.na(out$levels)]
@@ -476,4 +462,54 @@ parameters_type <- function(model, ...) {
   out$logical <- names(data)[vapply(data, is.logical, TRUE)]
 
   out
+}
+
+
+# contrast coding of a model. Mixed models of class `merMod` have no
+# `$contrasts` element, so we use the contrasts of the model matrix, but only
+# keep contrast matrices
+.get_contrast_coding <- function(model) {
+  out <- .safe(model$contrasts)
+  if (is.null(out) && inherits(model, "merMod")) {
+    out <- .safe(attr(stats::model.matrix(model), "contrasts"))
+    out <- Filter(is.array, out)
+    if (length(out) == 0L) {
+      out <- NULL
+    }
+  }
+  out
+}
+
+
+# Factor levels for coefficients of contrast matrices with index-named columns.
+# For `contr.treatment(3)`, the columns are named "2" and "3", which are the
+# level indices and not the levels. The row names of the matrix are the factor
+# levels. For a column that indicates one level (a single 1, else 0), the
+# level is the row with the 1. Columns that are named like their level are
+# not relabelled.
+.contrast_level_labels <- function(fac, cm, x) {
+  cn <- colnames(cm)
+  if (is.null(cn) || !all(grepl("^[0-9]+$", cn))) {
+    return(NULL)
+  }
+  lv <- rownames(cm)
+  if (is.null(lv)) {
+    lv <- if (is.factor(x)) levels(x) else as.character(sort(unique(x)))
+  }
+  if (length(lv) != nrow(cm)) {
+    return(NULL)
+  }
+  col_labels <- vapply(
+    seq_along(cn),
+    function(j) {
+      hit <- which(cm[, j] == 1)
+      if (length(hit) == 1L && all(cm[-hit, j] == 0)) lv[hit] else NA_character_
+    },
+    character(1)
+  )
+  keep <- !is.na(col_labels) & col_labels != cn
+  if (!any(keep)) {
+    return(NULL)
+  }
+  stats::setNames(col_labels[keep], paste0(fac, cn[keep]))
 }
