@@ -51,6 +51,11 @@
 
 ## Bug fixes
 
+* `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
+  explicitly. `model_parameters()` now uses robust standard errors, confidence
+  intervals, and p-values for these models, where it previously ignored `vcov`
+  with a warning (#1259).
+
 * `dof_betwithin()` and `ci_method = "betwithin"` now follow the between-within
   rule of SAS `PROC MIXED` (`DDFM=BETWITHIN`) for models with one grouping
   factor. Terms that vary within clusters get `N - clusters - rank` degrees of
