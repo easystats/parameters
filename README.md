@@ -34,8 +34,7 @@ badge](https://easystats.r-universe.dev/badges/parameters)](https://easystats.r-
 | Type | Source | Command |
 |----|----|----|
 | Release | CRAN | `install.packages("parameters")` |
-| Development | r - universe | `install.packages("parameters", repos = "https://easystats.r-universe.dev")` |
-| Development | GitHub | `remotes::install_github("easystats/parameters")` |
+| Development | r-universe | `install.packages("parameters", repos = "https://easystats.r-universe.dev")` |
 
 > **Tip**
 >
