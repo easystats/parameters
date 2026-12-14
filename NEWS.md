@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `model_parameters()` for `bifeAPEs` objects (average partial effects from
+  `bife::get_APEs()`) now returns Wald confidence intervals and gains a `ci`
+  argument (strengejacke/sjPlot#771).
+
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
