@@ -276,3 +276,37 @@ test_that("model_parameters.mixed-boot-iterations", {
   )))
   expect_equal(params$CI_low, unname(out[, 1]), tolerance = 1e-5)
 })
+
+
+test_that("model_parameters.glmer, Wald CIs of random effects, #890", {
+  skip_if_not_installed("merDeriv")
+  # supported family: CIs equal the delta-method CIs from merDeriv
+  m_bin <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    data = lme4::cbpp,
+    family = binomial()
+  )
+  out <- model_parameters(m_bin, effects = "random", ci_random = TRUE, ci_method = "wald")
+  vv <- suppressMessages(stats::vcov(m_bin, full = TRUE, ranpar = "sd"))
+  est <- as.data.frame(lme4::VarCorr(m_bin))$sdcor
+  se <- sqrt(vv[grep("^cov_", colnames(vv)), grep("^cov_", colnames(vv))])
+  z <- stats::qnorm(0.975)
+  expect_equal(out$CI_low, exp(log(est) - z * se / est), tolerance = 1e-4, ignore_attr = TRUE)
+  expect_equal(out$CI_high, exp(log(est) + z * se / est), tolerance = 1e-4, ignore_attr = TRUE)
+
+  # unsupported family: no CIs, but an informative message
+  dat <- data.frame(
+    y = c(
+      1.2, 1.4, 1.1, 2.3, 2.1, 2.6, 3.4, 3.1, 3.9, 1.8, 1.7, 2.2,
+      2.9, 3.3, 2.7, 1.5, 1.9, 1.3
+    ),
+    g = gl(6, 3)
+  )
+  m_gam <- suppressWarnings(
+    lme4::glmer(y ~ 1 + (1 | g), data = dat, family = Gamma(link = "log"))
+  )
+  expect_message(
+    model_parameters(m_gam, effects = "random", ci_random = TRUE, ci_method = "wald"),
+    regexp = "binomial and Poisson"
+  )
+})

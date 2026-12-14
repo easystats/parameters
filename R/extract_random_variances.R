@@ -770,6 +770,12 @@ as.data.frame.VarCorr.coxme <- function(x, row.names = NULL, optional = FALSE, .
           },
           error = function(e) {
             if (isTRUE(verbose)) {
+              if (grepl("family has to be binomial or poisson", e$message, fixed = TRUE)) {
+                insight::format_alert(
+                  "Confidence intervals for random effect parameters of `glmer()` models are only available for the binomial and Poisson families, because {.pkg merDeriv} does not support other families.", # nolint
+                  "You may fit the model with {.pkg glmmTMB} to obtain Wald confidence intervals."
+                )
+              }
               if (grepl("nAGQ of at least 1 is required", e$message, fixed = TRUE)) {
                 insight::format_alert(
                   "Argument `nAGQ` needs to be larger than 0 to compute confidence intervals for random effect parameters."
