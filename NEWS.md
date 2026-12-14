@@ -14,6 +14,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
+  and `effects = "all"`, which report the random effects SDs and correlations.
+  The default remains `effects = "fixed"` (#890).
+
 * `select_parameters()` supports `gamsel` and `cv.gamsel` models from the
   **gamsel** package. It returns the selected type of each predictor (excluded,
   linear, nonlinear) at a point of the regularization path (#161).
@@ -51,10 +55,19 @@
 
 ## Bug fixes
 
-* `model_parameters()` keeps the alternative-specific constants of *gmnl* models.
-  `standard_error()` and `p_value()` named them `(Intercept: 2)`, while
-  `insight::get_parameters()` and `insight::get_statistic()` use `2:(intercept)`,
-  so these rows were lost when the tables were merged.
+* `model_parameters()` includes the alternative-specific constants of *gmnl*
+  models. `standard_error()` and `p_value()` use the same term names as
+  `insight::get_parameters()` and `insight::get_statistic()`.
+
+* `model_parameters()` for *lme4* `glmer()` models with `ci_random = TRUE` returned
+  no confidence intervals for the random effect variances without a message when
+  the family is neither binomial nor Poisson. These families are not supported by
+  *merDeriv*. The function now reports this (#890).
+
+* `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
+  explicitly. `model_parameters()` now uses robust standard errors, confidence
+  intervals, and p-values for these models, where it previously ignored `vcov`
+  with a warning (#1259).
 
 * `dof_betwithin()` and `ci_method = "betwithin"` now follow the between-within
   rule of SAS `PROC MIXED` (`DDFM=BETWITHIN`) for models with one grouping
@@ -74,6 +87,12 @@
   `categorical()` or `multinomial()` family, and `print()` groups the table by
   response level. This requires the corresponding change in **insight**
   (#1277).
+
+* `model_parameters()` for one-sample `t.test()` and z-tests with `mu != 0`
+  reported the CI of the mean next to the `Difference`. The CI is now the CI of
+  the difference (the mean minus `mu`).
+
+* `standardize_parameters()` and `standardize_info()` no longer fail with "missing value where TRUE/FALSE needed" for models with terms of unknown type, e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns the standardized coefficients. Methods `"smart"` and `"posthoc"` cannot assume a standard deviation for non-binary terms of unknown type and return `NA` with a warning.
 
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
@@ -103,6 +122,12 @@
 
 * ANOVA and hypothesis-test tables identify one-sided effect-size confidence
   intervals using the direction and bounds of the computed intervals (#584).
+
+* `model_parameters()` for `prop.test()` with two groups returned the absolute
+  difference of the proportions, while the confidence interval is that of the
+  first minus the second proportion. For `prop.test(c(15, 25), c(50, 50))`,
+  it printed a difference of 20.00% with the CI [-0.41, 0.01]. The difference
+  now has the sign of its CI and is printed in the same units (-0.20).
 
 # parameters 0.31.0
 
