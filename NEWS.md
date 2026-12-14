@@ -14,6 +14,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `select_parameters()` supports `gamsel` and `cv.gamsel` models from the
+  **gamsel** package. It returns the selected type of each predictor (excluded,
+  linear, nonlinear) at a point of the regularization path (#161).
+
 * `model_parameters()` supports `glmpca` objects from the **glmpca** package
   (GLM-PCA for counts and binary data). The loadings are orthogonalized with a
   singular value decomposition of the latent term on the link scale and are

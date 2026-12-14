@@ -142,6 +142,7 @@ Suggests:
     fpc,
     gam,
     gamlss,
+    gamsel,
     gee,
     geepack,
     ggplot2,
