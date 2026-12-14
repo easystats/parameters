@@ -14,6 +14,11 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `model_parameters()` supports `glmpca` objects from the **glmpca** package
+  (GLM-PCA for counts and binary data). The loadings are orthogonalized with a
+  singular value decomposition of the latent term on the link scale and are
+  returned like the loadings of a PCA (#164).
+
 * `standardize_parameters()` and `model_parameters(standardize = )` support
   post hoc standardization (`"posthoc"`, `"basic"`, `"smart"`, `"pseudo"`) of
   multivariate linear models, such as `lm(cbind(y1, y2) ~ x)`. Each response is
