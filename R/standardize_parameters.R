@@ -701,6 +701,19 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   verbose
 ) {
   if (isTRUE(mi$is_multivariate)) {
+    # multivariate linear models are standardized response by response
+    if (inherits(model, "mlm") && "Response" %in% colnames(pars)) {
+      return(.standardize_parameters_posthoc_mlm(
+        pars,
+        method,
+        model,
+        robust,
+        two_sd,
+        exponentiate,
+        include_response,
+        verbose
+      ))
+    }
     insight::format_error(
       "Cannot post-hoc standardize multivariate models. Try using method \"refit\" instead."
     )
@@ -805,6 +818,51 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   attr(pars, "robust") <- robust
 
   pars
+}
+
+
+# Standardize the coefficients of each response of a multivariate linear model
+# (`lm(cbind(y1, y2) ~ x)`) with the deviations of this response. The
+# coefficients of an `mlm` equal those of the separate univariate models, so
+# each response is standardized using the univariate model.
+#' @keywords internal
+.standardize_parameters_posthoc_mlm <- function(
+  pars,
+  method,
+  model,
+  robust,
+  two_sd,
+  exponentiate,
+  include_response,
+  verbose
+) {
+  out <- pars
+  for (response in unique(pars$Response)) {
+    i <- which(pars$Response == response)
+    model_response <- stats::update(
+      model,
+      stats::as.formula(paste0("`", response, "` ~ ."))
+    )
+    mi_response <- .get_model_info(model_response)
+    std <- .standardize_parameters_posthoc(
+      pars[i, , drop = FALSE],
+      method,
+      model_response,
+      mi_response,
+      robust,
+      two_sd,
+      exponentiate,
+      include_response,
+      verbose
+    )
+    out[i, ] <- std
+    method_used <- attr(std, "std_method")
+    robust_used <- attr(std, "robust")
+  }
+  attr(out, "std_method") <- method_used
+  attr(out, "two_sd") <- two_sd
+  attr(out, "robust") <- robust_used
+  out
 }
 
 
