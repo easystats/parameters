@@ -190,5 +190,5 @@ test_that("model_parameters, Kenward-Roger compare", {
 model <- lm(mpg ~ as.factor(gear) * hp + as.factor(am) + wt, data = mtcars)
 test_that("model_parameters, ci_method-lm", {
   expect_s3_class(model_parameters(model), "parameters_model")
-  expect_message(model_parameters(model, ci_method = "kenward"))
+  expect_message(model_parameters(model, ci_method = "kenward"), regexp = "betwithin")
 })

@@ -23,7 +23,7 @@ test_that("model_parameters.BFBayesFactor", {
   )
   expect_warning({
     model <- BayesFactor::correlationBF(var_x, var_y, rscale = "medium")
-  })
+  }, regexp = "Series not")
   params <- model_parameters(model)
   expect_identical(
     colnames(params),
