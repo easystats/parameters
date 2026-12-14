@@ -14,6 +14,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
+  and `effects = "all"`, which report the random effects SDs and correlations.
+  The default remains `effects = "fixed"` (#890).
+
 * `select_parameters()` supports `gamsel` and `cv.gamsel` models from the
   **gamsel** package. It returns the selected type of each predictor (excluded,
   linear, nonlinear) at a point of the regularization path (#161).
