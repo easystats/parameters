@@ -51,6 +51,11 @@
 
 ## Bug fixes
 
+* `model_parameters()` keeps the alternative-specific constants of *gmnl* models.
+  `standard_error()` and `p_value()` named them `(Intercept: 2)`, while
+  `insight::get_parameters()` and `insight::get_statistic()` use `2:(intercept)`,
+  so these rows were lost when the tables were merged.
+
 * `dof_betwithin()` and `ci_method = "betwithin"` now follow the between-within
   rule of SAS `PROC MIXED` (`DDFM=BETWITHIN`) for models with one grouping
   factor. Terms that vary within clusters get `N - clusters - rank` degrees of
