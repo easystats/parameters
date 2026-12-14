@@ -182,6 +182,10 @@ summary(n)
 A plot can also be obtained (the `see` package must be loaded):
 
 ```{r}
+#| fig.alt: >-
+#|   Bar chart of the percentage of methods that suggest each number of
+#|   factors, with a dashed line for cumulative variance explained. Six
+#|   factors, the highlighted bar, and seven are the most frequent choices.
 library(see)
 
 plot(n) + theme_modern()
