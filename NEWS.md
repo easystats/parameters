@@ -55,6 +55,11 @@
 
 ## Bug fixes
 
+* `model_parameters()`, `standard_error()` and `ci()` for models from package
+  *apollo* printed the output of `summary()` to the console. Standard errors
+  now come from `insight::get_varcov()`, which uses the robust matrix by
+  default, as `summary()` of *apollo* does (strengejacke/sjPlot#539).
+
 * `model_parameters()` for *lme4* `glmer()` models with `ci_random = TRUE` returned
   no confidence intervals for the random effect variances without a message when
   the family is neither binomial nor Poisson. These families are not supported by
