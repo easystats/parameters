@@ -84,6 +84,10 @@
   response level. This requires the corresponding change in **insight**
   (#1277).
 
+* `model_parameters()` for one-sample `t.test()` and z-tests with `mu != 0`
+  reported the CI of the mean next to the `Difference`. The CI is now the CI of
+  the difference (the mean minus `mu`).
+
 * `standardize_parameters()` and `standardize_info()` no longer fail with "missing value where TRUE/FALSE needed" for models with terms of unknown type, e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns the standardized coefficients. Methods `"smart"` and `"posthoc"` cannot assume a standard deviation for non-binary terms of unknown type and return `NA` with a warning.
 
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
