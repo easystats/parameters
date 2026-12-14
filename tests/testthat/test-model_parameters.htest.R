@@ -24,12 +24,12 @@ test_that("model_parameters.htest", {
 
   expect_warning({
     params <- model_parameters(cor.test(mtcars$mpg, mtcars$cyl, method = "spearman"))
-  })
+  }, regexp = "cannot compute")
   expect_equal(params$rho, -0.9108, tolerance = 0.05)
 
   expect_warning({
     params <- model_parameters(cor.test(mtcars$mpg, mtcars$cyl, method = "kendall"))
-  })
+  }, regexp = "cannot compute")
   expect_equal(params$tau, -0.795, tolerance = 0.05)
 
   params <- model_parameters(t.test(iris$Sepal.Width, iris$Sepal.Length))
@@ -153,7 +153,7 @@ test_that("model_parameters-chisq-test adjusted", {
       es_type = "phi",
       ci = 0.95
     )
-  })
+  }, regexp = "compute effectsize")
   expect_equal(mp$Chi2, 1.125, tolerance = 1e-3)
   expect_named(mp, c("Chi2", "df", "p", "Method"))
 })
@@ -268,6 +268,21 @@ test_that("model_parameters-htests does not fail for fisher test > 2x3", {
   expect_named(out, c("Chi2", "df", "p", "Method", "Alternative"))
   expect_true(is.na(out$Chi2))
   expect_equal(out$p, 8e-05, tolerance = 1e-4)
+})
+
+test_that("model_parameters-htests, difference of two proportions has the sign of its CI", {
+  x <- prop.test(c(15, 25), c(50, 50))
+  out <- model_parameters(x)
+  expect_equal(out$Difference, -0.2, tolerance = 1e-8)
+  expect_equal(out$CI_low, x$conf.int[1], tolerance = 1e-8)
+  expect_equal(out$CI_high, x$conf.int[2], tolerance = 1e-8)
+  expect_lt(out$CI_low, out$Difference)
+  expect_lt(out$Difference, out$CI_high)
+  printed <- capture.output(out)
+  expect_true(any(grepl("30.00% / 50.00%", printed, fixed = TRUE)))
+  expect_true(any(grepl("-0.20", printed, fixed = TRUE)))
+  expect_true(any(grepl("[-0.41, 0.01]", printed, fixed = TRUE)))
+  expect_false(any(grepl("20.00%", printed, fixed = TRUE)))
 })
 
 test_that("model_parameters-htests no hard-coded formatting for proportions tests", {

@@ -36,7 +36,7 @@ test_that("betareg", {
   # check vcov args
   expect_warning({
     out <- model_parameters(m1, vcov = "vcovHAC")
-  })
+  }, regexp = "Following arguments")
   expect_equal(out$SE, unname(coef(summary(m1))[[1]][, 2]), tolerance = 1e-3)
 
   # model parameters

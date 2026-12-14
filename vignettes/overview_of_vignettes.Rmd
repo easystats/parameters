@@ -49,6 +49,10 @@ All package vignettes are available at [https://easystats.github.io/parameters/]
 * [Selection of Model Parameters](https://easystats.github.io/parameters/articles/parameters_selection.html)
 * [Clustering with easystats](https://easystats.github.io/parameters/articles/clustering.html)
 
+## Extending parameters
+
+* [Adding Support for a New Model Class](https://easystats.github.io/parameters/articles/parameters_api.html)
+
 ## Plotting Functions
 
   * [Plotting functions in the **see** package](https://easystats.github.io/see/articles/parameters.html)

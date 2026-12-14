@@ -511,7 +511,11 @@ print.parameters_omega_summary <- function(x, ...) {
     text_variance,
     " accounted for ",
     sprintf("%.2f", variance),
-    "% of the total variance of the original data"
+    if (identical(attributes(x)$type, "glmpca")) {
+      "% of the variance of the latent term on the link scale"
+    } else {
+      "% of the total variance of the original data"
+    }
   )
 
   if (type == "cluster" || nrow(cluster_summary) == 1) {
