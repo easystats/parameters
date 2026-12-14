@@ -47,7 +47,7 @@ test_that("model_parameters.glmer ml1", {
   expect_equal(params$df, c(54, 54, 54, 54), tolerance = 1e-2)
 })
 
-test_that("model_parameters.glmer betwithin", {
+test_that("model_parameters.glmer betwithin-1", {
   params <- model_parameters(model, ci_method = "betwithin", effects = "fixed")
   expect_equal(params$SE, c(0.23009, 0.30433, 0.32476, 0.42632), tolerance = 1e-2)
   expect_equal(params$df, c(14, 38, 38, 38), tolerance = 1e-2)
@@ -73,7 +73,7 @@ test_that("model_parameters.glmer ml1", {
   expect_equal(params$df, c(53, 53, 53, 53, 53), tolerance = 1e-2)
 })
 
-test_that("model_parameters.glmer betwithin", {
+test_that("model_parameters.glmer betwithin-2", {
   params <- model_parameters(model, ci_method = "betwithin", effects = "fixed")
   expect_equal(params$SE, c(0.66539, 0.36178, 0.36223, 0.45528, 0.2379), tolerance = 1e-2)
   expect_equal(params$df, c(14, 37, 37, 37, 37), tolerance = 1e-2)

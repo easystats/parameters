@@ -20,6 +20,7 @@ Bergh
 Biometrics
 Biometrika
 Blume
+Bonferroni
 Budescu
 Bundock
 CFA
@@ -60,6 +61,7 @@ FactoMineR
 FastICA
 Fidell
 Fisherian
+gamsel
 GJRM
 GLMM
 GLMMadaptive
@@ -67,6 +69,7 @@ Garrido
 Gelman
 Golino
 Gorsuch
+GPArotation
 Greevy
 Groemping
 Gustafson
@@ -109,6 +112,7 @@ Laparra
 Lawley
 Liu
 MADs
+marginality
 MCMCglmm
 MLM
 MPE
@@ -145,6 +149,7 @@ Pettersson
 Plagborg
 PloS
 Potthoff
+projpred
 Psychometrika
 REWB
 ROPE's
@@ -161,6 +166,7 @@ Routledge
 Rothman
 Scand
 Senn
+sjPlot
 Statist
 SBC
 SDs
@@ -264,11 +270,13 @@ errored
 et
 exponentiate
 exponentiating
+fallbacks
 fastICA
 fixest
 gam
 gamlss
 gamm
+gamsel
 gaussianity
 ggeffects
 github
@@ -276,6 +284,7 @@ glm
 glm's
 glmgee
 glmmTMB
+glmpca
 glmx
 glmtoolbox
 hclust
@@ -288,6 +297,7 @@ https
 hyperspectral
 interpretability
 interpretable
+invertible
 io
 ivfixed
 ivprobit
@@ -340,6 +350,7 @@ nlme
 nnet
 nubmer
 onwards
+orthogonalizes
 pam
 pamk
 patilindrajeets
@@ -359,6 +370,7 @@ rmarkdown
 rmsb
 robustlmm
 rownumbers
+roxygen
 rstanarm
 sampleSelection
 sdy
