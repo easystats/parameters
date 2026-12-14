@@ -6,6 +6,12 @@
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
 
+* `model_parameters()` supports `inla` models (*INLA*), including their fixed
+  effects priors. It uses posterior draws from `insight::get_parameters()`.
+  `standard_error()` and `p_value()` have `inla` methods. This needs an
+  *insight* version with `inla` support. Bayes factors (`test = "bf"`) need a
+  *bayestestR* version with `inla` support (easystats/bayestestR#457).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
@@ -23,6 +29,10 @@
 * `model_parameters()` with `standardize = "posthoc"`, `"basic"`, `"smart"`,
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
+
+* New article "Adding Support for a New Model Class" lists the methods a new model
+  class needs so that `model_parameters()` works through its default method, and
+  the generics for special cases (easystats/easystats#73).
 
 ## Bug fixes
 
@@ -45,6 +55,16 @@
   `as.factor()`, `factor()` or similar term in a parameter name. Interactions
   of two such terms showed the second one as, e.g., `as cyl6` or `factor(cyl)6`
   instead of `cyl [6]` (easystats/report#166).
+
+* `model_parameters()` for *emmeans* objects now adjusts confidence intervals
+  with the same method as the p-values, as `summary(x, infer = TRUE, adjust =
+  )` does. This also applies to an adjustment stored in the object, e.g. the
+  Tukey adjustment of `pairs()`. Methods for which *emmeans* has no
+  CI adjustment, such as `"holm"`, use its Bonferroni CIs. Before, only the
+  p-values were adjusted (#854).
+  With `by` groups, the CIs use the family of the p-values: all rows for the
+  methods of `stats::p.adjust()`, and each `by` group for `"tukey"`,
+  `"scheffe"`, `"sidak"` and `"mvt"`.
 
 * `model_parameters()` for *rstanarm* mixed models (e.g. `stan_lmer()`) showed
   variances and covariances labeled `Sigma (Intercept)`, not SDs. It now shows
