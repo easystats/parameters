@@ -354,7 +354,7 @@ the arguments `effects` and `component` arguments.
 `)``)`\
 `#> Running /opt/R/4.6.2/lib/R/bin/R CMD SHLIB foo.c`\
 `#> using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’`\
-`#> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I"/home/runner/work/_temp/Library/Rcpp/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/unsupported"  -I"/home/runner/work/_temp/Library/BH/include" -I"/home/runner/work/_temp/Library/StanHeaders/include/src/"  -I"/home/runner/work/_temp/Library/StanHeaders/include/"  -I"/home/runner/work/_temp/Library/RcppParallel/include/" -DRCPP_PARALLEL_USE_TBB=1 -DTBB_INTERFACE_NEW -I/home/runner/work/_temp/Library/RcppParallel/include -I"/home/runner/work/_temp/Library/rstan/include" -DEIGEN_NO_DEBUG  -DBOOST_DISABLE_ASSERTS  -DBOOST_PENDING_INTEGER_LOG2_HPP  -DSTAN_THREADS  -DUSE_STANC3 -DSTRICT_R_HEADERS  -DBOOST_PHOENIX_NO_VARIADIC_EXPRESSION  -D_HAS_AUTO_PTR_ETC=0  -include '/home/runner/work/_temp/Library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp'  -D_REENTRANT -DRCPP_PARALLEL_USE_TBB=1   -I/usr/local/include    -fpic  -g -O2  -c foo.c -o foo.o`\
+`#> gcc -I"/opt/R/4.6.2/lib/R/include" -DNDEBUG   -I"/home/runner/work/_temp/Library/Rcpp/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/"  -I"/home/runner/work/_temp/Library/RcppEigen/include/unsupported"  -I"/home/runner/work/_temp/Library/BH/include" -I"/home/runner/work/_temp/Library/StanHeaders/include/src/"  -I"/home/runner/work/_temp/Library/StanHeaders/include/"  -I"/home/runner/work/_temp/Library/RcppParallel/include/" -DRCPP_PARALLEL_USE_TBB=1 -DTBB_INTERFACE_NEW -I/home/runner/work/_temp/Library/RcppParallel/include -I"/home/runner/work/_temp/Library/rstan/include" -DEIGEN_NO_DEBUG  -DBOOST_DISABLE_ASSERTS  -DBOOST_PENDING_INTEGER_LOG2_HPP  -DSTAN_THREADS  -DUSE_STANC3 -DNEW_RSTAN -DSTRICT_R_HEADERS  -DBOOST_PHOENIX_NO_VARIADIC_EXPRESSION  -D_HAS_AUTO_PTR_ETC=0  -include '/home/runner/work/_temp/Library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp'  -D_REENTRANT -DRCPP_PARALLEL_USE_TBB=1  -I/usr/local/include    -fpic  -g -O2  -c foo.c -o foo.o`\
 `#> In file included from <command-line>:`\
 `#> /home/runner/work/_temp/Library/StanHeaders/include/stan/math/prim/fun/Eigen.hpp:3:10: fatal error: stdexcept: No such file or directory`\
 `#>     3 | #include <stdexcept>`\
@@ -367,40 +367,40 @@ the arguments `effects` and `component` arguments.
 `#> `\
 `#> Parameter   | Median |         95% CI |     pd |  Rhat | ESS (tail)`\
 `#> -------------------------------------------------------------------`\
-`#> (Intercept) |  -0.85 | [-1.58, -0.21] | 98.78% | 1.005 |        257`\
-`#> persons     |   0.84 | [ 0.62,  1.08] |   100% | 1.006 |        265`\
-`#> child       |  -1.15 | [-1.33, -0.97] |   100% | 1.001 |       2436`\
-`#> camper1     |   0.73 | [ 0.56,  0.91] |   100% | 1.002 |       2427`\
+`#> (Intercept) |  -0.86 | [-1.64, -0.14] | 98.47% | 1.002 |       1202`\
+`#> persons     |   0.84 | [ 0.62,  1.11] |   100% | 1.004 |       1105`\
+`#> child       |  -1.16 | [-1.34, -0.98] |   100% | 1.002 |       2375`\
+`#> camper1     |   0.73 | [ 0.56,  0.92] |   100% | 1.002 |       2385`\
 \
 [`parameters`](https://easystats.github.io/parameters/reference/model_parameters.md)`(``model``, effects ``=`` ``"all"``, component ``=`` ``"all"``, verbose ``=`` ``FALSE``)`\
 `#> # Fixed Effects`\
 `#> `\
 `#> Parameter   | Median |         95% CI |     pd |  Rhat | ESS (tail)`\
 `#> -------------------------------------------------------------------`\
-`#> (Intercept) |  -0.85 | [-1.58, -0.21] | 98.78% | 1.005 |        257`\
-`#> persons     |   0.84 | [ 0.62,  1.08] |   100% | 1.006 |        265`\
-`#> child       |  -1.15 | [-1.33, -0.97] |   100% | 1.001 |       2436`\
-`#> camper1     |   0.73 | [ 0.56,  0.91] |   100% | 1.002 |       2427`\
+`#> (Intercept) |  -0.86 | [-1.64, -0.14] | 98.47% | 1.002 |       1202`\
+`#> persons     |   0.84 | [ 0.62,  1.11] |   100% | 1.004 |       1105`\
+`#> child       |  -1.16 | [-1.34, -0.98] |   100% | 1.002 |       2375`\
+`#> camper1     |   0.73 | [ 0.56,  0.92] |   100% | 1.002 |       2385`\
 `#> `\
 `#> # Zero-Inflation Parameters`\
 `#> `\
 `#> Parameter   | Median |         95% CI |     pd |  Rhat | ESS (tail)`\
 `#> -------------------------------------------------------------------`\
-`#> (Intercept) |  -0.64 | [-2.22,  0.80] | 82.42% | 1.003 |       1228`\
-`#> child       |   1.86 | [ 1.24,  2.57] |   100% | 1.001 |       1044`\
-`#> camper1     |  -0.84 | [-1.54, -0.12] | 98.95% | 1.002 |       2277`\
+`#> (Intercept) |  -0.70 | [-2.22,  0.87] | 84.15% | 1.003 |       1960`\
+`#> child       |   1.85 | [ 1.21,  2.56] |   100% | 1.001 |       1929`\
+`#> camper1     |  -0.82 | [-1.54, -0.10] | 98.72% | 1.001 |       2370`\
 `#> `\
 `#> # Random Effects Variances`\
 `#> `\
 `#> Parameter               | Median |       95% CI |   pd |  Rhat | ESS (tail)`\
 `#> ---------------------------------------------------------------------------`\
-`#> SD (Intercept: persons) |   0.11 | [0.00, 0.73] | 100% | 1.003 |        279`\
+`#> SD (Intercept: persons) |   0.12 | [0.00, 0.72] | 100% | 1.003 |       1261`\
 `#> `\
 `#> # Zero-Inflation Random Effects`\
 `#> `\
 `#> Parameter                  | Median |       95% CI |   pd |  Rhat | ESS (tail)`\
 `#> ------------------------------------------------------------------------------`\
-`#> SD (zi_Intercept: persons) |   1.30 | [0.50, 3.54] | 100% | 1.003 |       1950`
+`#> SD (zi_Intercept: persons) |   1.31 | [0.53, 3.43] | 100% | 1.001 |       2053`
 
 To include information about the random effect parameters (group
 levels), set `group_level = TRUE`:
@@ -417,16 +417,16 @@ levels), set `group_level = TRUE`:
 `#> `\
 `#> Parameter   | Median |         95% CI |     pd |  Rhat | ESS (tail)`\
 `#> -------------------------------------------------------------------`\
-`#> (Intercept) |  -0.85 | [-1.58, -0.21] | 98.78% | 1.005 |        257`\
-`#> persons     |   0.84 | [ 0.62,  1.08] |   100% | 1.006 |        265`\
-`#> child       |  -1.15 | [-1.33, -0.97] |   100% | 1.001 |       2436`\
-`#> camper1     |   0.73 | [ 0.56,  0.91] |   100% | 1.002 |       2427`\
+`#> (Intercept) |  -0.86 | [-1.64, -0.14] | 98.47% | 1.002 |       1202`\
+`#> persons     |   0.84 | [ 0.62,  1.11] |   100% | 1.004 |       1105`\
+`#> child       |  -1.16 | [-1.34, -0.98] |   100% | 1.002 |       2375`\
+`#> camper1     |   0.73 | [ 0.56,  0.92] |   100% | 1.002 |       2385`\
 `#> `\
 `#> # Random Effects: persons`\
 `#> `\
 `#> Parameter   | Median |       95% CI |   pd |  Rhat | ESS (tail)`\
 `#> ---------------------------------------------------------------`\
-`#> (Intercept) |   0.11 | [0.00, 0.73] | 100% | 1.003 |        279`
+`#> (Intercept) |   0.12 | [0.00, 0.72] | 100% | 1.003 |       1261`
 
 ## Structural Models (PCA, EFA, CFA, SEM…)
 
