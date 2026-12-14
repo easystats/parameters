@@ -110,6 +110,11 @@
 #' @keywords internal
 .get_object <- function(x, attribute_name = "object_name") {
   obj_name <- attr(x, attribute_name, exact = TRUE)
+  # internally, the model itself can be stored instead of its name. Return it
+  # directly, because looking it up by its deparsed representation is slow
+  if (!is.null(obj_name) && !is.character(obj_name)) {
+    return(obj_name)
+  }
   # note: don't name the accumulator after a plausible model-variable name (e.g.
   # `model`). `.dynGet()` below walks the call stack starting from this frame, so
   # a local binding that matches `obj_name` would shadow the object we search for.

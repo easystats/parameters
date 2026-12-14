@@ -127,6 +127,8 @@ test_that("bootstrap_model resamples a factor that others nest in through a midd
 
 test_that("bootstrap_model keeps nested grouping factors that are fixed effects", {
   skip_if_not_installed("nlme")
+  # insight::find_random() needs reformulas to parse the random formula of lme
+  skip_if_not_installed("reformulas")
   skip_if_not_installed("withr")
   withr::local_package("nlme")
   set.seed(3)

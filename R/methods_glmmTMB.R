@@ -526,7 +526,10 @@ model_parameters.glmmTMB <- function(
       # remove redundant dispersion parameter
       if (isTRUE(dispersion_param) && !is.null(params) && !is.null(params$Component)) {
         disp <- which(params$Component == "dispersion")
-        res <- which(params_variance$Group == "Residual")
+        res <- which(
+          params_variance$Group == "Residual" &
+            params_variance$Parameter == "SD (Observations)"
+        )
         # check if we have dispersion parameter, and either no sigma
         # or sigma equals dispersion
         if (

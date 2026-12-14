@@ -76,7 +76,15 @@ closest_component(x)
 \item{x}{A data frame or a statistical model. For \code{closest_component()}, the
 output of the \code{principal_components()} function.}
 
-\item{...}{Arguments passed to or from other methods.}
+\item{...}{Arguments passed to or from other methods. \code{factor_analysis()}
+passes them to \code{\link[psych:fa]{psych::fa()}}, and \code{principal_components()} passes them
+to \code{\link[psych:principal]{psych::principal()}} when \code{rotation} is not \code{"none"}. For example,
+\code{n.rotations} sets the number of random starting values for the rotation,
+and \strong{psych} returns the best of the rotated solutions. More starts reduce
+the risk of a local minimum of the rotation criterion. Since \strong{psych}
+2.6.5, \code{psych::fa()} uses 20 starts by default and \code{psych::principal()}
+uses one. With more than one start, results can depend on the random
+seed, so call \code{\link[=set.seed]{set.seed()}} first for reproducible results.}
 
 \item{n}{Number of components to extract. If \code{n="all"}, then \code{n} is set as
 the number of variables minus 1 (\code{ncol(x)-1}). If \code{n="auto"} (default) or
@@ -300,6 +308,10 @@ principal_components(mtcars[, 1:7],
   threshold = "max", sort = TRUE
 )
 principal_components(mtcars[, 1:7], n = 2, threshold = 2, sort = TRUE)
+
+# Rotate from 20 random starting values (see `n.rotations` under `...`)
+set.seed(123)
+principal_components(mtcars[, 1:7], n = 3, rotation = "oblimin", n.rotations = 20)
 
 pca <- principal_components(mtcars[, 1:5], n = 2, rotation = "varimax")
 pca # Print loadings

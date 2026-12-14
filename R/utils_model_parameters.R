@@ -241,12 +241,83 @@
   }
 
   # add parameters with value and variable
-  if (!isFALSE(dot.arguments$pretty_names)) {
-    attr(params, "pretty_labels") <- .format_value_labels(params, model)
-  }
+  params <- .add_parameter_labels(params, model, dot.arguments$pretty_names)
 
   row.names(params) <- NULL
   params
+}
+
+
+.add_parameter_labels <- function(params, model, pretty_names) {
+  if (isFALSE(pretty_names)) {
+    return(params)
+  }
+  attr(params, "pretty_labels") <- .format_value_labels(params, model)
+  group_labels <- .find_random_group_labels(params, model)
+  if (identical(pretty_names, "labels")) {
+    params <- .label_random_groups(params, group_labels)
+  } else if (length(group_labels)) {
+    attr(params, "pretty_group_labels") <- group_labels
+  }
+  params
+}
+
+
+.find_random_group_labels <- function(params, model) {
+  random <- which(params$Effects == "random" & !is.na(params$Group))
+  if (!length(random)) {
+    return(NULL)
+  }
+
+  variables <- intersect(
+    params$Group[random],
+    .safe(insight::find_random(model, flatten = TRUE))
+  )
+  if (!length(variables)) {
+    return(NULL)
+  }
+
+  model_data <- .safe(insight::get_data(model, source = "environment", verbose = FALSE))
+  if (!is.data.frame(model_data)) {
+    return(NULL)
+  }
+
+  variable_labels <- vapply(
+    variables,
+    function(variable) {
+      label <- attr(model_data[[variable]], "label", exact = TRUE)
+      if (is.character(label) && length(label) == 1L && !is.na(label) && nzchar(label)) {
+        label
+      } else {
+        NA_character_
+      }
+    },
+    character(1)
+  )
+  variable_labels[!is.na(variable_labels)]
+}
+
+
+.label_random_groups <- function(params, group_labels) {
+  if (!length(group_labels)) {
+    return(params)
+  }
+
+  groups <- as.character(params$Group)
+  # A grouping variable can also be named "Residual".
+  residual <- groups == "Residual" & params$Parameter == "SD (Observations)"
+  rows <- which(params$Effects == "random" & !residual & groups %in% names(group_labels))
+  if (length(rows)) {
+    groups[rows] <- group_labels[groups[rows]]
+    params$Group <- groups
+  }
+  params
+}
+
+
+.apply_parameter_labels <- function(params) {
+  attr(params, "pretty_names") <- attr(params, "pretty_labels", exact = TRUE)
+  .label_random_groups(params, attr(params, "pretty_group_labels", exact = TRUE))
 }
 
 
@@ -329,12 +400,14 @@
   ) {
     coef_col <- "Odds Ratio"
   } else if (info$is_binomial && !info$is_logit) {
-    if (info$link_function == "identity") {
+    if (identical(info$link_function, "identity")) {
       coef_col <- "Exp. Risk"
-    } else {
+    } else if (identical(info$link_function, "log")) {
       coef_col <- "Risk Ratio"
     }
-  } else if (info$is_count) {
+  } else if (
+    info$is_count && (is.null(info$link_function) || identical(info$link_function, "log"))
+  ) {
     coef_col <- "IRR"
   }
   coef_col
@@ -354,12 +427,14 @@
   ) {
     coef_col <- "Log-Odds"
   } else if (info$is_binomial && !info$is_logit) {
-    if (info$link_function == "identity") {
+    if (identical(info$link_function, "identity")) {
       coef_col <- "Risk"
-    } else {
+    } else if (identical(info$link_function, "log")) {
       coef_col <- "Log-Risk"
     }
-  } else if (info$is_count) {
+  } else if (
+    info$is_count && (is.null(info$link_function) || identical(info$link_function, "log"))
+  ) {
     coef_col <- "Log-Mean"
   }
   coef_col
@@ -459,6 +534,16 @@
   # add Group variable
   if (!is.null(clean_params$Group) && any(nzchar(clean_params$Group, keepNA = TRUE))) {
     params$Group <- .safe(gsub("(.*): (.*)", "\\2", clean_params$Group))
+  }
+
+  # add Response variable for categorical and multinomial models (#1277), so
+  # coefficients can be assigned to their response level
+  if (
+    !"Response" %in% colnames(params) &&
+      !is.null(clean_params$Response) &&
+      !all(is.na(clean_params$Response))
+  ) {
+    params$Response <- clean_params$Response[match(params$Parameter, clean_params$Parameter)]
   }
 
   attr(params, "cleaned_parameters") <- named_clean_params

@@ -13,6 +13,12 @@
 #' @inheritParams model_parameters.aov
 #' @inherit effectsize::effectsize details
 #'
+#' @section Wilcoxon rank-sum tests:
+#'   For tests called with two vectors, `Median_Parameter1` and
+#'   `Median_Parameter2` report the group medians when the original vectors
+#'   are still available by name and reproduce the reported `W` statistic.
+#'   This includes qualified columns such as `data$score`.
+#'
 #' @section Circular tests:
 #'   The Rayleigh, Kuiper, Watson, and Rao spacing tests from
 #'   **circular** return a `Statistic` column. Rayleigh test results also
@@ -31,6 +37,9 @@
 #'
 #' model <- t.test(iris$Sepal.Width, mu = 1)
 #' model_parameters(model, es_type = "cohens_d")
+#'
+#' model <- wilcox.test(iris$Sepal.Length, iris$Sepal.Width, exact = FALSE)
+#' model_parameters(model)
 #'
 #' data(airquality)
 #' airquality$Month <- factor(airquality$Month, labels = month.abb[5:9])
@@ -73,6 +82,15 @@ model_parameters.htest <- function(
     verbose = verbose,
     ...
   )
+
+  if (!is.null(model$method) && startsWith(model$method, "Wilcoxon rank sum")) {
+    envir <- parent.frame()
+    medians <- .safe(.rank_sum_medians(model, envir))
+    if (!is.null(medians)) {
+      parameters$Median_Parameter1 <- medians[[1]]
+      parameters$Median_Parameter2 <- medians[[2]]
+    }
+  }
 
   # Clean up the method name for better printing
   if (!is.null(parameters$Method)) {
@@ -414,6 +432,48 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
 }
 
 
+#' @keywords internal
+.rank_sum_medians <- function(model, envir) {
+  vars <- strsplit(model$data.name, " and ", fixed = TRUE)[[1]]
+  symbol <- "[[:alpha:].][[:alnum:]_.]*"
+  reference <- paste0("^", symbol, "(\\$", symbol, ")?$")
+  if (length(vars) != 2L || !all(grepl(reference, vars))) {
+    return(NULL)
+  }
+
+  # Look up the recorded names without evaluating the expressions in data.name.
+  columns <- lapply(vars, function(var) {
+    path <- strsplit(var, "$", fixed = TRUE)[[1]]
+    value <- get0(path[1], envir = envir)
+    if (length(path) == 2L) {
+      if (!is.list(value)) {
+        return(NULL)
+      }
+      return(value[[path[2]]])
+    }
+    value
+  })
+  if (!all(vapply(columns, function(column) is.numeric(column) && !all(is.na(column)), logical(1)))) {
+    return(NULL)
+  }
+
+  # The test object stores no input data. Report medians only when the
+  # recovered vectors reproduce the recorded W statistic.
+  x <- columns[[1]]
+  y <- columns[[2]]
+  x <- x[is.finite(x)]
+  y <- y[is.finite(y)]
+  mu <- if (is.null(model$null.value)) 0 else model$null.value[[1]]
+  n_x <- length(x)
+  w <- sum(rank(c(x - mu, y))[seq_len(n_x)]) - n_x * (n_x + 1) / 2
+  if (!isTRUE(all.equal(w, model$statistic[[1]]))) {
+    return(NULL)
+  }
+
+  vapply(columns, stats::median, numeric(1), na.rm = TRUE)
+}
+
+
 # extract htest leveneTest ----------------------
 
 #' @keywords internal
@@ -572,8 +632,8 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
         Mean = model$estimate,
         mu = model$null.value,
         Difference = model$estimate - model$null.value,
-        CI_low = model$conf.int[1],
-        CI_high = model$conf.int[2],
+        CI_low = model$conf.int[1] - model$null.value,
+        CI_high = model$conf.int[2] - model$null.value,
         t = model$statistic,
         df_error = model$parameter,
         p = model$p.value,
@@ -613,8 +673,8 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
       Mean = model$estimate,
       mu = model$null.value,
       Difference = model$estimate - model$null.value,
-      CI_low = model$conf.int[1],
-      CI_high = model$conf.int[2],
+      CI_low = model$conf.int[1] - model$null.value,
+      CI_high = model$conf.int[2] - model$null.value,
       z = model$statistic,
       p = model$p.value,
       Method = model$method,
@@ -731,9 +791,11 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     colnames(out) <- "Estimate"
   }
 
-  # If we have exactly two estimates, we may be interested in their difference
+  # If we have exactly two estimates, we may be interested in their difference.
+  # The CI of `prop.test()` is the CI of the first minus the second proportion,
+  # so the difference has the same direction.
   if (length(model$estimate) == 2) {
-    out$Difference <- abs(model$estimate[1] - model$estimate[2])
+    out$Difference <- unname(model$estimate[1] - model$estimate[2])
   }
 
   if (!is.null(model$conf.int)) {

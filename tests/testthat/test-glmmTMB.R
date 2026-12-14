@@ -537,6 +537,35 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     )
   })
 
+  test_that("Issue #1138: labelled random-effect groups", {
+    dat <- mtcars
+    dat$gear <- factor(dat$gear)
+    attr(dat$gear, "label") <- "Number of forward gears"
+    attr(dat$mpg, "label") <- "Miles per gallon"
+    model <- glmmTMB::glmmTMB(cyl ~ mpg + (1 | gear), data = dat)
+
+    labelled <- model_parameters(
+      model,
+      effects = "all",
+      pretty_names = "labels",
+      ci_random = FALSE
+    )
+    default <- model_parameters(model, effects = "all", ci_random = FALSE)
+    raw <- model_parameters(
+      model,
+      effects = "all",
+      pretty_names = FALSE,
+      ci_random = FALSE
+    )
+    random_intercept <- labelled$Parameter == "SD (Intercept)"
+
+    expect_identical(labelled$Group[random_intercept], "Number of forward gears")
+    expect_identical(attr(labelled, "pretty_labels")[["mpg"]], "Miles per gallon")
+    expect_identical(labelled$Group[!random_intercept], default$Group[!random_intercept])
+    expect_identical(default$Group[random_intercept], "gear")
+    expect_identical(raw$Group[random_intercept], "gear")
+  })
+
   m4 <- suppressWarnings(glmmTMB::glmmTMB(
     count ~ child + camper + (1 + xb | persons),
     ziformula = ~ child + camper + (1 + zg | persons),

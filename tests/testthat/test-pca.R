@@ -121,3 +121,16 @@ test_that("predict model_parameters fa", {
 })
 
 unloadNamespace("GPArotation")
+
+test_that("principal_components stores data and data name in attributes", {
+  d <- mtcars[, 1:7]
+  for (rotation in c("varimax", "none")) {
+    x <- principal_components(d, rotation = rotation)
+    expect_identical(attr(x, "data_name"), "d")
+    expect_s3_class(attr(x, "data"), "data.frame")
+    expect_equal(attr(x, "data"), d, ignore_attr = TRUE)
+    # backward compatibility
+    expect_identical(attr(x, "dataset"), attr(x, "data"))
+  }
+  expect_s3_class(rotated_data(principal_components(d, n = 2)), "data.frame")
+})

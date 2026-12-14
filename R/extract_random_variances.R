@@ -155,6 +155,71 @@
 }
 
 
+# spaMM -------------------
+
+.extract_random_variances.HLfit <- function(model, ci = 0.95, effects = "random", ...) {
+  insight::check_if_installed("spaMM")
+  vc <- spaMM::VarCorr(model)
+  is_resid <- vc$Group == "Residual"
+  # standard deviations of random intercepts, slopes and the residual
+  sds <- data.frame(
+    Parameter = paste0("SD (", gsub("(Intercept)", "Intercept", vc$Term, fixed = TRUE), ")"),
+    Coefficient = vc$Std.Dev.,
+    Group = vc$Group,
+    stringsAsFactors = FALSE
+  )
+  sds$Parameter[is_resid] <- "SD (Observations)"
+  # correlations between random effects within a group, if available
+  cor_cols <- grep("^Cor[.]", colnames(vc), value = TRUE)
+  cors <- NULL
+  if (length(cor_cols)) {
+    cors <- do.call(rbind, lapply(unique(vc$Group[!is_resid]), function(g) {
+      rows <- which(vc$Group == g)
+      term_names <- gsub("(Intercept)", "Intercept", vc$Term[rows], fixed = TRUE)
+      out <- NULL
+      # the k-th "Cor" column holds correlations with the k-th term
+      for (k in seq_along(cor_cols)) {
+        for (j in seq_along(rows)) {
+          value <- vc[[cor_cols[k]]][rows[j]]
+          if (j > k && !is.na(value)) {
+            out <- rbind(out, data.frame(
+              Parameter = paste0("Cor (", term_names[k], "~", term_names[j], ")"),
+              Coefficient = value,
+              Group = g,
+              stringsAsFactors = FALSE
+            ))
+          }
+        }
+      }
+      out
+    }))
+  }
+  sds_re <- sds[!is_resid, , drop = FALSE]
+  out <- rbind(sds_re, cors, sds[is_resid, , drop = FALSE])
+  stat_column <- gsub("-statistic", "", insight::find_statistic(model), fixed = TRUE)
+  out <- data.frame(
+    Parameter = out$Parameter,
+    Level = NA,
+    Coefficient = out$Coefficient,
+    SE = NA,
+    CI_low = NA,
+    CI_high = NA,
+    Stat = NA,
+    df_error = NA,
+    p = NA,
+    Effects = "random",
+    Group = out$Group,
+    stringsAsFactors = FALSE
+  )
+  colnames(out)[colnames(out) == "Stat"] <- stat_column
+  if (effects == "random") {
+    out[c("CI_low", "CI_high", stat_column, "df_error", "p")] <- NULL
+  }
+  rownames(out) <- NULL
+  out
+}
+
+
 # workhorse ------------------------
 
 .extract_random_variances_helper <- function(
@@ -195,20 +260,14 @@
     character(1)
   )
 
-  # extract parameters from SD and COR separately, for sorting
-  re_sd_intercept <- re_data$var1 == "(Intercept)" &
-    is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_sd_slope <- re_data$var1 != "(Intercept)" &
-    is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_cor_intercept <- re_data$var1 == "(Intercept)" &
-    !is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_cor_slope <- re_data$var1 != "(Intercept)" &
-    !is.na(re_data$var2) &
-    re_data$grp != "Residual"
-  re_sigma <- re_data$grp == "Residual"
+  # The residual has no associated term in the variance table.
+  re_sigma <- re_data$grp == "Residual" & is.na(re_data$var1) & is.na(re_data$var2)
+
+  # Extract parameters from SD and COR separately, for sorting.
+  re_sd_intercept <- re_data$var1 == "(Intercept)" & is.na(re_data$var2) & !re_sigma
+  re_sd_slope <- re_data$var1 != "(Intercept)" & is.na(re_data$var2) & !re_sigma
+  re_cor_intercept <- re_data$var1 == "(Intercept)" & !is.na(re_data$var2) & !re_sigma
+  re_cor_slope <- re_data$var1 != "(Intercept)" & !is.na(re_data$var2) & !re_sigma
 
   # for special covariance structures, we now update the rows we want to keep
   # therefore, we first iterate all elements of cov_struct and check whether it
@@ -280,7 +339,7 @@
   }
 
   # rename sigma
-  sigma_res <- out$grp == "Residual"
+  sigma_res <- out$grp == "Residual" & is.na(out$var1) & is.na(out$var2)
   if (any(sigma_res)) {
     out$Parameter[sigma_res] <- "SD (Observations)"
   }
@@ -458,9 +517,9 @@ as.data.frame.VarCorr.lme <- function(x, row.names = NULL, optional = FALSE, ...
     }
   }
 
-  out_sd$grp[out_sd$var1 == "Residual"] <- "Residual"
-  out_sd$var1[out_sd$grp == "Residual"] <- NA_character_
-  out_sd$var2[out_sd$grp == "Residual"] <- NA_character_
+  residual <- which(out_sd$var1 == "Residual")
+  out_sd$grp[residual] <- "Residual"
+  out_sd$var1[residual] <- NA_character_
   out_cor <- out_cor[!is.na(out_cor$sdcor), ]
 
   rbind(out_sd, out_cor)
@@ -652,7 +711,7 @@ as.data.frame.VarCorr.coxme <- function(x, row.names = NULL, optional = FALSE, .
             vv <- vv[cov_columns, cov_columns, drop = FALSE]
 
             # iterate random effect variables
-            re_groups <- setdiff(unique(out$Group), "Residual")
+            re_groups <- unique(out$Group[!sigma_param])
             # create data frame with group and parameter names and SE
             var_ci <- do.call(
               rbind,
@@ -699,7 +758,7 @@ as.data.frame.VarCorr.coxme <- function(x, row.names = NULL, optional = FALSE, .
             # term names from our prepared data frame, then match vcov-names
             rnd_slope_corr <- grepl("^Cor \\((?!Intercept~)", out$Parameter, perl = TRUE)
             if (any(rnd_slope_corr)) {
-              for (gr in setdiff(unique(out$Group), "Residual")) {
+              for (gr in re_groups) {
                 rnd_slope_corr_grp <- rnd_slope_corr & out$Group == gr
                 dummy <- gsub(
                   "Cor \\((.*)~(.*)\\)",
@@ -776,6 +835,12 @@ as.data.frame.VarCorr.coxme <- function(x, row.names = NULL, optional = FALSE, .
           },
           error = function(e) {
             if (isTRUE(verbose)) {
+              if (grepl("family has to be binomial or poisson", e$message, fixed = TRUE)) {
+                insight::format_alert(
+                  "Confidence intervals for random effect parameters of `glmer()` models are only available for the binomial and Poisson families, because {.pkg merDeriv} does not support other families.", # nolint
+                  "You may fit the model with {.pkg glmmTMB} to obtain Wald confidence intervals."
+                )
+              }
               if (grepl("nAGQ of at least 1 is required", e$message, fixed = TRUE)) {
                 insight::format_alert(
                   "Argument `nAGQ` needs to be larger than 0 to compute confidence intervals for random effect parameters."

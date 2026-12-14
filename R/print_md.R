@@ -45,7 +45,7 @@ print_md.parameters_model <- function(
   if (
     isTRUE(getOption("parameters_labels", FALSE)) || identical(pretty_names, "labels")
   ) {
-    attr(x, "pretty_names") <- attr(x, "pretty_labels", exact = TRUE)
+    x <- .apply_parameter_labels(x)
     pretty_names <- TRUE
   }
 

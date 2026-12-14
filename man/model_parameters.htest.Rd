@@ -153,6 +153,14 @@ Parameters of h-tests (correlations, t-tests, chi-squared, ...).
 \strong{For statistical models it is recommended to directly use the listed
 functions, for the full range of options they provide.}
 }
+\section{Wilcoxon rank-sum tests}{
+
+For tests called with two vectors, \code{Median_Parameter1} and
+\code{Median_Parameter2} report the group medians when the original vectors
+are still available by name and reproduce the reported \code{W} statistic.
+This includes qualified columns such as \code{data$score}.
+}
+
 \section{Circular tests}{
 
 The Rayleigh, Kuiper, Watson, and Rao spacing tests from
@@ -173,6 +181,9 @@ model_parameters(model, es_type = "hedges_g")
 
 model <- t.test(iris$Sepal.Width, mu = 1)
 model_parameters(model, es_type = "cohens_d")
+
+model <- wilcox.test(iris$Sepal.Length, iris$Sepal.Width, exact = FALSE)
+model_parameters(model)
 
 data(airquality)
 airquality$Month <- factor(airquality$Month, labels = month.abb[5:9])

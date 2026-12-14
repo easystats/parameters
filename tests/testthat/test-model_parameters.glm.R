@@ -106,3 +106,19 @@ test_that("model_parameters.glm - glm, identity link", {
   p <- model_parameters(m)
   expect_identical(attributes(p)$coefficient_name, "Risk")
 })
+
+test_that("model_parameters, coefficient label depends on link", {
+  label <- function(m, exponentiate = TRUE) {
+    attr(model_parameters(m, exponentiate = exponentiate), "coefficient_name")
+  }
+  suppressWarnings({
+    expect_identical(label(glm(am ~ wt, binomial("logit"), mtcars)), "Odds Ratio")
+    expect_identical(label(glm(am ~ wt, binomial("cloglog"), mtcars)), "Coefficient")
+    expect_identical(label(glm(am ~ wt, binomial("cauchit"), mtcars)), "Coefficient")
+    expect_identical(label(glm(carb ~ wt, poisson("log"), mtcars)), "IRR")
+    expect_identical(label(glm(carb ~ wt, poisson("sqrt"), mtcars)), "Coefficient")
+    expect_identical(label(glm(am ~ wt, binomial("cloglog"), mtcars), FALSE), "Coefficient")
+    expect_identical(label(glm(carb ~ wt, poisson("log"), mtcars), FALSE), "Log-Mean")
+    expect_identical(label(glm(carb ~ wt, poisson("sqrt"), mtcars), FALSE), "Coefficient")
+  })
+})
