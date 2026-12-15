@@ -63,11 +63,11 @@ test_that("robust-se zeroinfl", {
   data("bioChemists", package = "pscl")
   m <- pscl::zeroinfl(art ~ fem + mar + kid5 + ment | kid5 + phd, data = bioChemists)
   se1 <- standard_error(m, vcov = "vcovCL")
-  se2 <- sqrt(diag(sandwich::vcovCL(m)))
+  se2 <- suppressWarning(sqrt(diag(sandwich::vcovCL(m))))
   expect_equal(se1$SE, se2, tolerance = 1e-4, ignore_attr = TRUE)
 
   se1 <- standard_error(m, vcov = "vcovOPG")
-  se2 <- sqrt(diag(sandwich::vcovOPG(m)))
+  se2 <- suppressWarning(sqrt(diag(sandwich::vcovOPG(m))))
   expect_equal(se1$SE, se2, tolerance = 1e-4, ignore_attr = TRUE)
 })
 
@@ -183,7 +183,7 @@ test_that("robust-p zeroinfl", {
 
   p1 <- p_value(m, vcov = "vcovCL")
   # robust p manually
-  se <- sqrt(diag(sandwich::vcovCL(m)))
+  se <- suppressWarning(sqrt(diag(sandwich::vcovCL(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
   stat <- coef(m) / se
   p2 <- 2 * pt(abs(stat), df = dof, lower.tail = FALSE)
