@@ -1,7 +1,7 @@
 Type: Package
 Package: parameters
 Title: Processing of Model Parameters
-Version: 0.31.0.10
+Version: 0.31.0.13
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -142,17 +142,20 @@ Suggests:
     fpc,
     gam,
     gamlss,
+    gamsel,
     gee,
     geepack,
     ggplot2,
     GLMMadaptive,
     glmmTMB (>= 1.1.12),
+    glmpca,
     glmtoolbox,
     GPArotation,
     gt,
     haven,
     httr2,
     Hmisc,
+    INLA,
     ivreg,
     knitr,
     lavaan,
@@ -217,6 +220,7 @@ Suggests:
     sandwich,
     see (>= 0.8.1),
     serp,
+    spaMM,
     sparsepca,
     survey,
     survival,
@@ -232,6 +236,7 @@ Suggests:
     WeightIt (>= 1.2.0),
     withr,
     WRS2
+Additional_repositories: https://inla.r-inla-download.org/R/stable
 VignetteBuilder:
     knitr
 Encoding: UTF-8
@@ -242,4 +247,4 @@ Config/testthat/parallel: false
 Config/Needs/website: easystats/easystatstemplate
 Config/Needs/check: stan-dev/cmdstanr
 Config/rcmdcheck/ignore-inconsequential-notes: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

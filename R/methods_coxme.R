@@ -160,8 +160,8 @@ model_parameters.coxme <- function(
     ci_random,
     effects,
     group_level,
-    verbose,
-    iterations = iterations
+    iterations = iterations,
+    verbose = verbose
   )
 
   # clean-up
