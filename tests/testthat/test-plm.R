@@ -131,3 +131,38 @@ test_that("vcov standard errors, methods", {
   expect_equal(out1$SE, validate1, tolerance = 1e-3, ignore_attr = TRUE)
   expect_equal(out2$SE, validate2, tolerance = 1e-3, ignore_attr = TRUE)
 })
+
+
+test_that("pgmm: vcov is used for SE, CI, p-values and model_parameters", {
+  skip_if_not_installed("sandwich")
+  suppressPackageStartupMessages(library(plm))
+  data("EmplUK", package = "plm")
+  m4 <- pgmm(
+    log(emp) ~ lag(log(emp), 1) + lag(log(wage), 0:1) | lag(log(emp), 2:99),
+    data = EmplUK,
+    effect = "twoways",
+    model = "onestep"
+  )
+  se_robust <- standard_error(m4, vcov = "vcovHC")$SE
+  expect_false(isTRUE(all.equal(se_robust, standard_error(m4)$SE)))
+  expect_equal(
+    se_robust,
+    sqrt(diag(insight::get_varcov(m4, vcov = "vcovHC"))),
+    ignore_attr = TRUE
+  )
+
+  out <- ci(m4, vcov = "vcovHC")
+  est <- insight::get_parameters(m4)$Estimate
+  expect_equal(out$CI_low, est - stats::qnorm(0.975) * se_robust, tolerance = 1e-6)
+
+  expect_equal(
+    p_value(m4, vcov = "vcovHC")$p,
+    2 * stats::pnorm(-abs(est / se_robust)),
+    tolerance = 1e-6
+  )
+
+  expect_silent(model_parameters(m4, vcov = "vcovHC"))
+  mp <- model_parameters(m4, vcov = "vcovHC")
+  expect_equal(mp$SE, se_robust, tolerance = 1e-6)
+  expect_equal(mp$CI_low, out$CI_low, tolerance = 1e-6)
+})
