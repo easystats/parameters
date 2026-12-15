@@ -2,7 +2,36 @@
 
 ## Changes
 
+* The printed output of `model_parameters()` for `mediate` objects adds a note
+  whenever the proportion mediated or its interval is outside 0% to 100%
+  (easystats/bayestestR#690).
+
+* `model_parameters()` supports `inla` models (*INLA*), including their fixed
+  effects priors. It uses posterior draws from `insight::get_parameters()`.
+  `standard_error()` and `p_value()` have `inla` methods. This needs an
+  *insight* version with `inla` support. Bayes factors (`test = "bf"`) need a
+  *bayestestR* version with `inla` support (easystats/bayestestR#457).
+
 * The package license changed from GPL-3 to MIT (#368).
+
+* `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
+  and `effects = "all"`, which report the random effects SDs and correlations.
+  The default remains `effects = "fixed"` (#890).
+
+* `select_parameters()` supports `gamsel` and `cv.gamsel` models from the
+  **gamsel** package. It returns the selected type of each predictor (excluded,
+  linear, nonlinear) at a point of the regularization path (#161).
+
+* `model_parameters()` supports `glmpca` objects from the **glmpca** package
+  (GLM-PCA for counts and binary data). The loadings are orthogonalized with a
+  singular value decomposition of the latent term on the link scale and are
+  returned like the loadings of a PCA (#164).
+
+* `standardize_parameters()` and `model_parameters(standardize = )` support
+  post hoc standardization (`"posthoc"`, `"basic"`, `"smart"`, `"pseudo"`) of
+  multivariate linear models, such as `lm(cbind(y1, y2) ~ x)`. Each response is
+  standardized with its own standard deviation. Multivariate models of other
+  classes still give an error (#707).
 
 * The documentation of `principal_components()` and `factor_analysis()` describes
   the `n.rotations` argument of **psych**, which sets the number of random
@@ -20,6 +49,32 @@
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the
   model is no longer deparsed to look it up.
 
+* New article "Adding Support for a New Model Class" lists the methods a new model
+  class needs so that `model_parameters()` works through its default method, and
+  the generics for special cases (easystats/easystats#73).
+
+* `model_parameters()` returns a `Response` column for **brms** models with
+  `categorical()` or `multinomial()` family, and `print()` groups the table by
+  response level. This requires the corresponding change in **insight**
+  (#1277).
+
+* `model_parameters()` for *lme4* `glmer()` models with `ci_random = TRUE` now
+  reports a message when the family is neither binomial nor Poisson, since
+  these families are not supported by *merDeriv* (#890).
+
+* `model_parameters()` for *emmeans* objects now adjusts confidence intervals
+  with the same method as the p-values, as `summary(x, infer = TRUE, adjust =
+  )` does. This also applies to an adjustment stored in the object, e.g. the
+  Tukey adjustment of `pairs()`. Methods for which *emmeans* has no
+  CI adjustment, such as `"holm"`, use its Bonferroni CIs. Before, only the
+  p-values were adjusted (#854).
+  With `by` groups, the CIs use the family of the p-values: all rows for the
+  methods of `stats::p.adjust()`, and each `by` group for `"tukey"`,
+  `"scheffe"`, `"sidak"` and `"mvt"`.
+
+* ANOVA and hypothesis-test tables identify one-sided effect-size confidence
+  intervals using the direction and bounds of the computed intervals (#584).
+
 ## Bug fixes
 
 * `equivalence_test()` computed the `SGPV` for `rule = "classic"` and
@@ -27,20 +82,46 @@
   overstated the `SGPV`. The `SGPV` now uses the level of the interval that is
   reported and no longer depends on `rule` (#849).
 
+* `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
+  explicitly. `model_parameters()` now uses robust standard errors, confidence
+  intervals, and p-values for these models, where it previously ignored `vcov`
+  with a warning (#1259).
+
+* `dof_betwithin()` and `ci_method = "betwithin"` now follow the between-within
+  rule of SAS `PROC MIXED` (`DDFM=BETWITHIN`) for models with one grouping
+  factor. Terms that vary within clusters get `N - clusters - rank` degrees of
+  freedom, and all other terms, including the intercept, get `clusters - rank`.
+  Previously, only terms with a random slope were treated as within terms, and
+  models with a random slope of a factor returned the positions of the
+  coefficients (1, 2, 3, ...) instead of degrees of freedom. The results agree
+  with SAS for the Potthoff and Roy growth data (#192).
+
 * `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
   linear mixed models showed the hint to set `ci_method = "satterthwaite"`
   even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
   Internal calls no longer show the hint.
 
-* `model_parameters()` returns a `Response` column for **brms** models with
-  `categorical()` or `multinomial()` family, and `print()` groups the table by
-  response level. This requires the corresponding change in **insight**
-  (#1277).
+* `model_parameters()` for one-sample `t.test()` and z-tests with `mu != 0`
+  reported the CI of the mean next to the `Difference`. The CI is now the CI of
+  the difference (the mean minus `mu`).
+
+* `standardize_parameters()` and `standardize_info()` no longer fail with
+  "missing value where TRUE/FALSE needed" for models with terms of unknown type,
+  e.g., `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns
+  the standardized coefficients. Methods `"smart"` and `"posthoc"` cannot assume
+  a standard deviation for non-binary terms of unknown type and return `NA` with
+  a warning.
 
 * `model_parameters()` labeled coefficients "Risk Ratio" (or "Log-Risk") for
   binomial models with cloglog or cauchit links, and "IRR" (or "Log-Mean") for
   count models with non-log links, such as `poisson("sqrt")`. These models now
   use the generic label "Coefficient".
+
+* `model_parameters()` for `mira` objects no longer fails with "formal argument
+  matched by multiple actual arguments" when `bootstrap`, `iterations`,
+  `merge_by`, or `standardize` is passed. This fixes `sjPlot::tab_model()` for
+  `mira` objects (strengejacke/sjPlot#811). `bootstrap = TRUE` gives a message,
+  because bootstrapping is not available for pooled models.
 
 * `format_parameters()` and `model_parameters()` cleaned only the first
   `as.factor()`, `factor()` or similar term in a parameter name. Interactions
@@ -53,8 +134,11 @@
   `effects = "random"` returns only these rows and no longer fails to print;
   `group_level = TRUE` gives the group-level estimates (#1271).
 
-* ANOVA and hypothesis-test tables identify one-sided effect-size confidence
-  intervals using the direction and bounds of the computed intervals (#584).
+* `model_parameters()` for `prop.test()` with two groups returned the absolute
+  difference of the proportions, while the confidence interval is that of the
+  first minus the second proportion. For `prop.test(c(15, 25), c(50, 50))`,
+  it printed a difference of 20.00% with the CI [-0.41, 0.01]. The difference
+  now has the sign of its CI and is printed in the same units (-0.20).
 
 # parameters 0.31.0
 

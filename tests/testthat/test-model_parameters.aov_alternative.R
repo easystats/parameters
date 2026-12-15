@@ -52,6 +52,7 @@ test_that("wide ANOVA tables retain one-sided effect-size footnotes", {
 })
 
 test_that("afex ANOVA footnotes follow the requested interval direction", {
+  skip_on_cran()
   skip_if_not_installed("effectsize")
   skip_if_not_installed("afex")
   model <- suppressMessages(afex::aov_car(
