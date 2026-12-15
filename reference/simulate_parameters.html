@@ -11,7 +11,7 @@ can be seen as a (computationally faster) alternative to bootstrapping."><meta p
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,7 @@ to be estimated. Default to <code>0.95</code> (<code>95%</code>).</p></dd>
 <dt id="arg-ci-method">ci_method<a class="anchor" aria-label="anchor" href="#arg-ci-method"></a></dt>
 <dd><p>The type of index used for Credible Interval. Can be <code>"ETI"</code>
 (default, see <code><a href="https://easystats.github.io/bayestestR/reference/eti.html" class="external-link">eti()</a></code>), <code>"HDI"</code> (see <code><a href="https://easystats.github.io/bayestestR/reference/hdi.html" class="external-link">hdi()</a></code>), <code>"BCI"</code> (see <code><a href="https://easystats.github.io/bayestestR/reference/bci.html" class="external-link">bci()</a></code>),
-<code>"SPI"</code> (see <code><a href="https://easystats.github.io/bayestestR/reference/spi.html" class="external-link">spi()</a></code>), or <code>"SI"</code> (see <code><a href="https://easystats.github.io/bayestestR/reference/si.html" class="external-link">si()</a></code>).</p></dd>
+<code>"SPI"</code> (see <code><a href="https://easystats.github.io/bayestestR/reference/hdi.html" class="external-link">hdi()</a></code> with <code>method = "density"</code>), or <code>"SI"</code> (see <code><a href="https://easystats.github.io/bayestestR/reference/si.html" class="external-link">si()</a></code>).</p></dd>
 
 
 <dt id="arg-test">test<a class="anchor" aria-label="anchor" href="#arg-test"></a></dt>
@@ -177,13 +177,13 @@ Press 2007: 140-143</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter                     | Coefficient |         95% CI |      p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)                   |        3.53 | [ 3.20,  3.85] | &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesversicolor             |       -1.15 | [-1.81, -0.43] | 0.002 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesvirginica              |       -2.26 | [-3.06, -1.40] | &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Petal.Width                   |        0.42 | [-0.48,  1.32] | 0.358 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Petal.Length                  |        0.94 | [ 0.78,  1.09] | &lt; .001</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesversicolor:Petal.Width |       -0.75 | [-1.78,  0.28] | 0.160 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesvirginica:Petal.Width  |       -0.39 | [-1.33,  0.57] | 0.450 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)                   |        3.52 | [ 3.23,  3.84] | &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesversicolor             |       -1.15 | [-1.87, -0.48] | &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesvirginica              |       -2.23 | [-3.11, -1.41] | &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Petal.Width                   |        0.43 | [-0.49,  1.38] | 0.344 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Petal.Length                  |        0.94 | [ 0.79,  1.10] | &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesversicolor:Petal.Width |       -0.77 | [-1.76,  0.31] | 0.158 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Speciesvirginica:Petal.Width  |       -0.37 | [-1.32,  0.56] | 0.470 </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">Uncertainty intervals (equal-tailed) and p-values (two-tailed)</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">  computed using a simulated multivariate normal distribution</span></span>
@@ -204,8 +204,8 @@ Press 2007: 140-143</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter   | Coefficient |         80% CI |         95% CI |      p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |        0.78 | [ 0.42,  1.13] | [ 0.25,  1.31] | 0.004 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> minedno     |       -1.84 | [-2.26, -1.45] | [-2.44, -1.25] | &lt; .001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) |        0.78 | [ 0.45,  1.12] | [ 0.27,  1.33] | 0.004 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> minedno     |       -1.83 | [-2.23, -1.45] | [-2.44, -1.26] | &lt; .001</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">Uncertainty intervals (equal-tailed) and p-values (two-tailed)</span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #BBBB00;">  computed using a MCMC distribution approximation.</span></span>

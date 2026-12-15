@@ -27,6 +27,22 @@ reshape_loadings(x, threshold = NULL, loadings_columns = NULL, ...)
 - ...:
 
   Arguments passed to or from other methods.
+  [`factor_analysis()`](https://easystats.github.io/parameters/reference/principal_components.md)
+  passes them to [`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html),
+  and
+  [`principal_components()`](https://easystats.github.io/parameters/reference/principal_components.md)
+  passes them to
+  [`psych::principal()`](https://rdrr.io/pkg/psych/man/principal.html)
+  when `rotation` is not `"none"`. For example, `n.rotations` sets the
+  number of random starting values for the rotation, and **psych**
+  returns the best of the rotated solutions. More starts reduce the risk
+  of a local minimum of the rotation criterion. Since **psych** 2.6.5,
+  [`psych::fa()`](https://rdrr.io/pkg/psych/man/fa.html) uses 20 starts
+  by default and
+  [`psych::principal()`](https://rdrr.io/pkg/psych/man/principal.html)
+  uses one. With more than one start, results can depend on the random
+  seed, so call [`set.seed()`](https://rdrr.io/r/base/Random.html) first
+  for reproducible results.
 
 - threshold:
 

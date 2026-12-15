@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,7 +79,15 @@ output of the <code><a href="principal_components.html">principal_components()</
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Arguments passed to or from other methods.</p></dd>
+<dd><p>Arguments passed to or from other methods. <code><a href="principal_components.html">factor_analysis()</a></code>
+passes them to <code><a href="https://rdrr.io/pkg/psych/man/fa.html" class="external-link">psych::fa()</a></code>, and <code><a href="principal_components.html">principal_components()</a></code> passes them
+to <code><a href="https://rdrr.io/pkg/psych/man/principal.html" class="external-link">psych::principal()</a></code> when <code>rotation</code> is not <code>"none"</code>. For example,
+<code>n.rotations</code> sets the number of random starting values for the rotation,
+and <strong>psych</strong> returns the best of the rotated solutions. More starts reduce
+the risk of a local minimum of the rotation criterion. Since <strong>psych</strong>
+2.6.5, <code><a href="https://rdrr.io/pkg/psych/man/fa.html" class="external-link">psych::fa()</a></code> uses 20 starts by default and <code><a href="https://rdrr.io/pkg/psych/man/principal.html" class="external-link">psych::principal()</a></code>
+uses one. With more than one start, results can depend on the random
+seed, so call <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code> first for reproducible results.</p></dd>
 
 
 <dt id="arg-threshold">threshold<a class="anchor" aria-label="anchor" href="#arg-threshold"></a></dt>

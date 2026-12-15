@@ -67,7 +67,10 @@ flowers). Let’s first start with visualizing the 3 “real” clusters on a
 `  `[`geom_point`](https://ggplot2.tidyverse.org/reference/geom_point.html)`(``)`` ``+`\
 `  `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`
 
-![](clustering_files/figure-html/unnamed-chunk-3-1.png)
+![Scatter plot of the iris observations on the first two principal
+components, colored by Species. Setosa is clearly separated while
+versicolor and virginica partly
+overlap.](clustering_files/figure-html/unnamed-chunk-3-1.png)
 
 While the **setosa** species stands out quite clearly in this PCA space,
 the separation between the two other species appear less clear cut.
@@ -96,7 +99,10 @@ and returns the number of clusters that is the most agreed upon.
 `#> The choice of 2 clusters is supported by 14 (48.28%) methods out of 29 (Elbow, Gap_Maechler2012, Gap_Dudoit2002, Ch, DB, Duda, Pseudot2, Beale, Ratkowsky, PtBiserial, Mcclain, Dunn, SDindex, Mixture (VVV)).`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``n``)`
 
-![](clustering_files/figure-html/unnamed-chunk-4-1.png)
+![Bar chart of the percentage of methods that suggest each number of
+clusters from 1 to 10. Two clusters is the most frequent choice,
+followed by three, and the bar for two is
+highlighted.](clustering_files/figure-html/unnamed-chunk-4-1.png)
 
 As we can see, most methods suggest the existence of **2 clusters**,
 followed by a **3-clusters** solution. It seems like the data does not
@@ -152,7 +158,9 @@ each variable for each cluster):
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(`[`summary`](https://rdrr.io/r/base/summary.html)`(``rez_kmeans``)``)`` ``# Visualize cluster centers`
 
-![](clustering_files/figure-html/unnamed-chunk-6-1.png)
+![Bar chart of the cluster centers from k-means, showing the
+standardized mean of each of the four iris variables for each of three
+clusters.](clustering_files/figure-html/unnamed-chunk-6-1.png)
 
 One can extract the cluster assignments to use it as a new variable by
 using [`predict()`](https://rdrr.io/r/stats/predict.html).
@@ -201,7 +209,9 @@ apply in the next section).
 `# Visualize`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_hclust``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-8-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 labeled by row number
+and colored by hierarchical cluster, with three clusters and their
+centers marked.](clustering_files/figure-html/unnamed-chunk-8-1.png)
 
 ### Hierarchical K-Means
 
@@ -263,7 +273,9 @@ information.
 `# Visualize`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_pam``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-10-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 labeled by row number
+and colored by PAM cluster, with three clusters and their medoids
+marked.](clustering_files/figure-html/unnamed-chunk-10-1.png)
 
 ## Unsupervised Clustering Methods
 
@@ -331,7 +343,10 @@ on bootstrapping, is quite slow.
 `` #> # You can access the predicted clusters via `predict()`. ``\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_hclust2``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-11-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 colored by
+bootstrapped hierarchical cluster. Many small clusters appear and some
+rows remain unassigned in
+grey.](clustering_files/figure-html/unnamed-chunk-11-1.png)
 
 ### DBSCAN
 
@@ -351,7 +366,10 @@ function:
 `#> The DBSCAN method, based on the total clusters sum of squares, suggests that the optimal eps = 2.11193281281293 (with min. cluster size set to 15), which corresponds to 1 clusters.`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``eps``)`
 
-![](clustering_files/figure-html/unnamed-chunk-12-1.png)
+![Line plot of sorted k-nearest-neighbor distances (EPS value) against
+observations for DBSCAN, rising steeply at the end, with a dotted
+horizontal line at the estimated
+elbow.](clustering_files/figure-html/unnamed-chunk-12-1.png)
 
 It seems like the numeric method to find the elbow of the curve doesn’t
 work well, and returns a value that is too high. Based on visual
@@ -380,7 +398,10 @@ assessment, the elbow seems to be located around `eps = 1.45`.
 `` #> # You can access the predicted clusters via `predict()`. ``\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_dbscan``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-13-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 colored by DBSCAN
+cluster. Two clusters are found, one containing setosa, and unassigned
+outliers are shown in
+grey.](clustering_files/figure-html/unnamed-chunk-13-1.png)
 
 ### Hierarchical K-Means
 
@@ -414,7 +435,10 @@ extraction method.
 `# Visualize`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_hdbscan``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-14-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 colored by HDBSCAN
+cluster. Two clusters are found, one containing setosa, and unassigned
+outliers are shown in
+grey.](clustering_files/figure-html/unnamed-chunk-14-1.png)
 
 ### K-Medoids with estimation of number of clusters (pamk)
 
@@ -446,7 +470,9 @@ more details.
 `# Visualize`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_pamk``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-15-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 colored by PAMK
+cluster. The method finds two clusters, one containing
+setosa.](clustering_files/figure-html/unnamed-chunk-15-1.png)
 
 ### Mixture
 
@@ -481,7 +507,9 @@ to BIC.
 `# Visualize`\
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``rez_mixture``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`` ``# Visualize`
 
-![](clustering_files/figure-html/unnamed-chunk-16-1.png)
+![Scatter plot of the iris rows on PCA-1 and PCA-2 colored by cluster
+from the Gaussian mixture model. The model finds two clusters, one
+containing setosa.](clustering_files/figure-html/unnamed-chunk-16-1.png)
 
 ## Metaclustering
 
@@ -519,7 +547,10 @@ are under different algorithms.
 `  col ``=`` ``grDevices``::`[`hcl.colors`](https://rdrr.io/r/grDevices/palettes.html)`(``256``, palette ``=`` ``"inferno"``)`\
 `)`
 
-![](clustering_files/figure-html/unnamed-chunk-17-1.png)
+![Heatmap with dendrograms of the probability that each pair of
+observations shares a cluster, using an inferno palette. One block of
+rows 1 to 50 forms a metacluster separate from the
+rest.](clustering_files/figure-html/unnamed-chunk-17-1.png)
 
 The dendrogram (which is a **hierarchical clustering of the clustering
 solution**, hence the name of **meta**clustering), as well as the

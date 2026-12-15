@@ -62,11 +62,12 @@ model_parameters(
 
 - alternative:
 
-  A character string specifying the alternative hypothesis; Controls the
-  type of CI returned: `"two.sided"` (default, two-sided CI),
-  `"greater"` or `"less"` (one-sided CI). Partial matching is allowed
-  (e.g., `"g"`, `"l"`, `"two"`...). See section *One-Sided CIs* in the
-  [effectsize_CIs vignette](https://easystats.github.io/effectsize/).
+  Controls the type of confidence interval. By default, the effect-size
+  function chooses the interval direction. Use `"two.sided"` for a
+  two-sided interval, or `"greater"` or `"less"` for a one-sided
+  interval. Partial matching is allowed (e.g., `"g"`, `"l"`, `"two"`).
+  See section *One-Sided CIs* in the [effectsize_CIs
+  vignette](https://easystats.github.io/effectsize/).
 
 - bootstrap:
 
@@ -287,7 +288,7 @@ model_parameters(model, es_type = "cohens_d")
 #> 
 #> Parameter        | mu | Difference |       95% CI | Cohen's d |     d 95% CI
 #> ----------------------------------------------------------------------------
-#> iris$Sepal.Width |  1 |       2.06 | [2.99, 3.13] |      4.72 | [4.15, 5.27]
+#> iris$Sepal.Width |  1 |       2.06 | [1.99, 2.13] |      4.72 | [4.15, 5.27]
 #> 
 #> Parameter        | t(149) |      p
 #> ----------------------------------

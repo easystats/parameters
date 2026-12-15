@@ -60,8 +60,8 @@ model_parameters(
   `"BCI"` (see
   [`bci()`](https://easystats.github.io/bayestestR/reference/bci.html)),
   `"SPI"` (see
-  [`spi()`](https://easystats.github.io/bayestestR/reference/spi.html)),
-  or `"SI"` (see
+  [`hdi()`](https://easystats.github.io/bayestestR/reference/hdi.html)
+  with `method = "density"`), or `"SI"` (see
   [`si()`](https://easystats.github.io/bayestestR/reference/si.html)).
 
 - test:

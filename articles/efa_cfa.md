@@ -216,7 +216,10 @@ A plot can also be obtained (the `see` package must be loaded):
 \
 [`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``n``)`` ``+`` `[`theme_modern`](https://easystats.github.io/see/reference/theme_modern.html)`(``)`
 
-![](efa_cfa_files/figure-html/unnamed-chunk-8-1.png)
+![Bar chart of the percentage of methods that suggest each number of
+factors, with a dashed line for cumulative variance explained. Six
+factors, the highlighted bar, and seven are the most frequent
+choices.](efa_cfa_files/figure-html/unnamed-chunk-8-1.png)
 
 ### Confirmatory Factor Analysis (CFA)
 

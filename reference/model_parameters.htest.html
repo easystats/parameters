@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -115,10 +115,10 @@ only applies to objects from <code><a href="https://rdrr.io/r/stats/chisq.test.h
 
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
-<dd><p>A character string specifying the alternative hypothesis;
-Controls the type of CI returned: <code>"two.sided"</code> (default, two-sided CI),
-<code>"greater"</code> or <code>"less"</code> (one-sided CI). Partial matching is allowed
-(e.g., <code>"g"</code>, <code>"l"</code>, <code>"two"</code>...). See section <em>One-Sided CIs</em> in
+<dd><p>Controls the type of confidence interval. By default,
+the effect-size function chooses the interval direction. Use <code>"two.sided"</code>
+for a two-sided interval, or <code>"greater"</code> or <code>"less"</code> for a one-sided interval.
+Partial matching is allowed (e.g., <code>"g"</code>, <code>"l"</code>, <code>"two"</code>). See section <em>One-Sided CIs</em> in
 the <a href="https://easystats.github.io/effectsize/" class="external-link">effectsize_CIs vignette</a>.</p></dd>
 
 
@@ -291,7 +291,7 @@ include the p-value in a <code>p</code> column.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter        | mu | Difference |       95% CI | Cohen's d |     d 95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> iris$Sepal.Width |  1 |       2.06 | [2.99, 3.13] |      4.72 | [4.15, 5.27]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> iris$Sepal.Width |  1 |       2.06 | [1.99, 2.13] |      4.72 | [4.15, 5.27]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter        | t(149) |      p</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------</span>

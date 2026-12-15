@@ -9,7 +9,7 @@ updating and returning the &quot;best&quot; model."><meta property="og:image" co
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -69,7 +69,13 @@ updating and returning the "best" model.</p>
 <span><span class="fu">select_parameters</span><span class="op">(</span><span class="va">model</span>, direction <span class="op">=</span> <span class="st">"both"</span>, steps <span class="op">=</span> <span class="fl">1000</span>, k <span class="op">=</span> <span class="fl">2</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'merMod'</span></span>
-<span><span class="fu">select_parameters</span><span class="op">(</span><span class="va">model</span>, direction <span class="op">=</span> <span class="st">"backward"</span>, steps <span class="op">=</span> <span class="fl">1000</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">select_parameters</span><span class="op">(</span><span class="va">model</span>, direction <span class="op">=</span> <span class="st">"backward"</span>, steps <span class="op">=</span> <span class="fl">1000</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'gamsel'</span></span>
+<span><span class="fu">select_parameters</span><span class="op">(</span><span class="va">model</span>, index <span class="op">=</span> <span class="cn">NULL</span>, variable_names <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'cv.gamsel'</span></span>
+<span><span class="fu">select_parameters</span><span class="op">(</span><span class="va">model</span>, lambda <span class="op">=</span> <span class="st">"lambda.1se"</span>, variable_names <span class="op">=</span> <span class="cn">NULL</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -77,7 +83,8 @@ updating and returning the "best" model.</p>
 
 
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>A statistical model (of class <code>lm</code>, <code>glm</code>, or <code>merMod</code>).</p></dd>
+<dd><p>A statistical model (of class <code>lm</code>, <code>glm</code>, <code>merMod</code>, <code>gamsel</code>,
+or <code>cv.gamsel</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -102,10 +109,30 @@ updating and returning the "best" model.</p>
 Only <code>k = 2</code> gives the genuine AIC: <code>k = log(n)</code> is sometimes referred to as
 BIC or SBC.</p></dd>
 
+
+<dt id="arg-index">index<a class="anchor" aria-label="anchor" href="#arg-index"></a></dt>
+<dd><p>Index of the lambda value on the regularization path of a
+<code>gamsel</code> model. If <code>NULL</code>, the last (least penalized) index is used.</p></dd>
+
+
+<dt id="arg-variable-names">variable_names<a class="anchor" aria-label="anchor" href="#arg-variable-names"></a></dt>
+<dd><p>Optional character vector with the names of the
+predictors. <strong>gamsel</strong> does not store the column names of the predictor
+matrix. If <code>NULL</code>, the names are <code>"V1"</code>, <code>"V2"</code>, ...</p></dd>
+
+
+<dt id="arg-lambda">lambda<a class="anchor" aria-label="anchor" href="#arg-lambda"></a></dt>
+<dd><p>For <code>cv.gamsel</code> models, the value of lambda used for the
+selection. Either <code>"lambda.1se"</code> (largest lambda with a cross-validated error
+within one standard error of the minimum) or <code>"lambda.min"</code> (lambda with the
+minimum cross-validated error).</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>The model refitted with optimal number of parameters.</p>
+    <p>The model refitted with optimal number of parameters. For <code>gamsel</code>
+and <code>cv.gamsel</code> models, a data frame of the selected type of each predictor
+(see section 'Generalized additive models (gamsel)').</p>
     </div>
     <div class="section level2">
     <h2 id="classical-lm-and-glm">Classical lm and glm<a class="anchor" aria-label="anchor" href="#classical-lm-and-glm"></a></h2>
@@ -122,6 +149,20 @@ selection.</p>
 <code><a href="https://rdrr.io/pkg/cAIC4/man/stepcAIC.html" class="external-link">cAIC4::stepcAIC()</a></code>. This step function only searches the "best" model
 based on the random-effects structure, i.e. <code>select_parameters()</code> adds or
 excludes random-effects until the cAIC can't be improved further.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="generalized-additive-models-gamsel-">Generalized additive models (gamsel)<a class="anchor" aria-label="anchor" href="#generalized-additive-models-gamsel-"></a></h2>
+
+
+<p>For models from <code><a href="https://rdrr.io/pkg/gamsel/man/gamsel.html" class="external-link">gamsel::gamsel()</a></code> and <code><a href="https://rdrr.io/pkg/gamsel/man/cv.gamsel.html" class="external-link">gamsel::cv.gamsel()</a></code>, the
+selection is part of the fit. <strong>gamsel</strong> fits a regularization path and sets
+the linear and nonlinear components of predictors to zero. Neither <code>gamsel</code>
+nor <code>cv.gamsel</code> models store the data, so <code>select_parameters()</code> does not
+refit a model. It returns a data frame with one row per predictor and the
+selected <code>Type</code> at one point of the path: <code>"excluded"</code>, <code>"linear"</code> (only the
+linear component is non-zero) or <code>"nonlinear"</code> (the nonlinear component is
+non-zero). For <code>cv.gamsel</code> models, the point is <code>lambda.1se</code> or <code>lambda.min</code>
+(argument <code>lambda</code>). For <code>gamsel</code> models, the point is the argument <code>index</code>.</p>
     </div>
 
     <div class="section level2">
@@ -182,6 +223,22 @@ excludes random-effects until the cAIC can't be improved further.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                             -0.282960                              -0.088409  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>              Petal.Width:Petal.Length  Sepal.Length:Petal.Width:Petal.Length  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                              0.001866                               0.023319  </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># gamsel -----------------------------------------</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"gamsel"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">123</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span> <span class="op">*</span> <span class="fl">6</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">6</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">sin</a></span><span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">300</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">cv_fit</span> <span class="op">&lt;-</span> <span class="fu">gamsel</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gamsel/man/cv.gamsel.html" class="external-link">cv.gamsel</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, nfolds <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">select_parameters</span><span class="op">(</span><span class="va">cv_fit</span>, variable_names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"x"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Parameter      Type</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        x1    linear</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        x2 nonlinear</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3        x3  excluded</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4        x4  excluded</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5        x5  excluded</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6        x6  excluded</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

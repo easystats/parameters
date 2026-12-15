@@ -17,9 +17,9 @@ one of these links to read the model-specific documentation:
   **afex**, `aov`, `anova`, `Gam`, ...
 
 - [Bayesian](https://easystats.github.io/parameters/reference/model_parameters.brmsfit.md):
-  **BayesFactor**, **blavaan**, **brms**, **INLA**, **MCMCglmm**,
-  **posterior**, **rstanarm**, `bayesQR`, `bcplm`, `BGGM`, `blmrm`,
-  `blrm`, `mcmc.list`, `MCMCglmm`, ...
+  **BayesFactor**, **blavaan**, **brms**, **MCMCglmm**, **posterior**,
+  **rstanarm**, `bayesQR`, `bcplm`, `BGGM`, `blmrm`, `blrm`,
+  `mcmc.list`, `MCMCglmm`, ...
 
 - [Clustering](https://easystats.github.io/parameters/reference/model_parameters.hclust.md):
   **hclust**, **kmeans**, **mclust**, **pam**, ...
@@ -46,7 +46,7 @@ one of these links to read the model-specific documentation:
 
 - [PCA, FA, CFA,
   SEM](https://easystats.github.io/parameters/reference/model_parameters.principal.md):
-  **FactoMineR**, **lavaan**, **psych**, `sem`, ...
+  **FactoMineR**, **glmpca**, **lavaan**, **psych**, `sem`, ...
 
 - [Zero-inflated and
   hurdle](https://easystats.github.io/parameters/reference/model_parameters.zcpglm.md):

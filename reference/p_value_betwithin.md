@@ -49,10 +49,19 @@ it is recommended to approximate a more accurate number of degrees of
 freedom for such inferential statistics (see *Li and Redden 2015*). The
 *Between-within* denominator degrees of freedom approximation is
 recommended in particular for (generalized) linear mixed models with
-repeated measurements (longitudinal design). `dof_betwithin()`
-implements a heuristic based on the between-within approach. **Note**
-that this implementation does not return exactly the same results as
-shown in *Li and Redden 2015*, but similar.
+repeated measurements (longitudinal design). For models with one
+grouping factor, `dof_betwithin()` follows the rule of SAS `PROC MIXED`
+with `DDFM=BETWITHIN`. Terms that vary within clusters get
+`N - clusters - rank` degrees of freedom, and all other terms, including
+the intercept, get `clusters - rank`, where `rank` is the rank of the
+corresponding columns of the model matrix. For models with several
+grouping factors, `dof_betwithin()` uses a heuristic based on random
+slopes. This heuristic does not return exactly the same results as shown
+in *Li and Redden 2015*, but similar. When several within-subject
+effects contain classification variables, SAS partitions the
+within-subject degrees of freedom into components for the
+subject-by-effect interactions. `dof_betwithin()` does not partition
+them and returns the same `N - clusters - rank` for all within terms.
 
 ### Degrees of Freedom for Longitudinal Designs (Repeated Measures)
 
@@ -92,7 +101,7 @@ if (require("lme4")) {
   p_value_betwithin(model)
 }
 #>     Parameter            p
-#> 1 (Intercept) 9.306054e-80
-#> 2        Days 6.290140e-06
+#> 1 (Intercept) 1.171003e-17
+#> 2        Days 2.263648e-10
 # }
 ```

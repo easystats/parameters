@@ -121,7 +121,7 @@ A FE model is a classical linear model, where
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_gjmay98c6a7q5bmu0ymm .table .tinytable
+Model Summary {#tinytable_rkf7j56mcgpn14fesyae .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -139,7 +139,7 @@ quarto-disable-processing="true"}
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_shb5twz1vc2ev8skuo37 .table .tinytable
+Model Summary {#tinytable_7npp75l5chywpyc7ehwr .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -157,7 +157,7 @@ quarto-disable-processing="true"}
 | time      | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4      | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_ywyq8dnt94hzxuv6m1ds .table .tinytable
+Model Summary {#tinytable_r6cohlshe3x3huqj94ku .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -231,7 +231,7 @@ between-version of `phq4`.
 | SD (Intercept: ID) | 9.88 | 0.80 | (8.43, 11.58) |  |  |
 | SD (Residual) | 12.37 | 0.45 | (11.51, 13.28) |  |  |
 
-Model Summary {#tinytable_hy7yullb90wj86o62x3t .table .tinytable
+Model Summary {#tinytable_6738i9picbitd0kbhele .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -244,7 +244,7 @@ quarto-disable-processing="true"}
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_n4dmschowngoyhkyx8wg .table .tinytable
+Model Summary {#tinytable_tj4fxkgvzlpfdt45qu9s .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -280,7 +280,7 @@ fixed effects and including time-constant fixed effects.
 | education (mid)  | 5.01        | 2.35 | (0.40, 9.62)   | 2.14   | 0.033   |
 | education (high) | 5.52        | 2.75 | (0.11, 10.93)  | 2.00   | 0.046   |
 
-Model Summary {#tinytable_qu0pa2y3mlgax7uykqvd .table .tinytable
+Model Summary {#tinytable_42x7uwge9crf62vkw89l .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -350,7 +350,7 @@ group-level predictors…
 | education (mid)  | 4.95        | 2.35 | (0.34, 9.56)      | 2.11   | 0.035   |
 | education (high) | 5.62        | 2.76 | (0.20, 11.04)     | 2.04   | 0.042   |
 
-Model Summary {#tinytable_uw1zqg65ucnnp754oc4f .table .tinytable
+Model Summary {#tinytable_9cdylxjtxawqqw0hxkba .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -451,14 +451,18 @@ typing faster, typists make more mistakes (individual-level pattern).
 
 Let’s look at the raw data…
 
-![](demean_files/figure-html/unnamed-chunk-16-1.png)
+![Scatter plot of simulated typing errors against typing speed, with
+grey points and no fitted
+line.](demean_files/figure-html/unnamed-chunk-16-1.png)
 
 ### Model 1: Linear relationship between typing errors and typing speed
 
 We can now assume a (linear) relationship between typing errors and
 typing speed.
 
-![](demean_files/figure-html/unnamed-chunk-17-1.png)
+![Scatter plot of typing errors against typing speed with a single grey
+linear regression line fitted to all points, which slopes
+downward.](demean_files/figure-html/unnamed-chunk-17-1.png)
 
 Looking at the coefficients, we have following model with a coefficient
 of `-1.92`.
@@ -472,14 +476,17 @@ of `-1.92`.
 | (Intercept) | 30.20       | 1.42 | (27.39, 33.00) | 21.34  | \< .001 |
 | x           | -1.92       | 0.18 | (-2.27, -1.56) | -10.69 | \< .001 |
 
-Model Summary {#tinytable_fm5jk4tlvfjehn3ddlrp .table .tinytable
+Model Summary {#tinytable_rj3iz8epaodu8r590m3h .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
 However, we have ignored the clustered structure in our data, in this
 example due to repeated measurements.
 
-![](demean_files/figure-html/unnamed-chunk-19-1.png)
+![Scatter plot of typing errors against typing speed with points colored
+by typing experience group and one overall linear fit. Each group forms
+a separate cluster of
+points.](demean_files/figure-html/unnamed-chunk-19-1.png)
 
 ### Model 2: Within-subject effect of typing speed
 
@@ -487,7 +494,10 @@ A fixed effects regression (FE-regression) would now remove all
 between-effects and include only the within-effects as well as the
 group-level indicator.
 
-![](demean_files/figure-html/unnamed-chunk-20-1.png)
+![Scatter plot of typing errors against typing speed with points colored
+by group and one line per group from the fixed effects model. The lines
+are parallel and slope
+upward.](demean_files/figure-html/unnamed-chunk-20-1.png)
 
 This returns the coefficient of the “within”-effect, which is `1.2`,
 with a standard error of `0.07`. Note that the FE-model does *not* take
@@ -502,7 +512,7 @@ the variation *between* subjects into account, thus resulting in
 |-----------|-------------|------|--------------|-------|---------|
 | x within  | 1.20        | 0.07 | (1.06, 1.35) | 16.08 | \< .001 |
 
-Model Summary {#tinytable_p599zvoxxf6kac2bbs2i .table .tinytable
+Model Summary {#tinytable_26z5uf64ygrv1n77osvd .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -512,7 +522,9 @@ To understand, why the above model 1 (`m1`) returns a biased estimate,
 which is a “weighted average” of the within- and between-effects, let us
 look at the between-effect now.
 
-![](demean_files/figure-html/unnamed-chunk-22-1.png)
+![Scatter plot of typing errors against typing speed with points colored
+by group and a grey line fitted to the group means, which slopes steeply
+downward.](demean_files/figure-html/unnamed-chunk-22-1.png)
 
 As we can see, the between-effect is `-2.93`, which is different from
 the `-1.92` estimated in the model `m1`.
@@ -526,7 +538,7 @@ the `-1.92` estimated in the model `m1`.
 | (Intercept) | 37.83       | 0.62 | (36.59, 39.06) | 60.79  | \< .001 |
 | x between   | -2.93       | 0.08 | (-3.09, -2.78) | -36.76 | \< .001 |
 
-Model Summary {#tinytable_edf6g1b3qvaicmasx8wi .table .tinytable
+Model Summary {#tinytable_qoxf9ifa06bfxlrkyy10 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -535,7 +547,10 @@ quarto-disable-processing="true"}
 Since FE-models can only model within-effects, we now use a mixed model
 with within- and between-effects.
 
-![](demean_files/figure-html/unnamed-chunk-25-1.png)
+![Scatter plot of typing errors against typing speed with points colored
+by group, one upward within-group line per group from the mixed model
+and a grey between-group line sloping
+downward.](demean_files/figure-html/unnamed-chunk-25-1.png)
 
 We see, the estimate for the within-effects is *not* biased.
 Furthermore, we get the correct between-effect as well (standard errors
@@ -556,7 +571,7 @@ accurately taken into account).
 | SD (Intercept: grp) | 0.00 |  |  |  |  |
 | SD (Residual) | 0.92 |  |  |  |  |
 
-Model Summary {#tinytable_s2orxxbqs33hnc6ve41d .table .tinytable
+Model Summary {#tinytable_26hyyqawuuomtc7vcy2z .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -583,11 +598,14 @@ subjects, we get larger standard errors for the within-effect.
 | Cor (Intercept~x_within: grp) | -1.00 | 2.18 | (-1.00, ) |  |  |
 | SD (Residual) | 0.90 | 0.07 | (0.78, 1.04) |  |  |
 
-Model Summary {#tinytable_4is9cpimoz0p0du3uzvz .table .tinytable
+Model Summary {#tinytable_5t0097jkx17o66cbh6vi .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
-![](demean_files/figure-html/crewb-fit-1.png)
+![Same scatter plot as before with within-group lines from the random-
+slope model as solid lines and the random-intercept model as dashed
+lines, plus the grey between-group line. The solid lines are slightly
+non-parallel.](demean_files/figure-html/crewb-fit-1.png)
 
 The within-group regression lines are now *slightly* non-parallel.
 However, the lines are only ever so slightly different, because (1) the
@@ -655,7 +673,7 @@ improves the estimates.
 | (Intercept) | 38.32       | 1.33 | (35.69, 40.95) | 28.87  | \< .001 |
 | x between   | -2.81       | 0.16 | (-3.13, -2.49) | -17.47 | \< .001 |
 
-Model Summary {#tinytable_b4yst49heg7sc6fht9h6 .table .tinytable
+Model Summary {#tinytable_mzmzb60429ch1r5xdbsd .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -673,7 +691,7 @@ quarto-disable-processing="true"}
 | SD (Intercept: grp) | 1.54 | 0.77 | (0.58, 4.09) |  |  |
 | SD (Residual) | 2.98 | 0.21 | (2.60, 3.42) |  |  |
 
-Model Summary {#tinytable_5p1bhy4ntx3t2w1j4yhh .table .tinytable
+Model Summary {#tinytable_56xrxbo9g7jn8udst27n .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

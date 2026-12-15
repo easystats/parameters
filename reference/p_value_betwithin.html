@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">parameters</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.12</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.31.0.13</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -108,10 +108,18 @@ it is recommended to approximate a more accurate number of degrees of freedom
 for such inferential statistics (see <em>Li and Redden 2015</em>). The
 <em>Between-within</em> denominator degrees of freedom approximation is
 recommended in particular for (generalized) linear mixed models with repeated
-measurements (longitudinal design). <code>dof_betwithin()</code> implements a heuristic
-based on the between-within approach. <strong>Note</strong> that this implementation
-does not return exactly the same results as shown in <em>Li and Redden 2015</em>,
-but similar.</p>
+measurements (longitudinal design). For models with one grouping factor,
+<code>dof_betwithin()</code> follows the rule of SAS <code>PROC MIXED</code> with
+<code>DDFM=BETWITHIN</code>. Terms that vary within clusters get <code>N - clusters - rank</code>
+degrees of freedom, and all other terms, including the intercept, get
+<code>clusters - rank</code>, where <code>rank</code> is the rank of the corresponding columns of
+the model matrix. For models with several grouping factors, <code>dof_betwithin()</code>
+uses a heuristic based on random slopes. This heuristic does not return
+exactly the same results as shown in <em>Li and Redden 2015</em>, but similar. When
+several within-subject effects contain classification variables, SAS
+partitions the within-subject degrees of freedom into components for the
+subject-by-effect interactions. <code>dof_betwithin()</code> does not partition them
+and returns the same <code>N - clusters - rank</code> for all within terms.</p>
 </div>
 
 <div class="section">
@@ -153,8 +161,8 @@ degrees of freedom of model parameters, based on the "between-within" heuristic.
 <span class="r-in"><span>  <span class="fu">p_value_betwithin</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Parameter            p</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 (Intercept) 9.306054e-80</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2        Days 6.290140e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 (Intercept) 1.171003e-17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2        Days 2.263648e-10</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>
