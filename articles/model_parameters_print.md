@@ -628,7 +628,7 @@ however, it’s necessary to call this argument via the
 `# estimates, p-stars and CI in parentheses`\
 `result`` ``<-`` `[`model_parameters`](https://easystats.github.io/parameters/reference/model_parameters.md)`(``lm3``)`\
 [`print`](https://rdrr.io/r/base/print.html)`(``result``, select ``=`` ``"{estimate}{stars} ({ci})"``)`\
-`#> Parameter                           |        Coefficient (CI)`\
+`#> Parameter                           |    Coefficient (95% CI)`\
 `#> -------------------------------------------------------------`\
 `#> (Intercept)                         |  4.21*** ( 3.41,  5.02)`\
 `#> Species [versicolor]                | -1.81 ** (-2.99, -0.62)`\
