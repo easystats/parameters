@@ -1075,18 +1075,24 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     skip_on_os(c("mac", "solaris"))
     skip_if_not(getRversion() >= "4.3.3")
 
-    mp <- model_parameters(m4, ci_random = TRUE, effects = "all", component = "all")
+    # returns NA for some SE
+    mp <- suppressWarnings(model_parameters(
+      m4,
+      ci_random = TRUE,
+      effects = "all",
+      component = "all"
+    ))
     out <- utils::capture.output(print(mp, digits = 4, ci_digits = 5))
     expect_snapshot(out[-c(5, 14)], variant = snapshot_variant())
 
-    mp <- model_parameters(
+    mp <- suppressWarnings(model_parameters(
       m4,
       effects = "all",
       component = "all",
       ci_random = TRUE,
       digits = 4,
       ci_digits = 5
-    )
+    ))
     out <- utils::capture.output(print(mp))
     expect_snapshot(out[-c(5, 14)], variant = snapshot_variant())
   })
