@@ -119,6 +119,7 @@ Suggests:
     cobalt,
     coda,
     correlation (>= 0.8.8),
+    complmrob,
     coxme,
     cplm,
     curl,
