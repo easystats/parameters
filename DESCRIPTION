@@ -247,4 +247,4 @@ Config/Needs/website: easystats/easystatstemplate
 Config/Needs/check: stan-dev/cmdstanr
 Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/roxygen2/version: 8.1.2
-Remotes: easystats/insight
+Remotes: easystats/insight, easystats/performance, easystats/modelbased, easystats/bayestestR
