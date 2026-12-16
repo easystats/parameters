@@ -185,15 +185,15 @@ test_that("robust-p zeroinfl", {
   # robust p manually
   se <- suppressWarnings(sqrt(diag(sandwich::vcovCL(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
-  stat <- coef(m) / se
+  stat <- suppressWarnings(coef(m)) / se
   p2 <- 2 * pt(abs(stat), df = dof, lower.tail = FALSE)
   expect_equal(p1$p, p2, tolerance = 1e-4, ignore_attr = TRUE)
 
   p1 <- p_value(m, vcov = "vcovOPG")
   # robust p manually
-  se <- sqrt(diag(sandwich::vcovOPG(m)))
+  se <- suppressWarnings(sqrt(diag(sandwich::vcovOPG(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
-  stat <- coef(m) / se
+  stat <- suppressWarnings(coef(m)) / se
   p2 <- 2 * pt(abs(stat), df = dof, lower.tail = FALSE)
   expect_equal(p1$p, p2, tolerance = 1e-4, ignore_attr = TRUE)
 })
@@ -306,7 +306,7 @@ test_that("robust-ci zeroinfl", {
   m <- pscl::zeroinfl(art ~ fem + mar + kid5 + ment | kid5 + phd, data = bioChemists)
   ci1 <- ci(m, vcov = "vcovCL")
   # robust CI manually
-  se <- sqrt(diag(sandwich::vcovCL(m)))
+  se <- suppressWarnings(sqrt(diag(sandwich::vcovCL(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
   fac <- suppressWarnings(stats::qt(0.975, df = dof))
   ci2 <- as.data.frame(cbind(CI_low = coef(m) - se * fac, CI_high = coef(m) + se * fac))
@@ -315,7 +315,7 @@ test_that("robust-ci zeroinfl", {
 
   ci1 <- ci(m, vcov = "vcovOPG")
   # robust CI manually
-  se <- sqrt(diag(sandwich::vcovOPG(m)))
+  se <- suppressWarnings(sqrt(diag(sandwich::vcovOPG(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
   fac <- suppressWarnings(stats::qt(0.975, df = dof))
   ci2 <- as.data.frame(cbind(CI_low = coef(m) - se * fac, CI_high = coef(m) + se * fac))
