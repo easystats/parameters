@@ -64,7 +64,8 @@ test_that("Wilcoxon rank-sum tests report recoverable group medians", {
 test_that("Wilcoxon rank-sum tests with formula and data report group medians", {
   example <- data.frame(
     score = c(1, 3, 5, NA, 10, 20, 30, 40),
-    group = rep(c("A", "B"), each = 4)
+    group = rep(c("A", "B"), each = 4),
+    stringsAsFactors = FALSE
   )
   test <- wilcox.test(score ~ group, data = example)
   out <- model_parameters(test)
@@ -90,7 +91,7 @@ test_that("Wilcoxon rank-sum tests with formula and without data report group me
 
 
 test_that("Wilcoxon formula medians are omitted for ambiguous or changed data", {
-  d1 <- data.frame(score = c(1, 3, 5, 7, 10, 20, 30, 40), group = rep(c("A", "B"), each = 4))
+  d1 <- data.frame(score = c(1, 3, 5, 7, 10, 20, 30, 40), group = rep(c("A", "B"), each = 4), stringsAsFactors = FALSE)
   test <- wilcox.test(score ~ group, data = d1)
   expect_identical(model_parameters(test)$Median_Group1, 4)
 
