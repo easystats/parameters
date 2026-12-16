@@ -309,7 +309,10 @@ test_that("robust-ci zeroinfl", {
   se <- suppressWarnings(sqrt(diag(sandwich::vcovCL(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
   fac <- suppressWarnings(stats::qt(0.975, df = dof))
-  ci2 <- as.data.frame(cbind(CI_low = coef(m) - se * fac, CI_high = coef(m) + se * fac))
+  ci2 <- suppressWarnings(as.data.frame(cbind(
+    CI_low = coef(m) - se * fac,
+    CI_high = coef(m) + se * fac
+  )))
   expect_equal(ci1$CI_low, ci2$CI_low, tolerance = 1e-4, ignore_attr = TRUE)
   expect_equal(ci1$CI_high, ci2$CI_high, tolerance = 1e-4, ignore_attr = TRUE)
 
@@ -318,7 +321,10 @@ test_that("robust-ci zeroinfl", {
   se <- suppressWarnings(sqrt(diag(sandwich::vcovOPG(m))))
   dof <- degrees_of_freedom(m, method = "wald", verbose = FALSE)
   fac <- suppressWarnings(stats::qt(0.975, df = dof))
-  ci2 <- as.data.frame(cbind(CI_low = coef(m) - se * fac, CI_high = coef(m) + se * fac))
+  ci2 <- suppressWarnings(as.data.frame(cbind(
+    CI_low = coef(m) - se * fac,
+    CI_high = coef(m) + se * fac
+  )))
   expect_equal(ci1$CI_low, ci2$CI_low, tolerance = 1e-4, ignore_attr = TRUE)
   expect_equal(ci1$CI_high, ci2$CI_high, tolerance = 1e-4, ignore_attr = TRUE)
 })
