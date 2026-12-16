@@ -45,7 +45,7 @@ test_that("bootstrap_model and model_parameters, bootstrap svyglm", {
     return.replicates = TRUE
   )
   expect_s3_class(boot, "bootstrap_model")
-  expect_identical(dim(boot), c(n_boot, 4L))
+  expect_shape(boot, dim = c(n_boot, 4L))
   expect_named(boot, c("(Intercept)", "ell", "meals", "mobility"))
   expect_equal(
     as.matrix(boot),
@@ -128,7 +128,7 @@ test_that("bootstrap_model and model_parameters, bootstrap svyglm", {
   ))
   set.seed(1)
   out3 <- model_parameters(mb, bootstrap = TRUE, iterations = 100)
-  expect_identical(nrow(out3), 4L)
+  expect_shape(out3, nrow = 4L)
   expect_false(anyNA(out3$Coefficient))
 })
 
@@ -145,7 +145,7 @@ test_that("bootstrap_model svyglm with replicate weights", {
   rep_design <- survey::as.svrepdesign(dstrat, type = "bootstrap", replicates = 50)
   m <- survey::svyglm(api00 ~ ell + meals, design = rep_design)
   boot <- bootstrap_model(m, iterations = 1000)
-  expect_identical(nrow(boot), 50L)
+  expect_shape(boot, nrow = 50L)
 })
 
 test_that("bootstrap svyglm, formula in a variable and footer", {
@@ -161,7 +161,7 @@ test_that("bootstrap svyglm, formula in a variable and footer", {
   m <- survey::svyglm(f, design = dstrat)
   set.seed(1)
   boot <- bootstrap_model(m, iterations = 50)
-  expect_identical(dim(boot), c(50L, 3L))
+  expect_shape(boot, dim = c(50L, 3L))
   set.seed(1)
   out <- model_parameters(m, bootstrap = TRUE, iterations = 50)
   # the footer is printed as a message

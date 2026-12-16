@@ -72,7 +72,7 @@ test_that("bootstrap svyolr uses the survey design", {
     ),
     return.replicates = TRUE
   )
-  expect_identical(dim(boot), c(100L, 4L))
+  expect_shape(boot, dim = c(100L, 4L))
   expect_equal(
     as.matrix(boot),
     unname(rep_fit$replicates[, c(3, 4, 1, 2)]),
@@ -83,7 +83,7 @@ test_that("bootstrap svyolr uses the survey design", {
   set.seed(1)
   out <- model_parameters(m, bootstrap = TRUE, iterations = 100)
   wald <- model_parameters(m)
-  expect_identical(nrow(out), 4L)
+  expect_shape(out, nrow = 4L)
   expect_equal(out$Coefficient, wald$Coefficient, tolerance = 0.2)
   expect_identical(out$Parameter, insight::get_parameters(m)$Parameter)
 })
