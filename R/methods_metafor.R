@@ -105,11 +105,14 @@ model_parameters.rma <- function(
     group_variable <- deparse(model$formula.mods[[2]])[1]
     model_data <- insight::get_data(model, verbose = FALSE)
     if (group_variable %in% colnames(model_data)) {
-      subgroups <- sort(unique(model_data[[group_variable]]))
+      moderator <- model_data[[group_variable]]
+      if (is.factor(moderator) || is.character(moderator)) {
+        subgroups <- sort(unique(moderator))
+      }
     }
   }
 
-  # continuous moderators have no subgroups
+  # only use subgroup labels when they match the number of coefficients
   if (length(subgroups) != nrow(meta_analysis_overall)) {
     subgroups <- NULL
   }
@@ -160,16 +163,15 @@ model_parameters.rma <- function(
     ]]
   }
 
+  if (isFALSE(include_studies)) {
+    meta_analysis_studies <- meta_analysis_studies[0L, , drop = FALSE]
+  }
+
   original_attributes <- attributes(meta_analysis_overall)
   out <- merge(meta_analysis_studies, meta_analysis_overall, all = TRUE, sort = FALSE)
 
   # fix intercept name
   out$Parameter[out$Parameter == "(Intercept)"] <- "Overall"
-
-  # filter studies?
-  if (isFALSE(include_studies)) {
-    out <- out[out$Parameter == "Overall", ]
-  }
 
   # heterogeneity (random effects variance components)?
   heterogeneity <- .metafor_heterogeneity(model, ci, standardize)
@@ -211,7 +213,7 @@ model_parameters.rma <- function(
       length(ci) != 1L ||
       is.na(ci) ||
       !is.null(standardize) ||
-      isTRUE(model$method %in% c("FE", "EE")) ||
+      isTRUE(model$method %in% c("FE", "EE", "CE")) ||
       isTRUE(model$tau2.fix) ||
       is.null(model$tau2) ||
       is.null(model$I2) ||

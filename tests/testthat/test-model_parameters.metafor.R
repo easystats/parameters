@@ -58,6 +58,7 @@ test_that("model_parameters.metafor, heterogeneity", {
     data = metadat::dat.bcg
   )
   dat$alloc <- ifelse(dat$alloc == "random", "random", "other")
+  dat$allocation_indicator <- as.integer(dat$alloc == "random")
   d <<- dat
   het <- c("tau2", "tau", "I2", "H2")
 
@@ -92,7 +93,9 @@ test_that("model_parameters.metafor, heterogeneity", {
   model <- metafor::rma(yi, vi, mods = ~ablat, data = d)
   params <- model_parameters(model, include_studies = FALSE)
   ci_ref <- stats::confint(model)$random
-  expect_identical(params$Effects, c("fixed", rep("random", 4)))
+  expect_identical(params$Parameter, c("Overall", "ablat", het))
+  expect_identical(params$Effects, c("fixed", "fixed", rep("random", 4)))
+  expect_equal(params$Coefficient[params$Effects == "fixed"], unname(stats::coef(model)), tolerance = 1e-6)
   expect_equal(
     params$Coefficient[params$Effects == "random"],
     c(model$tau2, sqrt(model$tau2), model$I2, model$H2),
@@ -106,6 +109,13 @@ test_that("model_parameters.metafor, heterogeneity", {
   expect_named(out, c("fixed", "random"))
   expect_identical(out$random$Parameter, het)
   expect_output(print(params), "Random Effects")
+
+  # A two-value numeric moderator still represents a contrast.
+  model <- metafor::rma(yi, vi, mods = ~allocation_indicator, data = d)
+  params <- model_parameters(model, include_studies = FALSE)
+  expect_identical(params$Parameter, c("Overall", "allocation_indicator", het))
+  expect_null(params$Subgroup)
+  expect_equal(params$Coefficient[params$Effects == "fixed"], unname(stats::coef(model)), tolerance = 1e-6)
 
   # subgroups are printed separately, heterogeneity has an own table
   model <- metafor::rma(yi, vi, mods = ~alloc, data = d)
@@ -121,10 +131,12 @@ test_that("model_parameters.metafor, heterogeneity", {
   expect_equal(params$CI_low[-1], unname(stats::confint(model)$random[, "ci.lb"]), tolerance = 1e-6)
 
   # no heterogeneity for fixed-effects models and standardized coefficients
-  model <- metafor::rma(yi, vi, data = d, method = "FE")
-  params <- model_parameters(model, include_studies = FALSE)
-  expect_identical(params$Parameter, "Overall")
-  expect_null(params$Effects)
+  for (method in c("FE", "EE", "CE")) {
+    model <- metafor::rma(yi, vi, data = d, method = method)
+    params <- model_parameters(model, include_studies = FALSE)
+    expect_identical(params$Parameter, "Overall")
+    expect_null(params$Effects)
+  }
   model <- metafor::rma(yi, vi, data = d)
   params <- model_parameters(model, standardize = "refit", include_studies = FALSE)
   expect_identical(params$Parameter, "Overall")

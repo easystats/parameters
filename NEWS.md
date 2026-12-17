@@ -8,17 +8,12 @@
   they describe the residual heterogeneity (easystats/insight#726).
 
 * `model_parameters()` for *metafor* `rma()` models with a continuous moderator
-  no longer fails with an error about differing numbers of rows.
+  no longer fails with an error about differing numbers of rows. Fitted
+  moderator coefficients are retained when `include_studies = FALSE`.
 
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
-
-* `model_parameters()` supports `inla` models (*INLA*), including their fixed
-  effects priors. It uses posterior draws from `insight::get_parameters()`.
-  `standard_error()` and `p_value()` have `inla` methods. This needs an
-  *insight* version with `inla` support. Bayes factors (`test = "bf"`) need a
-  *bayestestR* version with `inla` support (easystats/bayestestR#457).
 
 * The package license changed from GPL-3 to MIT (#368).
 
