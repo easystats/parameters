@@ -32,9 +32,9 @@ apollo_probabilities <- function(apollo_beta, apollo_inputs, functionality = "es
   P <- list(model = apollo_mnl(mnl_settings, functionality))
   P <- apollo_panelProd(P, apollo_inputs, functionality)
   P <- apollo_prepareProb(P, apollo_inputs, functionality)
-  return(P)
+  P
 }
-invisible(utils::capture.output(
+invisible(utils::capture.output({
   inputs <- apollo_validateInputs(
     apollo_beta = beta,
     apollo_fixed = character(0),
@@ -47,14 +47,16 @@ invisible(utils::capture.output(
       noDiagnostics = TRUE
     )
   )
-))
-invisible(utils::capture.output(m <- apollo_estimate(
-  beta,
-  character(0),
-  apollo_probabilities,
-  inputs,
-  estimate_settings = list(hessianRoutine = "numDeriv", silent = TRUE, writeIter = FALSE)
-)))
+}))
+invisible(utils::capture.output({
+  m <- apollo_estimate(
+    beta,
+    character(0),
+    apollo_probabilities,
+    inputs,
+    estimate_settings = list(hessianRoutine = "numDeriv", silent = TRUE, writeIter = FALSE)
+  )
+}))
 
 test_that("standard_error, apollo", {
   out <- standard_error(m)
@@ -65,7 +67,9 @@ test_that("standard_error, apollo", {
 })
 
 test_that("model_parameters does not print the apollo summary", {
-  printed <- utils::capture.output(out <- model_parameters(m))
+  printed <- utils::capture.output({
+    out <- model_parameters(m)
+  })
   expect_false(any(grepl("Apollo model summary", printed, fixed = TRUE)))
   expect_equal(out$SE, unname(m$robse[names(beta)]), tolerance = 1e-6)
 })
