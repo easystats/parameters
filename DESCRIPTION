@@ -81,7 +81,7 @@ License: MIT + file LICENSE
 URL: https://easystats.github.io/parameters/
 BugReports: https://github.com/easystats/parameters/issues
 Depends:
-    R (>= 3.6)
+    R (>= 4.0)
 Imports:
     bayestestR (>= 0.20.0),
     datawizard (>= 1.5.0),
