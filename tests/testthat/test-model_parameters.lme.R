@@ -54,3 +54,10 @@ test_that("model_parameters.lme, random effect correlation and group-level estim
   params <- model_parameters(m_nested, effects = "random", group_level = TRUE)
   expect_identical(as.vector(table(params$Group)[c("Sex", "Subject")]), c(2L, 27L))
 })
+
+test_that("model_parameters.lme omits group-level confidence intervals when ci is NULL", {
+  params <- model_parameters(model, effects = "all", group_level = TRUE, ci = NULL)
+
+  expect_identical(as.vector(table(params$Effects)[c("fixed", "random")]), c(2L, 36L))
+  expect_false(any(startsWith(names(params), "CI")))
+})

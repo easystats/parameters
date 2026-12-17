@@ -205,7 +205,7 @@
   ci_cols <- if (length(ci) == 1) {
     c("CI_low", "CI_high")
   } else {
-    as.vector(rbind(paste0("CI_low_", ci), paste0("CI_high_", ci)))
+    as.vector(rbind(sprintf("CI_low_%s", ci), sprintf("CI_high_%s", ci)))
   }
   out[ci_cols] <- NA_real_
 
