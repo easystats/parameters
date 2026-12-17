@@ -109,6 +109,7 @@ Suggests:
     broom,
     broom.mixed,
     cAIC4,
+    callr,
     car,
     carData,
     cgam,
