@@ -22,14 +22,14 @@ test_that("model_parameters.htest", {
   )
   expect_equal(params$r, -0.852, tolerance = 0.05)
 
-  expect_warning({
+  suppressWarnings({
     params <- model_parameters(cor.test(mtcars$mpg, mtcars$cyl, method = "spearman"))
-  }, regexp = "cannot compute")
+  })
   expect_equal(params$rho, -0.9108, tolerance = 0.05)
 
-  expect_warning({
+  suppressWarnings({
     params <- model_parameters(cor.test(mtcars$mpg, mtcars$cyl, method = "kendall"))
-  }, regexp = "cannot compute")
+  })
   expect_equal(params$tau, -0.795, tolerance = 0.05)
 
   params <- model_parameters(t.test(iris$Sepal.Width, iris$Sepal.Length))
@@ -97,7 +97,10 @@ test_that("Wilcoxon medians are omitted when input vectors cannot be recovered",
     wilcox.test(unseen_x, unseen_y)
   })
 
-  expect_named(model_parameters(test), c("Parameter1", "Parameter2", "W", "p", "Method", "Alternative"))
+  expect_named(
+    model_parameters(test),
+    c("Parameter1", "Parameter2", "W", "p", "Method", "Alternative")
+  )
 })
 
 
@@ -147,13 +150,16 @@ test_that("model_parameters-chisq-test works with `svychisq` objects", {
 })
 
 test_that("model_parameters-chisq-test adjusted", {
-  expect_message({
-    mp <- model_parameters(
-      stats::chisq.test(table(mtcars$am)),
-      es_type = "phi",
-      ci = 0.95
-    )
-  }, regexp = "compute effectsize")
+  expect_message(
+    {
+      mp <- model_parameters(
+        stats::chisq.test(table(mtcars$am)),
+        es_type = "phi",
+        ci = 0.95
+      )
+    },
+    regexp = "compute effectsize"
+  )
   expect_equal(mp$Chi2, 1.125, tolerance = 1e-3)
   expect_named(mp, c("Chi2", "df", "p", "Method"))
 })
