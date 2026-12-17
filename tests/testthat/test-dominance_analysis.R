@@ -129,3 +129,13 @@ test_that("dominance_analysis decomposes the R2 chosen by r2_type", {
   )
   expect_error(dominance_analysis(DA_test_model, r2_type = "R2_Tjur"), "R2_adjusted", fixed = TRUE)
 })
+
+test_that("dominance_analysis defaults to the first R2 value when values have no names", {
+  r2_lm <- getS3method("r2", "lm", envir = asNamespace("performance"))
+  testthat::local_mocked_bindings(
+    r2.lm = function(model, ...) unname(r2_lm(model, ...)),
+    .package = "performance"
+  )
+
+  expect_identical(dominance_analysis(DA_test_model), DA_performance)
+})

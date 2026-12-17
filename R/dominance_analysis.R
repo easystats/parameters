@@ -173,15 +173,15 @@ dominance_analysis <- function(model, sets = NULL, all = NULL,
     )
   }
 
-  r2_names <- names(performance::r2(model))
-  if (is.null(r2_type)) {
-    r2_selected <- r2_names[1]
-  } else if (is.character(r2_type) && length(r2_type) == 1 && r2_type %in% r2_names) {
+  r2_selected <- 1L
+  if (!is.null(r2_type)) {
+    r2_names <- names(performance::r2(model))
+    if (!is.character(r2_type) || length(r2_type) != 1L || !r2_type %in% r2_names) {
+      insight::format_error(paste0(
+        "`r2_type` must be one of ", toString(paste0("`", r2_names, "`")), "."
+      ))
+    }
     r2_selected <- r2_type
-  } else {
-    insight::format_error(paste0(
-      "`r2_type` must be one of ", toString(paste0("`", r2_names, "`")), "."
-    ))
   }
 
   if (length(insight::find_predictors(model, flatten = TRUE)) < 2) {
