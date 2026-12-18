@@ -1,5 +1,12 @@
 # parameters 0.32.0
 
+## New features
+
+* `model_parameters()` gets the argument `standardize_both` for the default and
+  `glm` methods. With `standardize_both = TRUE` and a `standardize` method, the
+  table keeps the raw `Coefficient`, `SE`, CI, statistic and `p` columns and adds
+  `Std_Coefficient`, `Std_CI_low` and `Std_CI_high` (#655).
+
 ## Changes
 
 * The printed output of `model_parameters()` for `mediate` objects adds a note
