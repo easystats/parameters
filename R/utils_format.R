@@ -431,7 +431,9 @@
         pretty_names <- c(pretty_names, pretty_labels[re_labels])
       }
       pretty_names[stats::na.omit(match(names(pretty_labels), names(pretty_names)))] <- pretty_labels
-      pretty_names <- pretty_names[!re_labels]
+      if (length(re_labels) == length(pretty_names)) {
+        pretty_names <- pretty_names[!re_labels]
+      }
     }
     attr(out, "pretty_labels") <- pretty_names
   }

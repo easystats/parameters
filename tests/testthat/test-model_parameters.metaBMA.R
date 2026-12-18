@@ -1,20 +1,21 @@
+skip_on_cran()
+
 skip_if_not_installed("metaBMA")
 data(towels, package = "metaBMA")
 
 set.seed(1234)
-m <- suppressWarnings(
-  metaBMA::meta_random(
-    logOR,
-    SE,
-    study,
-    data = towels,
-    ci = 0.95,
-    iter = 100,
-    logml_iter = 200
-  )
-)
+m <- suppressWarnings(metaBMA::meta_random(
+  logOR,
+  SE,
+  study,
+  data = towels,
+  ci = 0.95,
+  iter = 100,
+  logml_iter = 200
+))
 
-test_that("model_parameters.meta_random", {
+# fmt: skip
+test_that("model_parameters.meta_random-1", {
   params <- model_parameters(m)
   expect_identical(
     params$Parameter,
@@ -45,14 +46,9 @@ test_that("model_parameters.meta_random", {
 })
 
 set.seed(1234)
-m2 <- metaBMA::meta_fixed(
-  logOR,
-  SE,
-  study,
-  data = towels,
-  ci = 0.95
-)
+m2 <- metaBMA::meta_fixed(logOR, SE, study, data = towels, ci = 0.95)
 
+# fmt: skip
 test_that("model_parameters.meta_fixed", {
   params <- model_parameters(m2)
   expect_identical(params$Parameter, c(
@@ -80,19 +76,18 @@ test_that("model_parameters.meta_fixed", {
 })
 
 set.seed(1234)
-m3 <- suppressWarnings(
-  metaBMA::meta_random(
-    logOR,
-    SE,
-    study,
-    data = towels,
-    ci = 0.99,
-    iter = 100,
-    logml_iter = 200
-  )
-)
+m3 <- suppressWarnings(metaBMA::meta_random(
+  logOR,
+  SE,
+  study,
+  data = towels,
+  ci = 0.99,
+  iter = 100,
+  logml_iter = 200
+))
 
-test_that("model_parameters.meta_random", {
+# fmt: skip
+test_that("model_parameters.meta_random-2", {
   params <- model_parameters(m3)
   expect_identical(
     params$Parameter,
