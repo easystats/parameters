@@ -1,6 +1,6 @@
 test_that("model_parameters.data.frame", {
   data(iris)
-  expect_warning(expect_null(model_parameters(iris)))
+  expect_warning(expect_null(model_parameters(iris)), regexp = "valid regression")
 })
 
 test_that("model_parameters.data.frame as draws", {
@@ -19,5 +19,5 @@ test_that("model_parameters.data.frame as draws, exponentiate", {
 
 # require model input
 test_that("model_parameters", {
-  expect_error(model_parameters())
+  expect_error(model_parameters(), regexp = "must provide")
 })

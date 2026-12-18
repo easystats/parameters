@@ -25,12 +25,15 @@ test_that("model_parameters.hurdle", {
   )
   expect_equal(
     params$Coefficient,
-    unname(coef(model)),
+    suppressWarnings(unname(coef(model))),
     tolerance = 1e-3
   )
   expect_equal(
     params$z,
-    unname(c(coef(summary(model))[[1]][, 3], coef(summary(model))[[2]][, 3])),
+    suppressWarnings(unname(c(
+      coef(summary(model))[[1]][, 3],
+      coef(summary(model))[[2]][, 3]
+    ))),
     tolerance = 1e-3
   )
 })

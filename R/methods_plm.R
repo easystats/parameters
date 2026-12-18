@@ -112,10 +112,23 @@ model_parameters.pgmm <- function(
 
 
 #' @export
-standard_error.pgmm <- function(model, component = c("conditional", "all"), ...) {
+standard_error.pgmm <- function(
+  model,
+  component = c("conditional", "all"),
+  vcov = NULL,
+  vcov_args = NULL,
+  ...
+) {
   component <- match.arg(component)
   params <- insight::get_parameters(model, component = component, ...)
-  se <- sqrt(diag(insight::get_varcov(model, component = component, ...)))
+  vc <- insight::get_varcov(
+    model,
+    component = component,
+    vcov = vcov,
+    vcov_args = vcov_args,
+    ...
+  )
+  se <- sqrt(diag(vc))
 
   .data_frame(Parameter = params$Parameter, SE = as.vector(se))
 }
@@ -128,6 +141,8 @@ ci.pgmm <- function(
   dof = Inf,
   method = NULL,
   component = "conditional",
+  vcov = NULL,
+  vcov_args = NULL,
   ...
 ) {
   if (is.null(method)) {
@@ -136,5 +151,14 @@ ci.pgmm <- function(
     method <- tolower(method)
   }
 
-  .ci_generic(model = x, ci = ci, dof = dof, method = method, component = component)
+  .ci_generic(
+    model = x,
+    ci = ci,
+    dof = dof,
+    method = method,
+    component = component,
+    vcov = vcov,
+    vcov_args = vcov_args,
+    ...
+  )
 }
