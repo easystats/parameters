@@ -88,7 +88,8 @@ bootstrap_parameters.bootstrap_model <- function(
   ci = 0.95,
   ci_method = "quantile",
   test = "p-value",
-  ...
+  ...,
+  exponentiate = FALSE
 ) {
   out <- .summary_bootstrap(
     data = model,
@@ -98,10 +99,21 @@ bootstrap_parameters.bootstrap_model <- function(
     ci_method = ci_method,
     ...
   )
-  out <- .add_component_bootstrap_glmmTMB(out, attr(model, "original_model"))
+  original_model <- attr(model, "original_model")
+  out <- .add_component_bootstrap_glmmTMB(out, original_model)
+  out <- .exponentiate_parameters(out, original_model, exponentiate)
 
   class(out) <- c("bootstrap_parameters", "parameters_model", class(out))
   attr(out, "boot_samples") <- model
+  if (.is_valid_exponentiate_argument(exponentiate)) {
+    attr(out, "exponentiate") <- exponentiate
+    if (identical(exponentiate, "nongaussian") && !is.null(original_model)) {
+      attr(out, "linear_model") <- insight::model_info(
+        original_model,
+        verbose = FALSE
+      )$is_linear
+    }
+  }
   out
 }
 
