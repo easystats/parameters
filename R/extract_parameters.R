@@ -196,7 +196,7 @@
   if (is.null(ci_method)) {
     df_error <- insight::get_df(x = model, type = "wald", verbose = FALSE)
   } else {
-    df_error <- insight::get_df(x = model, type = ci_method, verbose = FALSE)
+    df_error <- .get_df_type(model, ci_method)
   }
   if (
     !is.null(df_error) && (length(df_error) == 1 || length(df_error) == nrow(parameters))
@@ -499,7 +499,7 @@
 
   # Degrees of freedom
   if (.dof_method_ok(model, ci_method)) {
-    dof <- insight::get_df(x = model, type = ci_method, verbose = FALSE)
+    dof <- .get_df_type(model, ci_method)
   } else {
     dof <- Inf
   }
@@ -1051,7 +1051,7 @@
     dots <- dots[names(dots) %in% valid]
     fun_args <- c(list(model, se = TRUE, level = ci, type = type), dots)
     f <- utils::getFromNamespace("standardizedsolution", "lavaan")
-    sem_data <- do.call("f", fun_args)
+    sem_data <- suppressWarnings(do.call("f", fun_args))
     names(sem_data)[names(sem_data) == "est.std"] <- "est"
   }
 

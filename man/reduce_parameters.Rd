@@ -31,7 +31,15 @@ at least one variable.}
 \code{"manhattan"}, \code{"canberra"}, \code{"binary"} or \code{"minkowski"}. Any unambiguous
 substring can be given.}
 
-\item{...}{Arguments passed to or from other methods.}
+\item{...}{Arguments passed to or from other methods. \code{factor_analysis()}
+passes them to \code{\link[psych:fa]{psych::fa()}}, and \code{principal_components()} passes them
+to \code{\link[psych:principal]{psych::principal()}} when \code{rotation} is not \code{"none"}. For example,
+\code{n.rotations} sets the number of random starting values for the rotation,
+and \strong{psych} returns the best of the rotated solutions. More starts reduce
+the risk of a local minimum of the rotation criterion. Since \strong{psych}
+2.6.5, \code{psych::fa()} uses 20 starts by default and \code{psych::principal()}
+uses one. With more than one start, results can depend on the random
+seed, so call \code{\link[=set.seed]{set.seed()}} first for reproducible results.}
 }
 \description{
 This function performs a reduction in the parameter space (the number of

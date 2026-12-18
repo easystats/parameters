@@ -299,6 +299,7 @@ model_parameters.afex_aov <- function(
     params = out,
     es_type = es_type,
     df_error = df_error,
+    ci = ci,
     alternative = alternative,
     verbose = verbose,
     ...

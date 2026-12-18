@@ -66,7 +66,6 @@ test_that("simulate_model and equivalence_test work for lavaan", {
   skip_on_cran()
   skip_if_not_installed("bayestestR", minimum_version = "0.19.0.2")
   skip_if_not_installed("lavaan")
-  skip_if_not_installed("insight", minimum_version = "1.5.2")
 
   # Create simple example data
   set.seed(123)
