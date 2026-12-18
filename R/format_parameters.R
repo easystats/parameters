@@ -104,6 +104,7 @@ format_parameters.parameters_model <- function(model, ...) {
   if (is.null(types)) {
     return(NULL)
   }
+  level_labels <- attr(types, "level_labels")
   types$Parameter <- .clean_parameter_names(types$Parameter, full = TRUE)
 
   # special handling hurdle- and zeroinfl-models ---------------------
@@ -182,7 +183,8 @@ format_parameters.parameters_model <- function(model, ...) {
             variable = type$Variable,
             type = type$Type,
             level = type$Level,
-            brackets = brackets
+            brackets = brackets,
+            level_label = level_labels[components[j]]
           )
         } else if (components[j] %in% types$Secondary_Parameter) {
           type <- types[
@@ -194,7 +196,8 @@ format_parameters.parameters_model <- function(model, ...) {
             variable = type[1, ]$Secondary_Variable,
             type = type[1, ]$Secondary_Type,
             level = type[1, ]$Secondary_Level,
-            brackets = brackets
+            brackets = brackets,
+            level_label = level_labels[components[j]]
           )
         }
       }
@@ -213,7 +216,8 @@ format_parameters.parameters_model <- function(model, ...) {
         variable = type$Variable,
         type = type$Type,
         level = type$Level,
-        brackets = brackets
+        brackets = brackets,
+        level_label = level_labels[name]
       )
     }
   }
@@ -236,10 +240,22 @@ format_parameters.parameters_model <- function(model, ...) {
 
 
 #' @keywords internal
-.format_parameter <- function(name, variable, type, level, brackets = brackets) {
+.format_parameter <- function(
+  name,
+  variable,
+  type,
+  level,
+  brackets = brackets,
+  level_label = NULL
+) {
   # Factors
   if (type == "factor") {
-    name <- .format_factor(name = name, variable = variable, brackets = brackets)
+    name <- .format_factor(
+      name = name,
+      variable = variable,
+      brackets = brackets,
+      level = level_label
+    )
   }
 
   # Logical
@@ -366,8 +382,19 @@ format_parameters.parameters_model <- function(model, ...) {
 # format classes -----------------------------
 
 #' @keywords internal
-.format_factor <- function(name, variable, brackets = c("[", "]")) {
-  level <- sub(variable, "", name, fixed = TRUE)
+.format_factor <- function(name, variable, brackets = c("[", "]"), level = NULL) {
+  default_level <- sub(variable, "", name, fixed = TRUE)
+  # `level` differs from the coefficient name without the variable name for
+  # contrast matrices without column names, where it is the factor level
+  # instead of the level index
+  if (
+    is.null(level) ||
+      length(level) != 1L ||
+      is.na(level) ||
+      identical(level, gsub(variable, "", name, fixed = TRUE))
+  ) {
+    level <- default_level
+  }
 
   # special handling for "cut()"
   pattern_cut_right <- "^\\((.*),(.*)\\]$"
