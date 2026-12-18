@@ -3,8 +3,8 @@
 #' This function performs an automated selection of the 'best' parameters,
 #' updating and returning the "best" model.
 #'
-#' @param model A statistical model (of class `lm`, `glm`, `merMod` or
-#'   `stanreg`).
+#' @param model A statistical model (of class `lm`, `glm`, `merMod`, `stanreg`,
+#' `gamsel`, or `cv.gamsel`).
 #' @param ... Arguments passed to or from other methods.
 #'
 #' @section Classical lm and glm:
@@ -28,6 +28,17 @@
 #' draws of the submodel. In contrast to a refit, the projected draws keep the
 #' uncertainty of the reference model.
 #'
+#' @section Generalized additive models (gamsel):
+#' For models from [`gamsel::gamsel()`] and [`gamsel::cv.gamsel()`], the
+#' selection is part of the fit. **gamsel** fits a regularization path and sets
+#' the linear and nonlinear components of predictors to zero. Neither `gamsel`
+#' nor `cv.gamsel` models store the data, so `select_parameters()` does not
+#' refit a model. It returns a data frame with one row per predictor and the
+#' selected `Type` at one point of the path: `"excluded"`, `"linear"` (only the
+#' linear component is non-zero) or `"nonlinear"` (the nonlinear component is
+#' non-zero). For `cv.gamsel` models, the point is `lambda.1se` or `lambda.min`
+#' (argument `lambda`). For `gamsel` models, the point is the argument `index`.
+#'
 #' @examplesIf requireNamespace("lme4")
 #' model <- lm(mpg ~ ., data = mtcars)
 #' select_parameters(model)
@@ -41,9 +52,20 @@
 #'   data = iris
 #' )
 #' select_parameters(model)
+#'
+#' # gamsel -----------------------------------------
+#' if (requireNamespace("gamsel", quietly = TRUE)) {
+#'   set.seed(123)
+#'   x <- matrix(rnorm(300 * 6), ncol = 6)
+#'   y <- 2 * x[, 1] + sin(2 * x[, 2]) + rnorm(300, sd = 0.5)
+#'   cv_fit <- gamsel::cv.gamsel(x, y, nfolds = 5)
+#'   select_parameters(cv_fit, variable_names = paste0("x", 1:6))
+#' }
 #' }
 #'
-#' @return The model refitted with optimal number of parameters.
+#' @return The model refitted with optimal number of parameters. For `gamsel`
+#' and `cv.gamsel` models, a data frame of the selected type of each predictor
+#' (see section 'Generalized additive models (gamsel)').
 #' @export
 select_parameters <- function(model, ...) {
   UseMethod("select_parameters")
@@ -171,4 +193,63 @@ select_parameters.stanreg <- function(model,
     paste(selected_terms, collapse = " + ")
   ))
   suppressWarnings(stats::update(model, formula = new_formula, refresh = 0))
+}
+
+
+#' @rdname select_parameters
+#' @param index Index of the lambda value on the regularization path of a
+#' `gamsel` model. If `NULL`, the last (least penalized) index is used.
+#' @param variable_names Optional character vector with the names of the
+#' predictors. **gamsel** does not store the column names of the predictor
+#' matrix. If `NULL`, the names are `"V1"`, `"V2"`, ...
+#' @export
+select_parameters.gamsel <- function(model, index = NULL, variable_names = NULL, ...) {
+  p <- length(model$degrees)
+  if (is.null(index)) {
+    index <- length(model$lambdas)
+  }
+  if (length(index) != 1L || !index %in% seq_along(model$lambdas)) {
+    insight::format_error("`index` must be a single number between 1 and the number of lambda values.")
+  }
+  if (is.null(variable_names)) {
+    variable_names <- paste0("V", seq_len(p))
+  } else if (length(variable_names) != p) {
+    insight::format_error(
+      sprintf("`variable_names` must have length %i, the number of predictors of the model.", p)
+    )
+  }
+
+  linear <- seq_len(p) %in% unlist(gamsel::getActive(model, index = index, type = "linear"))
+  nonlinear <- seq_len(p) %in% unlist(gamsel::getActive(model, index = index, type = "nonlinear"))
+  out <- data.frame(
+    Parameter = variable_names,
+    Type = c("excluded", "linear", "nonlinear")[1L + linear + 2L * nonlinear - linear * nonlinear],
+    stringsAsFactors = FALSE
+  )
+  attr(out, "index") <- index
+  attr(out, "lambda") <- model$lambdas[index]
+  attr(out, "model") <- model
+  out
+}
+
+
+#' @rdname select_parameters
+#' @param lambda For `cv.gamsel` models, the value of lambda used for the
+#' selection. Either `"lambda.1se"` (largest lambda with a cross-validated error
+#' within one standard error of the minimum) or `"lambda.min"` (lambda with the
+#' minimum cross-validated error).
+#' @export
+select_parameters.cv.gamsel <- function(model,
+                                        lambda = "lambda.1se",
+                                        variable_names = NULL,
+                                        ...) {
+  lambda <- insight::validate_argument(lambda, c("lambda.1se", "lambda.min"))
+  out <- select_parameters(
+    model$gamsel.fit,
+    index = model[[paste0("index.", sub("lambda.", "", lambda, fixed = TRUE))]],
+    variable_names = variable_names,
+    ...
+  )
+  attr(out, "model") <- model
+  out
 }
