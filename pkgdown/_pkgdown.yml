@@ -131,6 +131,7 @@ articles:
       - model_parameters_robust
       - model_parameters_mice
       - demean
+      - model_parameters_nested
 
   - title: Formatting and Printing
     navbar: ~
