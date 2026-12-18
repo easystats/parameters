@@ -17,7 +17,12 @@
 #'   For tests called with two vectors, `Median_Parameter1` and
 #'   `Median_Parameter2` report the group medians when the original vectors
 #'   are still available by name and reproduce the reported `W` statistic.
-#'   This includes qualified columns such as `data$score`.
+#'   This includes qualified columns such as `data$score`. For tests called
+#'   with a formula, `Median_Group1` and `Median_Group2` report the medians
+#'   of the first and second level of the grouping variable. With
+#'   `data = `, the data frame is not stored in the test object. The medians
+#'   are reported if exactly one data frame in the calling environments
+#'   contains both variables and reproduces the reported `W` statistic.
 #'
 #' @section Circular tests:
 #'   The Rayleigh, Kuiper, Watson, and Rao spacing tests from
@@ -87,8 +92,9 @@ model_parameters.htest <- function(
     envir <- parent.frame()
     medians <- .safe(.rank_sum_medians(model, envir))
     if (!is.null(medians)) {
-      parameters$Median_Parameter1 <- medians[[1]]
-      parameters$Median_Parameter2 <- medians[[2]]
+      prefix <- if (isTRUE(attr(medians, "formula_input"))) "Median_Group" else "Median_Parameter"
+      parameters[[paste0(prefix, 1)]] <- medians[[1]]
+      parameters[[paste0(prefix, 2)]] <- medians[[2]]
     }
   }
 
@@ -434,25 +440,35 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
 
 #' @keywords internal
 .rank_sum_medians <- function(model, envir) {
-  vars <- strsplit(model$data.name, " and ", fixed = TRUE)[[1]]
   symbol <- "[[:alpha:].][[:alnum:]_.]*"
   reference <- paste0("^", symbol, "(\\$", symbol, ")?$")
+  formula_input <- grepl(" by ", model$data.name, fixed = TRUE)
+  vars <- strsplit(model$data.name, if (formula_input) " by " else " and ", fixed = TRUE)[[1]]
   if (length(vars) != 2L || !all(grepl(reference, vars))) {
     return(NULL)
   }
 
   # Look up the recorded names without evaluating the expressions in data.name.
-  columns <- lapply(vars, function(var) {
-    path <- strsplit(var, "$", fixed = TRUE)[[1]]
-    value <- get0(path[1], envir = envir)
-    if (length(path) == 2L) {
-      if (!is.list(value)) {
-        return(NULL)
-      }
-      return(value[[path[2]]])
+  columns <- lapply(vars, .htest_lookup, envir = envir)
+  if (formula_input && any(vapply(columns, is.null, logical(1)))) {
+    # Formula with `data =`: the data frame is not recorded. Use the only
+    # data frame in the calling frames that contains both variables.
+    columns <- .htest_find_columns(vars, envir)
+  }
+  if (is.null(columns)) {
+    return(NULL)
+  }
+
+  if (formula_input) {
+    # wilcox.test.formula() drops incomplete cases and uses the first factor
+    # level as x and the second as y.
+    complete <- stats::complete.cases(columns[[1]], columns[[2]])
+    group <- droplevels(factor(columns[[2]][complete]))
+    if (!is.numeric(columns[[1]]) || nlevels(group) != 2L) {
+      return(NULL)
     }
-    value
-  })
+    columns <- split(columns[[1]][complete], group)
+  }
   if (!all(vapply(columns, function(column) is.numeric(column) && !all(is.na(column)), logical(1)))) {
     return(NULL)
   }
@@ -470,7 +486,44 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     return(NULL)
   }
 
-  vapply(columns, stats::median, numeric(1), na.rm = TRUE)
+  out <- vapply(columns, stats::median, numeric(1), na.rm = TRUE)
+  attr(out, "formula_input") <- formula_input
+  out
+}
+
+
+# look up a name or `name$column` in an environment (and its parents)
+.htest_lookup <- function(var, envir) {
+  path <- strsplit(var, "$", fixed = TRUE)[[1]]
+  value <- get0(path[1], envir = envir)
+  if (length(path) == 2L) {
+    if (!is.list(value)) {
+      return(NULL)
+    }
+    return(value[[path[2]]])
+  }
+  value
+}
+
+
+# find the single data frame in `envir` and its parents that has all `vars`
+# as columns, and return these columns
+.htest_find_columns <- function(vars, envir) {
+  candidates <- list()
+  env <- envir
+  while (!identical(env, emptyenv())) {
+    for (name in ls(env)) {
+      object <- .safe(get0(name, envir = env, inherits = FALSE))
+      if (is.data.frame(object) && all(vars %in% colnames(object))) {
+        candidates[[length(candidates) + 1L]] <- object[vars]
+      }
+    }
+    env <- parent.env(env)
+  }
+  if (length(candidates) != 1L) {
+    return(NULL)
+  }
+  as.list(candidates[[1]])
 }
 
 
