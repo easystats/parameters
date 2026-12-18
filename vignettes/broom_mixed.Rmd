@@ -1,0 +1,187 @@
+---
+title: "Moving from broom.mixed to parameters"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Moving from broom.mixed to parameters}
+  \usepackage[utf8]{inputenc}
+  %\VignetteEngine{knitr::rmarkdown}
+editor_options:
+  chunk_output_type: console
+---
+
+```{r message=FALSE, warning=FALSE, include=FALSE}
+library(knitr)
+options(knitr.kable.NA = "")
+options(digits = 3)
+
+knitr::opts_chunk$set(
+  echo = TRUE,
+  collapse = TRUE,
+  warning = FALSE,
+  message = FALSE,
+  comment = "#>"
+)
+
+pkgs <- c("lme4", "glmmTMB", "broom.mixed", "performance", "modelbased")
+if (all(vapply(pkgs, requireNamespace, logical(1), quietly = TRUE))) {
+  library(parameters)
+  library(lme4)
+  library(glmmTMB)
+  library(broom.mixed)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
+}
+```
+
+Most `tidy()` calls of *broom.mixed* for *lme4* and *glmmTMB* models have an equivalent call of `model_parameters()`. The comparisons use *broom.mixed* 0.2.9.7 and the development version of *parameters*. Both packages return the same numbers to printing precision, except where noted.
+
+## Fixed effects
+
+`tidy(effects = "fixed")` corresponds to `model_parameters(effects = "fixed")`.
+
+```{r}
+m <- lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
+
+tidy(m, effects = "fixed", conf.int = TRUE)
+model_parameters(m, effects = "fixed")
+```
+
+The default confidence intervals of linear mixed models differ. `tidy()` uses Wald intervals based on the normal distribution. `model_parameters()` uses Wald intervals based on the t distribution with residual degrees of freedom. `ci_method = "normal"` reproduces the intervals of `tidy()`.
+
+```{r}
+model_parameters(m, effects = "fixed", ci_method = "normal")
+```
+
+The columns map as follows: `estimate` to `Coefficient`, `std.error` to `SE`, `statistic` to `t` or `z`, `p.value` to `p`, `conf.low` and `conf.high` to `CI_low` and `CI_high`. `model_parameters()` adds `df_error`.
+
+## Confidence interval methods
+
+| broom.mixed | parameters |
+|:---|:---|
+| `conf.method = "Wald"` | `ci_method = "normal"` (z) or `"wald"` (t, default) |
+| `conf.method = "profile"` | `ci_method = "profile"` |
+| `conf.method = "boot"`, `nsim = n` | `ci_method = "boot"`, `iterations = n` |
+| `ddf.method = "Satterthwaite"` | `ci_method = "satterthwaite"` |
+| `ddf.method = "Kenward-Roger"` | `ci_method = "kenward"` |
+| `conf.level = 0.9` | `ci = 0.9` |
+
+Profile intervals are identical in both packages. Bootstrap intervals are identical when both packages use the same seed. With Satterthwaite or Kenward-Roger degrees of freedom (models fitted with *lmerTest*), standard errors, degrees of freedom, intervals and p-values are identical.
+
+```{r}
+set.seed(1)
+m1 <- lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
+tidy(m1, effects = "fixed", conf.int = TRUE, conf.method = "boot", nsim = 50)
+set.seed(1)
+model_parameters(m1, effects = "fixed", ci_method = "boot", iterations = 50)
+```
+
+`bootstrap = TRUE` in `model_parameters()` bootstraps the point estimates as well as the intervals.
+
+## Random effect parameters
+
+`tidy(effects = "ran_pars")` corresponds to `model_parameters(effects = "random")`.
+
+```{r}
+tidy(m, effects = "ran_pars")
+model_parameters(m, effects = "random")
+```
+
+Standard deviations and correlations are identical. `tidy(scales = "vcov")` returns variances and covariances. `model_parameters()` has no such argument. `as.data.frame(VarCorr(m))` returns the same variances and covariances.
+
+`model_parameters()` reports intervals and standard errors for random effect parameters. `tidy()` returns `NA` for them with Wald intervals. With `conf.method = "profile"`, `tidy()` and `model_parameters(ci_random = TRUE, ci_method = "profile")` return identical intervals.
+
+```{r}
+tidy(m1, effects = "ran_pars", conf.int = TRUE, conf.method = "profile")
+model_parameters(m1, effects = "random", ci_random = TRUE, ci_method = "profile")
+```
+
+## Conditional modes
+
+`tidy(effects = "ran_vals")` corresponds to `model_parameters(effects = "random", group_level = TRUE)`. Estimates, standard errors and intervals agree.
+
+```{r}
+head(tidy(m, effects = "ran_vals", conf.int = TRUE), 4)
+head(model_parameters(m, effects = "random", group_level = TRUE), 4)
+```
+
+`tidy(effects = "ran_coefs")` returns the sum of the fixed effects and the conditional modes of each group. `model_parameters()` has no equivalent. `modelbased::estimate_grouplevel(type = "total")` returns the same estimates.
+
+```{r}
+head(tidy(m, effects = "ran_coefs"), 4)
+head(modelbased::estimate_grouplevel(m, type = "total"), 4)
+```
+
+## Exponentiated coefficients
+
+`exponentiate = TRUE` works in both packages. Estimates, standard errors and intervals agree.
+
+```{r}
+g <- glmer(cbind(incidence, size - incidence) ~ period + (1 | herd), data = cbpp, family = binomial)
+
+tidy(g, effects = "fixed", conf.int = TRUE, exponentiate = TRUE)
+model_parameters(g, effects = "fixed", exponentiate = TRUE)
+```
+
+## glmmTMB
+
+`component` in `tidy()` corresponds to `component` in `model_parameters()`. The values `"cond"`, `"zi"` and `"disp"` become `"conditional"`, `"zero_inflated"` and `"dispersion"`. `tidy()` supports `"cond"` and `"zi"` only.
+
+```{r}
+data("Salamanders", package = "glmmTMB")
+mt <- glmmTMB(
+  count ~ mined + (1 | site),
+  zi = ~mined,
+  family = poisson,
+  data = Salamanders
+)
+
+tidy(mt, effects = "fixed", component = "zi", conf.int = TRUE)
+model_parameters(mt, effects = "fixed", component = "zero_inflated")
+```
+
+Wald, profile and `uniroot` intervals of the conditional model agree between both packages (`ci_method = "wald"`, `"profile"` or `"uniroot"`). Random effect standard deviations and conditional modes agree. For this model, `tidy(effects = "ran_pars", conf.int = TRUE)` returns `NA` as interval limits of the random effect standard deviation. For a model with a `dispformula`, `tidy()` in *broom.mixed* 0.2.9.7 reports the interval of the dispersion intercept as the interval of the random effect standard deviation. `model_parameters()` reports the interval of `confint(mt, "theta_")`.
+
+## glance() and augment()
+
+*parameters* has no function for model-level summaries or observation-level output. Functions of *performance* and *insight* return the corresponding values. `performance::model_performance()` returns AIC, BIC and the residual standard deviation with the same values as `glance()`, and adds R², ICC and RMSE.
+
+| broom.mixed | Equivalent |
+|:---|:---|
+| `glance()` | `performance::model_performance()`, `insight::n_obs()` |
+| `augment()`, `.fitted` (link scale) | `insight::get_predicted(m, predict = "link")` or `predict(m)` |
+| Predictions on the response scale | `insight::get_predicted(m)` |
+| `augment()`, `.resid` | `residuals()` |
+
+```{r}
+glance(m)
+performance::model_performance(m)
+```
+
+## Gaps
+
+The table lists features of *broom.mixed* that *parameters* does not offer, based on running both packages on the examples above and on one small model per class.
+
+| Feature or class | Status in parameters |
+|:---|:---|
+| `effects = "ran_coefs"` | No equivalent. `modelbased::estimate_grouplevel(type = "total")` returns the same estimates for *lme4* models. |
+| `scales = "vcov"` | No equivalent. `as.data.frame(lme4::VarCorr(m))` returns the variances and covariances. |
+| `exponentiate_ran_coefs`, `ran_prefix` | No equivalent. Column `term` is named `Parameter` and uses labels such as `SD (Intercept)` and `Cor (Intercept~Days)` instead of `sd__(Intercept)`. |
+| Column `group` | Named `Group`. Column `effect` is named `Effects`. Column `level` is named `Level` and appears with `group_level = TRUE`. |
+| `MixMod` random effects | `SE` and intervals of random effect parameters are `NA`. |
+| `lme` with `effects = "ran_vals"` | `model_parameters(group_level = TRUE)` fails with an error for `lme` objects. |
+| `lme` with `effects = "ran_pars"` | Intervals and standard errors are `NA` (`tidy()` uses `nlme::intervals()`). The correlation is rounded to three digits (-0.609 against -0.60933). |
+| `MCMCglmm` variance components | `model_parameters()` returns the fixed effects only. `tidy(effects = "ran_pars")` returns the variances. |
+| Objects of class `mcmc` and `mcmc.list` | `model_parameters()` returns `NULL` with a message. `as_draws = TRUE` fails for `mcmc` objects. |
+| `lmList4` (`lme4::lmList()`), `allFit`, `mediate.mer` | Not supported by `model_parameters()`. |
+| `VarCorr.lme`, `varFunc`, `varComb` | Not model objects. Not supported. |
+| `TMB` objects (`MakeADFun()`) | No method. |
+| `rjags` | No method. Not checked because it requires JAGS. |
+| `gamm4` | `model_parameters()` on the returned list reports the `gam` part (smooth terms, F tests). The random effects are reported for `model_parameters(fit$mer)`, where smooth terms appear as fixed effects with names such as `Xs(Days)Fx1`. |
+| `glance()` and `augment()` | No single function. See the previous section. `augment()` for `brmsfit`, `clmm`, `gamm4`, `gls` and `glmmTMB` has no direct equivalent. |
+| Bayesian models, `std.error` | `tidy()` returns the posterior standard deviation. `model_parameters(centrality = "mean", dispersion = TRUE)` returns it as `SD`, also for group level effects. |
+| Bayesian models, `ess` | `tidy(ess = TRUE)` returns the basic effective sample size of `posterior::ess_basic()`. `bayestestR::effective_sample()` returns the bulk and tail effective sample sizes. `rhat` agrees. |
+| Bayesian models, centrality | `tidy()` returns the posterior mean. `model_parameters()` returns the median. Use `centrality = "mean"`. |
+
+Both packages return the same estimates and standard errors of fixed effects for models of class `lmerMod`, `glmerMod`, `rlmerMod`, `clmm`, `glmmTMB`, `lme`, `gls`, `gamlss` and `MixMod`. For `brmsfit` models, this requires `centrality = "mean"` and `dispersion = TRUE`. For `gamlss` models, p-values differ, because the t tests use different degrees of freedom.

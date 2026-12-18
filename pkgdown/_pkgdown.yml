@@ -131,6 +131,7 @@ articles:
       - model_parameters_robust
       - model_parameters_mice
       - demean
+      - broom_mixed
 
   - title: Formatting and Printing
     navbar: ~

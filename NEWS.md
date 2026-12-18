@@ -6,6 +6,9 @@
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
 
+* New article "Moving from broom.mixed to parameters" maps common *broom.mixed*
+  calls to *parameters* and lists features that *parameters* lacks (#1095).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
