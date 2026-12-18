@@ -121,7 +121,7 @@ A FE model is a classical linear model, where
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_m3xrrin8p1am7aful772 .table .tinytable
+Model Summary {#tinytable_j7d9md7bprlf3zvv5h2t .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -139,7 +139,7 @@ quarto-disable-processing="true"}
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_n2lezd10qp2s7w05os6k .table .tinytable
+Model Summary {#tinytable_rfr21sozde4qgt5bgqd3 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -157,7 +157,7 @@ quarto-disable-processing="true"}
 | time      | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4      | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_wtoq2mt21ygf3w746atn .table .tinytable
+Model Summary {#tinytable_6edlk00osvmu4k06iaaa .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -231,7 +231,7 @@ between-version of `phq4`.
 | SD (Intercept: ID) | 9.88 | 0.80 | (8.43, 11.58) |  |  |
 | SD (Residual) | 12.37 | 0.45 | (11.51, 13.28) |  |  |
 
-Model Summary {#tinytable_jr4o5kckv0ffrfel3kmq .table .tinytable
+Model Summary {#tinytable_3xz6e7balxiawnkickza .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -244,7 +244,7 @@ quarto-disable-processing="true"}
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_y9vysyitn5l8adbqvo4h .table .tinytable
+Model Summary {#tinytable_d8tkwnaxa3jhnzpdm90l .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -280,7 +280,7 @@ fixed effects and including time-constant fixed effects.
 | education (mid)  | 5.01        | 2.35 | (0.40, 9.62)   | 2.14   | 0.033   |
 | education (high) | 5.52        | 2.75 | (0.11, 10.93)  | 2.00   | 0.046   |
 
-Model Summary {#tinytable_sktvxiyyczk1u0g4nvwk .table .tinytable
+Model Summary {#tinytable_fgsp47r1x7efc0744yks .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -344,13 +344,13 @@ group-level predictors…
 | Parameter        | Coefficient | SE   | 95% CI            | t(551) | p       |
 |------------------|-------------|------|-------------------|--------|---------|
 | (Intercept)      | 67.18       | 2.39 | (62.49, 71.87)    | 28.13  | \< .001 |
-| time             | 1.18        | 0.60 | (-7.25e-03, 2.37) | 1.95   | 0.051   |
+| time             | 1.18        | 0.60 | (-7.22e-03, 2.37) | 1.95   | 0.051   |
 | phq4 within      | -4.50       | 0.58 | (-5.64, -3.36)    | -7.78  | \< .001 |
-| phq4 between     | -6.11       | 0.52 | (-7.13, -5.10)    | -11.81 | \< .001 |
+| phq4 between     | -6.12       | 0.52 | (-7.13, -5.10)    | -11.81 | \< .001 |
 | education (mid)  | 4.95        | 2.35 | (0.34, 9.56)      | 2.11   | 0.035   |
 | education (high) | 5.62        | 2.76 | (0.20, 11.04)     | 2.04   | 0.042   |
 
-Model Summary {#tinytable_jdvs5q6y53xi1w3y9y29 .table .tinytable
+Model Summary {#tinytable_j1oqu5nfpsghmn1dich1 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -365,8 +365,8 @@ levels):
 `#> `\
 `#> Within-Group Variance              119.51 (10.93)`\
 `#> Between-Group Variance`\
-`#>   Random Intercept (ID)            111.26 (10.55)`\
-`#>   Random Intercept (ID.1)           21.86  (4.68)`\
+`#>   Random Intercept (ID)            111.55 (10.56)`\
+`#>   Random Intercept (ID.1)           21.57  (4.64)`\
 `#>   Random Slope (ID.time)             0.46  (0.68)`\
 `#>   Random Slope (ID.1.phq4_within)   14.37  (3.79)`\
 `#> Correlations`\
@@ -476,7 +476,7 @@ of `-1.92`.
 | (Intercept) | 30.20       | 1.42 | (27.39, 33.00) | 21.34  | \< .001 |
 | x           | -1.92       | 0.18 | (-2.27, -1.56) | -10.69 | \< .001 |
 
-Model Summary {#tinytable_j11rrmynew9q45fogige .table .tinytable
+Model Summary {#tinytable_m4ivocmt2nmzytwizk6w .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -512,7 +512,7 @@ the variation *between* subjects into account, thus resulting in
 |-----------|-------------|------|--------------|-------|---------|
 | x within  | 1.20        | 0.07 | (1.06, 1.35) | 16.08 | \< .001 |
 
-Model Summary {#tinytable_v7h5vszrz4xb90dsejze .table .tinytable
+Model Summary {#tinytable_wm5hxoiqfk0flc8pvevz .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -538,7 +538,7 @@ the `-1.92` estimated in the model `m1`.
 | (Intercept) | 37.83       | 0.62 | (36.59, 39.06) | 60.79  | \< .001 |
 | x between   | -2.93       | 0.08 | (-3.09, -2.78) | -36.76 | \< .001 |
 
-Model Summary {#tinytable_8d7zd6ihgc6dls8cq4th .table .tinytable
+Model Summary {#tinytable_234szqh7elocmqtivoqr .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -571,7 +571,7 @@ accurately taken into account).
 | SD (Intercept: grp) | 0.00 |  |  |  |  |
 | SD (Residual) | 0.92 |  |  |  |  |
 
-Model Summary {#tinytable_1oaw6hmy7ojumycabwe5 .table .tinytable
+Model Summary {#tinytable_254y9hmi395tyk60kdnt .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -595,10 +595,10 @@ subjects, we get larger standard errors for the within-effect.
 | Random Effects | Random Effects | Random Effects | Random Effects | Random Effects | Random Effects |
 | SD (Intercept: grp) | 0.09 | 0.22 | (5.16e-04, 14.20) |  |  |
 | SD (x_within: grp) | 0.15 | 0.12 | (0.03, 0.69) |  |  |
-| Cor (Intercept~x_within: grp) | -1.00 | 2.18 | (-1.00, ) |  |  |
+| Cor (Intercept\~x_within: grp) | -1.00 | 2.18 | (-1.00, ) |  |  |
 | SD (Residual) | 0.90 | 0.07 | (0.78, 1.04) |  |  |
 
-Model Summary {#tinytable_vrsadn9s73jib79zxwi7 .table .tinytable
+Model Summary {#tinytable_wqdeyfl675wpap7p831c .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -673,7 +673,7 @@ improves the estimates.
 | (Intercept) | 38.32       | 1.33 | (35.69, 40.95) | 28.87  | \< .001 |
 | x between   | -2.81       | 0.16 | (-3.13, -2.49) | -17.47 | \< .001 |
 
-Model Summary {#tinytable_jmhwt0uc149rwmk7q721 .table .tinytable
+Model Summary {#tinytable_uehr1avj8uhya7k2zbbu .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -691,7 +691,7 @@ quarto-disable-processing="true"}
 | SD (Intercept: grp) | 1.54 | 0.77 | (0.58, 4.09) |  |  |
 | SD (Residual) | 2.98 | 0.21 | (2.60, 3.42) |  |  |
 
-Model Summary {#tinytable_a9giq272zngdie0qbuph .table .tinytable
+Model Summary {#tinytable_l0153x9tnzip6zn6en2a .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

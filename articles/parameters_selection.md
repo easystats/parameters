@@ -231,21 +231,21 @@ This is what our initial model looks like.
 `#>  Groups      Name        Variance Std.Dev. Corr  `\
 `#>  ID:hospital (Intercept) 202.49   14.23          `\
 `#>              time         12.54    3.54    -0.72 `\
-`#>  hospital    (Intercept)   8.47    2.91          `\
+`#>  hospital    (Intercept)   8.46    2.91          `\
 `#>              time          1.27    1.13    -1.00 `\
 `#>  Residual                143.11   11.96          `\
 `#> Number of obs: 564, groups:  ID:hospital, 188; hospital, 2`\
 `#> `\
 `#> Fixed effects:`\
 `#>             Estimate Std. Error t value`\
-`#> (Intercept)  70.6514     3.1279   22.59`\
-`#> time          1.4896     1.2194    1.22`\
+`#> (Intercept)  70.6519     3.1270   22.59`\
+`#> time          1.4895     1.2194    1.22`\
 `#> phq4         -4.7687     0.3235  -14.74`\
 `#> age          -0.0173     0.1889   -0.09`\
 `#> `\
 `#> Correlation of Fixed Effects:`\
 `#>      (Intr) time   phq4  `\
-`#> time -0.954              `\
+`#> time -0.953              `\
 `#> phq4  0.014 -0.011       `\
 `#> age  -0.017  0.003  0.107`\
 `#> optimizer (nloptwrap) convergence code: 0 (OK)`\

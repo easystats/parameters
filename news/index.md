@@ -1,5 +1,200 @@
 # Changelog
 
+## parameters 0.32.0
+
+### Changes
+
+- The printed output of
+  [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for `mediate` objects adds a note whenever the proportion mediated or
+  its interval is outside 0% to 100% (easystats/bayestestR#690).
+
+- The package license changed from GPL-3 to MIT
+  ([\#368](https://github.com/easystats/parameters/issues/368)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for **spaMM** models (`HLfit`) supports `effects = "random"` and
+  `effects = "all"`, which report the random effects SDs and
+  correlations. The default remains `effects = "fixed"`
+  ([\#890](https://github.com/easystats/parameters/issues/890)).
+
+- [`select_parameters()`](https://easystats.github.io/parameters/reference/select_parameters.md)
+  supports `gamsel` and `cv.gamsel` models from the **gamsel** package.
+  It returns the selected type of each predictor (excluded, linear,
+  nonlinear) at a point of the regularization path
+  ([\#161](https://github.com/easystats/parameters/issues/161)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  supports `glmpca` objects from the **glmpca** package (GLM-PCA for
+  counts and binary data). The loadings are orthogonalized with a
+  singular value decomposition of the latent term on the link scale and
+  are returned like the loadings of a PCA
+  ([\#164](https://github.com/easystats/parameters/issues/164)).
+
+- [`standardize_parameters()`](https://easystats.github.io/parameters/reference/standardize_parameters.md)
+  and `model_parameters(standardize = )` support post hoc
+  standardization (`"posthoc"`, `"basic"`, `"smart"`, `"pseudo"`) of
+  multivariate linear models, such as `lm(cbind(y1, y2) ~ x)`. Each
+  response is standardized with its own standard deviation. Multivariate
+  models of other classes still give an error
+  ([\#707](https://github.com/easystats/parameters/issues/707)).
+
+- The documentation of
+  [`principal_components()`](https://easystats.github.io/parameters/reference/principal_components.md)
+  and
+  [`factor_analysis()`](https://easystats.github.io/parameters/reference/principal_components.md)
+  describes the `n.rotations` argument of **psych**, which sets the
+  number of random starting values for the rotation
+  ([\#489](https://github.com/easystats/parameters/issues/489)).
+
+- [`principal_components()`](https://easystats.github.io/parameters/reference/principal_components.md)
+  stores the data in the `"data"` attribute and the name of the data in
+  the new `"data_name"` attribute. Previously, `"data"` held the name.
+  The `"dataset"` attribute still holds the data
+  ([\#350](https://github.com/easystats/parameters/issues/350)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  reports group medians for Wilcoxon rank-sum tests when the two
+  original input vectors are still available by name and reproduce the
+  reported `W` statistic
+  ([\#492](https://github.com/easystats/parameters/issues/492)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  with `standardize = "posthoc"`, `"basic"`, `"smart"`, `"pseudo"` or
+  `"sdy"` is up to 10 times faster for large models, because the model
+  is no longer deparsed to look it up.
+
+- New article “Adding Support for a New Model Class” lists the methods a
+  new model class needs so that
+  [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  works through its default method, and the generics for special cases
+  (easystats/easystats#73).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  returns a `Response` column for **brms** models with
+  [`categorical()`](https://paulbuerkner.com/brms/reference/brmsfamily.html)
+  or
+  [`multinomial()`](https://paulbuerkner.com/brms/reference/brmsfamily.html)
+  family, and [`print()`](https://rdrr.io/r/base/print.html) groups the
+  table by response level. This requires the corresponding change in
+  **insight**
+  ([\#1277](https://github.com/easystats/parameters/issues/1277)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for *lme4* [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) models
+  with `ci_random = TRUE` now reports a message when the family is
+  neither binomial nor Poisson, since these families are not supported
+  by *merDeriv*
+  ([\#890](https://github.com/easystats/parameters/issues/890)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for *emmeans* objects now adjusts confidence intervals with the same
+  method as the p-values, as `summary(x, infer = TRUE, adjust = )` does.
+  This also applies to an adjustment stored in the object, e.g. the
+  Tukey adjustment of
+  [`pairs()`](https://rdrr.io/r/graphics/pairs.html). Methods for which
+  *emmeans* has no CI adjustment, such as `"holm"`, use its Bonferroni
+  CIs. Before, only the p-values were adjusted
+  ([\#854](https://github.com/easystats/parameters/issues/854)). With
+  `by` groups, the CIs use the family of the p-values: all rows for the
+  methods of
+  [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html), and each
+  `by` group for `"tukey"`, `"scheffe"`, `"sidak"` and `"mvt"`.
+
+- ANOVA and hypothesis-test tables identify one-sided effect-size
+  confidence intervals using the direction and bounds of the computed
+  intervals
+  ([\#584](https://github.com/easystats/parameters/issues/584)).
+
+### Bug fixes
+
+- [`standard_error()`](https://easystats.github.io/parameters/reference/standard_error.md)
+  and [`ci()`](https://easystats.github.io/bayestestR/reference/ci.html)
+  for *pgmm* models accept `vcov` and `vcov_args` explicitly.
+  [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  now uses robust standard errors, confidence intervals, and p-values
+  for these models, where it previously ignored `vcov` with a warning
+  ([\#1259](https://github.com/easystats/parameters/issues/1259)).
+
+- [`dof_betwithin()`](https://easystats.github.io/parameters/reference/p_value_betwithin.md)
+  and `ci_method = "betwithin"` now follow the between-within rule of
+  SAS `PROC MIXED` (`DDFM=BETWITHIN`) for models with one grouping
+  factor. Terms that vary within clusters get `N - clusters - rank`
+  degrees of freedom, and all other terms, including the intercept, get
+  `clusters - rank`. Previously, only terms with a random slope were
+  treated as within terms, and models with a random slope of a factor
+  returned the positions of the coefficients (1, 2, 3, …) instead of
+  degrees of freedom. The results agree with SAS for the Potthoff and
+  Roy growth data
+  ([\#192](https://github.com/easystats/parameters/issues/192)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md),
+  [`ci()`](https://easystats.github.io/bayestestR/reference/ci.html),
+  [`standard_error()`](https://easystats.github.io/parameters/reference/standard_error.md)
+  and
+  [`p_value()`](https://easystats.github.io/parameters/reference/p_value.md)
+  for *lme4* linear mixed models showed the hint to set
+  `ci_method = "satterthwaite"` even when `ci_method` (or `method`) was
+  set, or when `verbose = FALSE`. Internal calls no longer show the
+  hint.
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for one-sample [`t.test()`](https://rdrr.io/r/stats/t.test.html) and
+  z-tests with `mu != 0` reported the CI of the mean next to the
+  `Difference`. The CI is now the CI of the difference (the mean minus
+  `mu`).
+
+- [`standardize_parameters()`](https://easystats.github.io/parameters/reference/standardize_parameters.md)
+  and
+  [`standardize_info()`](https://easystats.github.io/parameters/reference/standardize_info.md)
+  no longer fail with “missing value where TRUE/FALSE needed” for models
+  with terms of unknown type, e.g.,
+  `lm(iris$Sepal.Length ~ iris$Petal.Length)`. Method `"basic"` returns
+  the standardized coefficients. Methods `"smart"` and `"posthoc"`
+  cannot assume a standard deviation for non-binary terms of unknown
+  type and return `NA` with a warning.
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  labeled coefficients “Risk Ratio” (or “Log-Risk”) for binomial models
+  with cloglog or cauchit links, and “IRR” (or “Log-Mean”) for count
+  models with non-log links, such as `poisson("sqrt")`. These models now
+  use the generic label “Coefficient”.
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for `mira` objects no longer fails with “formal argument matched by
+  multiple actual arguments” when `bootstrap`, `iterations`, `merge_by`,
+  or `standardize` is passed. This fixes `sjPlot::tab_model()` for
+  `mira` objects (strengejacke/sjPlot#811). `bootstrap = TRUE` gives a
+  message, because bootstrapping is not available for pooled models.
+
+- [`format_parameters()`](https://easystats.github.io/parameters/reference/format_parameters.md)
+  and
+  [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  cleaned only the first
+  [`as.factor()`](https://rdrr.io/r/base/factor.html),
+  [`factor()`](https://rdrr.io/r/base/factor.html) or similar term in a
+  parameter name. Interactions of two such terms showed the second one
+  as, e.g., `as cyl6` or `factor(cyl)6` instead of `cyl [6]`
+  (easystats/report#166).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for *rstanarm* mixed models
+  (e.g. [`stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html))
+  showed variances and covariances labeled `Sigma (Intercept)`, not SDs.
+  It now shows SDs and correlations labeled as for *lme4*,
+  e.g. `SD (Intercept: Subject)`. `effects = "random"` returns only
+  these rows and no longer fails to print; `group_level = TRUE` gives
+  the group-level estimates
+  ([\#1271](https://github.com/easystats/parameters/issues/1271)).
+
+- [`model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.md)
+  for [`prop.test()`](https://rdrr.io/r/stats/prop.test.html) with two
+  groups returned the absolute difference of the proportions, while the
+  confidence interval is that of the first minus the second proportion.
+  For `prop.test(c(15, 25), c(50, 50))`, it printed a difference of
+  20.00% with the CI \[-0.41, 0.01\]. The difference now has the sign of
+  its CI and is printed in the same units (-0.20).
+
 ## parameters 0.31.0
 
 CRAN release: 2026-12-01
