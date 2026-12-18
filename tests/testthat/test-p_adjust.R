@@ -30,12 +30,14 @@ test_that("model_parameters, p-adjust after keep/drop", {
   )
 
   expect_message(
-    mp <- model_parameters(
-      model,
-      include_info = TRUE,
-      keep = c("wt", "hp"),
-      p_adjust = "bonferroni"
-    ),
+    {
+      mp <- model_parameters(
+        model,
+        include_info = TRUE,
+        keep = c("wt", "hp"),
+        p_adjust = "bonferroni"
+      )
+    },
     "more than 1 element"
   )
   expect_equal(
@@ -46,12 +48,14 @@ test_that("model_parameters, p-adjust after keep/drop", {
   )
 
   expect_message(
-    mp <- model_parameters(
-      model,
-      include_info = TRUE,
-      keep = c("cyl", "gear"),
-      p_adjust = "bonferroni"
-    ),
+    {
+      mp <- model_parameters(
+        model,
+        include_info = TRUE,
+        keep = c("cyl", "gear"),
+        p_adjust = "bonferroni"
+      )
+    },
     "more than 1 element"
   )
   expect_equal(
@@ -109,7 +113,9 @@ test_that("model_parameters, emmeans, tukey p-adjust with by variables", {
   expect_equal(mp1$p, as.data.frame(pw1)$p.value, tolerance = 1e-6)
 
   pw2 <- pairs(emmeans::emmeans(warp.lm, ~ wool | tension))
-  expect_no_warning(mp2 <- model_parameters(pw2))
+  expect_no_warning({
+    mp2 <- model_parameters(pw2)
+  })
   expect_equal(mp2$p, as.data.frame(pw2)$p.value, tolerance = 1e-6)
 
   # Multiple by variables
@@ -148,7 +154,11 @@ test_that("model_parameters, emmeans, p-adjust mvt", {
   p_mvt <- summary(pw, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
   expect_equal(mp$p, p_mvt, tolerance = 1e-10)
   mp_none <- model_parameters(pw, p_adjust = "none")
-  expect_equal(mp$CI_low, mp_none$CI_low, tolerance = 1e-10)
+  # "mvt" CIs are simulated, so they match emmeans only approximately
+  ci_mvt <- summary(pw, adjust = "mvt", infer = c(TRUE, FALSE))
+  expect_equal(mp$CI_low, ci_mvt$lower.CL, tolerance = 0.02)
+  expect_true(all(mp$CI_low < mp_none$CI_low))
+  expect_true(all(mp$CI_high > mp_none$CI_high))
   out <- capture.output(print(mp))
   expect_true(any(grepl("p-value adjustment method: Multivariate t", out, fixed = TRUE)))
 
@@ -160,6 +170,37 @@ test_that("model_parameters, emmeans, p-adjust mvt", {
   set.seed(123)
   p_mvt <- summary(pw_by, adjust = "mvt", infer = c(FALSE, TRUE))$p.value
   expect_equal(mp$p, p_mvt, tolerance = 1e-10)
+})
+
+
+test_that("model_parameters, emmeans, CIs are adjusted like p-values", {
+  skip_if_not_installed("emmeans")
+
+  m <- lm(mpg ~ factor(cyl), data = mtcars)
+  em <- emmeans::emmeans(m, pairwise ~ cyl)
+  for (method in c("bonferroni", "tukey", "sidak", "scheffe", "holm")) {
+    mp <- model_parameters(em$contrasts, p_adjust = method)
+    s <- summary(em$contrasts, infer = TRUE, adjust = method)
+    expect_equal(mp$CI_low, s$lower.CL, tolerance = 1e-8, info = method)
+    expect_equal(mp$CI_high, s$upper.CL, tolerance = 1e-8, info = method)
+    expect_equal(mp$p, s$p.value, tolerance = 1e-8, info = method)
+  }
+
+  # adjustment stored in the object
+  mp <- model_parameters(em$contrasts)
+  s <- summary(em$contrasts, infer = TRUE)
+  expect_equal(mp$CI_low, s$lower.CL, tolerance = 1e-8)
+  expect_equal(mp$CI_high, s$upper.CL, tolerance = 1e-8)
+
+  # no adjustment
+  mp <- model_parameters(em$contrasts, p_adjust = "none")
+  s <- summary(em$contrasts, infer = TRUE, adjust = "none")
+  expect_equal(mp$CI_low, s$lower.CL, tolerance = 1e-8)
+
+  # emm_list
+  mp <- model_parameters(em, p_adjust = "bonferroni")
+  s <- summary(em$contrasts, infer = TRUE, adjust = "bonferroni")
+  expect_equal(mp$CI_low[mp$Component == "contrasts"], s$lower.CL, tolerance = 1e-8)
 })
 
 
@@ -182,7 +223,9 @@ test_that("model_parameters, p-adjust, unsupported methods", {
   mp_none <- model_parameters(model)
 
   expect_message(
-    mp <- model_parameters(model, p_adjust = "mvt"),
+    {
+      mp <- model_parameters(model, p_adjust = "mvt")
+    },
     "only available for objects from package `emmeans`",
     fixed = TRUE
   )
@@ -194,7 +237,9 @@ test_that("model_parameters, p-adjust, unsupported methods", {
   )))
 
   expect_message(
-    mp <- model_parameters(model, p_adjust = "foo"),
+    {
+      mp <- model_parameters(model, p_adjust = "foo")
+    },
     "`p_adjust` must be one of",
     fixed = TRUE
   )
@@ -290,4 +335,22 @@ test_that("model_parameters, simultaenous confidence intervals", {
     ),
     tolerance = 1e-3
   )
+})
+
+test_that("emmeans CIs with `by` groups use the family of the p-values", {
+  skip_if_not_installed("emmeans")
+  m <- lm(mpg ~ factor(cyl) * factor(am), data = mtcars)
+  contr <- emmeans::emmeans(m, pairwise ~ cyl | am)$contrasts
+  # methods of `stats::p.adjust()` treat all rows as one family
+  out <- model_parameters(contr, p_adjust = "bonferroni")
+  ref <- as.data.frame(summary(contr, infer = TRUE, adjust = "bonferroni", by = NULL))
+  expect_equal(out$p, ref$p.value, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_low, ref$lower.CL, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_high, ref$upper.CL, tolerance = 1e-6, ignore_attr = TRUE)
+  # Tukey adjusts within each `by` group
+  out <- model_parameters(contr, p_adjust = "tukey")
+  ref <- as.data.frame(summary(contr, infer = TRUE, adjust = "tukey"))
+  expect_equal(out$p, ref$p.value, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_low, ref$lower.CL, tolerance = 1e-6, ignore_attr = TRUE)
+  expect_equal(out$CI_high, ref$upper.CL, tolerance = 1e-6, ignore_attr = TRUE)
 })

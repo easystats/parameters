@@ -143,6 +143,7 @@ test_that("random effects, lme4, cov-struct AR1", {
     data = dat
   ))
   out <- model_parameters(m_ar1, effects = "random", verbose = FALSE)
+  ref <- as.data.frame(lme4::VarCorr(m_ar1))
   expect_named(
     out,
     c("Parameter", "Coefficient", "SE", "CI", "CI_low", "CI_high", "Effects", "Group")
@@ -159,11 +160,7 @@ test_that("random effects, lme4, cov-struct AR1", {
     )
   )
   # Validated against output from VarCorr()
-  expect_equal(
-    out$Coefficient,
-    c(0.3929, 0.0747, 0.9012, 0.1467, 0.242, 0.1319),
-    tolerance = 1e-3
-  )
+  expect_equal(out$Coefficient, c(ref$sdcor[c(1, 2, 4, 3, 13, 14)]), tolerance = 1e-3)
 })
 
 test_that("random effects, glmmTMB, cov-struct OU", {
