@@ -1,7 +1,7 @@
 Type: Package
 Package: parameters
 Title: Processing of Model Parameters
-Version: 0.31.0.10
+Version: 0.32.0
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -81,7 +81,7 @@ License: MIT + file LICENSE
 URL: https://easystats.github.io/parameters/
 BugReports: https://github.com/easystats/parameters/issues
 Depends:
-    R (>= 3.6)
+    R (>= 4.0)
 Imports:
     bayestestR (>= 0.20.0),
     datawizard (>= 1.5.0),
@@ -119,6 +119,7 @@ Suggests:
     cobalt,
     coda,
     correlation (>= 0.8.8),
+    complmrob,
     coxme,
     cplm,
     curl,
@@ -142,11 +143,13 @@ Suggests:
     fpc,
     gam,
     gamlss,
+    gamsel,
     gee,
     geepack,
     ggplot2,
     GLMMadaptive,
     glmmTMB (>= 1.1.12),
+    glmpca,
     glmtoolbox,
     GPArotation,
     gt,
@@ -218,6 +221,7 @@ Suggests:
     scPCA,
     see (>= 0.8.1),
     serp,
+    spaMM,
     sparsepca,
     survey,
     survival,
@@ -243,4 +247,4 @@ Config/testthat/parallel: false
 Config/Needs/website: easystats/easystatstemplate
 Config/Needs/check: stan-dev/cmdstanr
 Config/rcmdcheck/ignore-inconsequential-notes: true
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2

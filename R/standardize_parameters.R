@@ -701,6 +701,19 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   verbose
 ) {
   if (isTRUE(mi$is_multivariate)) {
+    # multivariate linear models are standardized response by response
+    if (inherits(model, "mlm") && "Response" %in% colnames(pars)) {
+      return(.standardize_parameters_posthoc_mlm(
+        pars,
+        method,
+        model,
+        robust,
+        two_sd,
+        exponentiate,
+        include_response,
+        verbose
+      ))
+    }
     insight::format_error(
       "Cannot post-hoc standardize multivariate models. Try using method \"refit\" instead."
     )
@@ -770,6 +783,13 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   }
   .dev_factor <- .dev_pred / .dev_resp
 
+  # "smart" and "posthoc" cannot standardize terms of unknown type, e.g.,
+  # `df$x` in `lm(df$y ~ df$x)`. Their coefficients become `NA`.
+  i_unknown <- integer(0)
+  if (method %in% c("smart", "posthoc") && "Type" %in% colnames(deviations)) {
+    i_unknown <- which(deviations$Type == "unknown" & is.na(deviations$Deviation_Smart))
+  }
+
   # Sapply standardization
   pars[, intersect(colnames(pars), .col_2_scale)] <- lapply(
     pars[, intersect(colnames(pars), .col_2_scale), drop = FALSE],
@@ -800,11 +820,72 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
     ]
   }
 
+  if (length(i_unknown)) {
+    pars[i_unknown, colnames(pars) %in% .col_2_scale] <- NA
+    if (verbose) {
+      insight::format_warning(
+        paste0(
+          "Cannot standardize terms of unknown type with method `",
+          method,
+          "`: ",
+          toString(sprintf("`%s`", pars$Parameter[i_unknown])),
+          ". Their standardized values are `NA`."
+        ),
+        "Use `method = \"basic\"` or specify the model with the `data` argument."
+      )
+    }
+  }
+
   attr(pars, "std_method") <- method
   attr(pars, "two_sd") <- two_sd
   attr(pars, "robust") <- robust
 
   pars
+}
+
+
+# Standardize the coefficients of each response of a multivariate linear model
+# (`lm(cbind(y1, y2) ~ x)`) with the deviations of this response. The
+# coefficients of an `mlm` equal those of the separate univariate models, so
+# each response is standardized using the univariate model.
+#' @keywords internal
+.standardize_parameters_posthoc_mlm <- function(
+  pars,
+  method,
+  model,
+  robust,
+  two_sd,
+  exponentiate,
+  include_response,
+  verbose
+) {
+  out <- pars
+  for (response in unique(pars$Response)) {
+    i <- which(pars$Response == response)
+    model_response <- stats::update(
+      model,
+      stats::as.formula(paste0("`", response, "` ~ ."))
+    )
+    mi_response <- .get_model_info(model_response)
+    std <- .standardize_parameters_posthoc(
+      pars[i, , drop = FALSE],
+      method,
+      model_response,
+      mi_response,
+      robust,
+      two_sd,
+      exponentiate,
+      include_response,
+      verbose
+    )
+    out[i, ] <- std
+    method_used <- attr(std, "std_method")
+    robust_used <- attr(std, "robust")
+  }
+  attr(out, "std_method") <- method_used
+  attr(out, "two_sd") <- two_sd
+  attr(out, "robust") <- robust_used
+  out
 }
 
 

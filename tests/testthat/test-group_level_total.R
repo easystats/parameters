@@ -72,8 +72,8 @@ test_that("group_level_total, brms", {
   skip_if_not_installed("httr2")
   skip_if_not_installed("brms")
 
-  m1 <- insight::download_model("brms_zi_4")
-  m2 <- insight::download_model("brms_sigma_3")
+  m1 <- suppressWarnings(insight::download_model("brms_zi_4"))
+  m2 <- suppressWarnings(insight::download_model("brms_sigma_3"))
   skip_if(is.null(m1) || is.null(m2))
 
   out <- model_parameters(m1, effects = "total")
