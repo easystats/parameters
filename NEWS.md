@@ -8,6 +8,10 @@
 
 * The package license changed from GPL-3 to MIT (#368).
 
+* `model_parameters()` for `htest` and `BFBayesFactor` objects accepts
+  `es_type = "default"` to report the test's default effect size, such as
+  Cohen's *d* or Cramer's *V* (#802).
+
 * `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
   and `effects = "all"`, which report the random effects SDs and correlations.
   The default remains `effects = "fixed"` (#890).

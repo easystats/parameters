@@ -10,6 +10,10 @@
 #'   cell proportions/counts for Bayesian contingency table analysis (from
 #'   `BayesFactor::contingencyTableBF()`). Defaults to `FALSE`, as this
 #'   information is often redundant.
+#' @param es_type The effect size of interest, passed as `type` to
+#'   [`effectsize::effectsize()`]. The default, `NULL`, computes no effect
+#'   size. `"default"` computes Cohen's *d* for t-tests and Cramer's *V* for
+#'   contingency tables, and adds no effect size for other models.
 #' @inheritParams bayestestR::describe_posterior
 #' @inheritParams p_value
 #' @inheritParams model_parameters.htest
@@ -132,8 +136,17 @@ model_parameters.BFBayesFactor <- function(model,
     out <- out[which(!startsWith(out$Parameter, "cell[")), , drop = FALSE]
   }
 
+  # `es_type = "default"` uses the default effect size of `{effectsize}`, which
+  # is available for t-tests and contingency tables only
+  if (identical(es_type, "default")) {
+    es_type <- NULL
+    compute_es <- bf_type %in% c("ttest1", "ttest2", "xtable")
+  } else {
+    compute_es <- !is.null(es_type)
+  }
+
   # Effect size?
-  if (!is.null(es_type)) {
+  if (compute_es) {
     # needs {effectsize} to be installed
     insight::check_if_installed("effectsize")
 
