@@ -34,12 +34,49 @@
 #' the data frame is treated as posterior samples and handled similar to
 #' Bayesian models. All arguments in `...` are passed to
 #' `model_parameters.draws()`.
+#' @param vcov `NULL` (the default) or `"IJ"`. With `"IJ"`, the posterior draws
+#' of the population-level (fixed effect, conditional) coefficients are
+#' rescaled so that their covariance equals the infinitesimal jackknife (IJ)
+#' covariance, a model-robust (sandwich-type) covariance. All summaries of
+#' these coefficients (centrality, dispersion, CI, `pd`, ROPE) are computed
+#' from the adjusted draws. Other parameters, `ESS` and `Rhat` are not
+#' adjusted. Only supported for **rstanarm** and **brms** models that provide
+#' [`rstantools::log_lik()`], with `effects = "fixed"` or `"all"`. It cannot be
+#' combined with `standardize`, Bayes factors or support intervals. See
+#' 'Robust covariance for Bayesian models'.
+#' @param vcov_args `NULL` or a list with the element `cluster`, a vector with
+#' one value per observation or a one-sided formula (such as `~group`) that is
+#' evaluated in the model data. With `cluster`, the IJ is computed for
+#' cluster-level contributions. Only used if `vcov = "IJ"`.
 #' @inheritParams model_parameters.default
 #' @inheritParams bayestestR::describe_posterior
 #' @inheritParams insight::get_parameters
 #'
 #' @seealso [insight::standardize_names()] to rename columns into a consistent,
 #' standardized naming scheme.
+#'
+#' @section Robust covariance for Bayesian models:
+#' For `vcov = "IJ"`, let `theta` be the `S x p` matrix of posterior draws of
+#' the population-level coefficients and `ll` the `S x n` matrix of pointwise
+#' log-likelihood draws. The covariance `c_i` of `theta` with the `i`th column
+#' of `ll` is the influence of observation `i` on the posterior mean. The IJ
+#' covariance is the sum of the outer products of the centered `c_i`. For
+#' cluster-robust estimates, the `c_i` are summed within clusters first. The
+#' draws are then transformed to `theta_bar + (theta - theta_bar) A'`, with
+#' `A = V_IJ^(1/2) V_post^(-1/2)` (symmetric matrix square roots), so that their
+#' covariance is `V_IJ`. For models with flat priors, `V_IJ` converges to the
+#' HC0 sandwich covariance. The IJ treats observations (or clusters) as
+#' independent. It is a large-sample estimate and, like HC0, can be too small
+#' in small samples.
+#'
+#' References:
+#' - Szpiro AA, Rice KM, Lumley T (2010). Model-robust regression and a
+#'   Bayesian "sandwich" estimator. Annals of Applied Statistics, 4(4),
+#'   2099-2113.
+#' - Giordano R, Broderick T (2023). The Bayesian infinitesimal jackknife for
+#'   variance. arXiv:2305.06466.
+#' - Mueller UK (2013). Risk of Bayesian inference in misspecified models, and
+#'   the sandwich covariance matrix. Econometrica, 81(5), 1805-1849.
 #'
 #' @note When `standardize = "refit"`, columns `diagnostic`, `bf_prior` and
 #' `priors` refer to the *original* `model`. If `model` is a data frame,
@@ -100,10 +137,26 @@ model_parameters.brmsfit <- function(
   group_level = FALSE,
   keep = NULL,
   drop = NULL,
+  vcov = NULL,
+  vcov_args = NULL,
   verbose = TRUE,
   ...
 ) {
   modelinfo <- insight::model_info(model, verbose = FALSE)
+  ij_args <- .bayes_ij_args(
+    model,
+    vcov = vcov,
+    vcov_args = vcov_args,
+    standardize = standardize,
+    effects = effects,
+    test = test,
+    ci_method = ci_method,
+    verbose = verbose
+  )
+  if (!is.null(ij_args) && isTRUE(modelinfo$is_meta)) {
+    insight::format_error("`vcov = \"IJ\"` is not supported for Bayesian meta-analysis models.")
+  }
+  ij <- if (!is.null(ij_args)) .bayes_ij(model, ij_args$cluster)
 
   # Bayesian meta analysis
 
@@ -164,6 +217,7 @@ model_parameters.brmsfit <- function(
       keep_parameters = keep,
       drop_parameters = drop,
       verbose = verbose,
+      ij = ij,
       ...
     )
 
@@ -185,6 +239,10 @@ model_parameters.brmsfit <- function(
       verbose = verbose,
       ...
     )
+
+    if (!is.null(ij)) {
+      params <- .bayes_ij_footer(params, ij, ij_args$cluster)
+    }
 
     attr(params, "parameter_info") <- .get_cleaned_parameters(params, model)
     attr(params, "object_name") <- insight::safe_deparse_symbol(substitute(model))

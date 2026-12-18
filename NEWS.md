@@ -6,6 +6,12 @@
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
 
+* `model_parameters()` for **rstanarm** and **brms** models gains the arguments
+  `vcov` and `vcov_args`. With `vcov = "IJ"`, the posterior draws of the
+  population-level coefficients are adjusted to the infinitesimal jackknife
+  covariance, a model-robust (sandwich-type) covariance. `vcov_args = list(cluster = ~group)`
+  gives a cluster-robust version (#615).
+
 * The package license changed from GPL-3 to MIT (#368).
 
 * `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
