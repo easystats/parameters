@@ -71,6 +71,11 @@
 
 ## Bug fixes
 
+* `model_parameters()`, `standard_error()` and `ci()` for models from package
+  *apollo* printed the output of `summary()` to the console. Standard errors
+  now come from `insight::get_varcov()`, which uses the robust matrix by
+  default, as `summary()` of *apollo* does (strengejacke/sjPlot#539).
+
 * `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
   explicitly. `model_parameters()` now uses robust standard errors, confidence
   intervals, and p-values for these models, where it previously ignored `vcov`
