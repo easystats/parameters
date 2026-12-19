@@ -8,6 +8,13 @@ test_that("select_parameters works for stanreg models with projpred (#688)", {
   skip_on_cran()
   skip_if_not_installed("rstanarm")
   skip_if_not_installed("projpred")
+  # formula.tools (loaded by logistf in earlier tests) registers an
+  # as.character() method for formulas that breaks projpred's
+  # to_character_rhs()
+  skip_if(
+    isNamespaceLoaded("formula.tools"),
+    "projpred fails when formula.tools is loaded (as.character.formula)"
+  )
 
   model <- suppressWarnings(rstanarm::stan_glm(
     mpg ~ wt + cyl + hp + qsec + drat,

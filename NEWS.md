@@ -1,3 +1,12 @@
+# parameters (devel)
+
+## Changes
+
+* `select_parameters()` gets a method for `stanreg` models. It uses the
+  projection predictive variable selection of **projpred** (current API) and
+  refits the model with the selected terms, or returns the projection with the
+  projected posterior draws when `refit = FALSE` (#688).
+
 # parameters 0.32.0
 
 ## Changes
@@ -7,11 +16,6 @@
   (easystats/bayestestR#690).
 
 * The package license changed from GPL-3 to MIT (#368).
-
-* `select_parameters()` gets a method for `stanreg` models. It uses the
-  projection predictive variable selection of **projpred** (current API) and
-  refits the model with the selected terms, or returns the projection with the
-  projected posterior draws when `refit = FALSE` (#688).
 
 * `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
   and `effects = "all"`, which report the random effects SDs and correlations.
