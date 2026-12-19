@@ -6,6 +6,23 @@
 #' @param method The method used for standardizing the parameters. Can be
 #'   `"refit"` (default), `"posthoc"`, `"smart"`, `"basic"`, `"pseudo"` or
 #'   `"sdy"`. See Details'.
+#' @param delta_method Can be `NULL` (default), `"normal"` or `"adf"`. If not
+#'   `NULL`, the standard errors and confidence intervals of the standardized
+#'   coefficients are computed with the delta method, which accounts for the
+#'   uncertainty in the standard deviations of the variables (Jones & Waller,
+#'   2015). `"normal"` assumes multivariate normal variables, `"adf"` is
+#'   asymptotically distribution-free. Only available for models of class `lm`
+#'   or `glm` with `method = "basic"` or `"posthoc"`, and not with
+#'   `robust = TRUE`, `exponentiate = TRUE` or weights. For GLMs, only the
+#'   standard deviations of the predictors enter, because the response is not
+#'   standardized, and the coefficients keep the covariance matrix of the
+#'   model. The intervals use the critical value of the `t` distribution with
+#'   the residual degrees of freedom for linear models and of the normal
+#'   distribution for GLMs. P-values are not changed. Standardizing is a
+#'   rescaling by positive constants, so the null hypothesis of a standardized
+#'   coefficient of zero is the null hypothesis of an unstandardized coefficient
+#'   of zero. The p-value for the standardized coefficient is therefore the
+#'   p-value of the unstandardized coefficient.
 #' @param include_response If `TRUE` (default), the response value will also be
 #'   standardized. If `FALSE`, only the predictors will be standardized. For
 #'   GLMs the response value will never be standardized (see *Generalized Linear
@@ -98,7 +115,10 @@
 #' ## Confidence Intervals
 #' The returned confidence intervals are re-scaled versions of the
 #' unstandardized confidence intervals, and not "true" confidence intervals of
-#' the standardized coefficients (cf. Jones & Waller, 2015).
+#' the standardized coefficients (cf. Jones & Waller, 2015). Set `delta_method`
+#' to `"normal"` or `"adf"` to obtain delta-method intervals for linear models
+#' and GLMs with `method = "basic"` or `"posthoc"`. They treat the predictors
+#' as random and include the uncertainty in their standard deviations.
 #'
 #' ## Generalized Linear Models
 #' Standardization for generalized linear models (GLM, GLMM, etc) is done only
@@ -186,6 +206,7 @@ standardize_parameters <- function(
   two_sd = FALSE,
   include_response = TRUE,
   verbose = TRUE,
+  delta_method = NULL,
   ...
 ) {
   UseMethod("standardize_parameters")
@@ -203,10 +224,14 @@ standardize_parameters.default <- function(
   two_sd = FALSE,
   include_response = TRUE,
   verbose = TRUE,
+  delta_method = NULL,
   ...
 ) {
   # check for valid input
   .is_model_valid(model)
+  if (!is.null(delta_method)) {
+    delta_method <- match.arg(delta_method, c("normal", "adf"))
+  }
 
   object_name <- insight::safe_deparse_symbol(substitute(model))
   method <- match.arg(
@@ -269,6 +294,20 @@ standardize_parameters.default <- function(
 
     method <- attr(pars, "std_method")
     robust <- attr(pars, "robust")
+  }
+
+  if (!is.null(delta_method)) {
+    pars <- .standardize_parameters_delta(
+      pars,
+      model,
+      method,
+      delta_method,
+      ci,
+      two_sd,
+      include_response,
+      robust,
+      exponentiate
+    )
   }
 
   ## clean cols
@@ -886,6 +925,151 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   attr(out, "two_sd") <- two_sd
   attr(out, "robust") <- robust_used
   out
+}
+
+
+# Delta-method standard errors and CIs of the standardized coefficients of
+# `method = "basic"` and `"posthoc"` (Jones & Waller, 2015). The model matrix
+# columns (and the response, if standardized) are random variables with
+# covariance matrix S, and the covariance matrix of vech(S) is estimated
+# either under normality or distribution-free (ADF). For linear models, the
+# coefficients are a function of S. For GLMs, the coefficients are estimated by
+# the model, are asymptotically independent of S, and only the predictor SDs
+# are functions of S.
+#' @keywords internal
+.standardize_parameters_delta <- function(
+  pars,
+  model,
+  method,
+  delta_method,
+  ci,
+  two_sd,
+  include_response,
+  robust,
+  exponentiate = FALSE
+) {
+  if (!inherits(model, c("lm", "glm")) || inherits(model, "mlm")) {
+    insight::format_error("`delta_method` is only available for models of class `lm` or `glm`.")
+  }
+  if (!method %in% c("basic", "posthoc")) {
+    insight::format_error("`delta_method` requires `method = \"basic\"` or `method = \"posthoc\"`.")
+  }
+  if (robust || exponentiate || length(insight::get_weights(model, remove_na = TRUE))) {
+    insight::format_error(
+      "`delta_method` is not available for `robust = TRUE`, `exponentiate = TRUE` or weighted models."
+    )
+  }
+
+  X <- insight::get_modelmatrix(model)
+  X <- X[, colnames(X) != "(Intercept)", drop = FALSE]
+  y <- stats::model.response(stats::model.frame(model))
+  # linear models, including Gaussian GLMs: coefficients are a function of S
+  ols <- !inherits(model, "glm") ||
+    (identical(model$family$family, "gaussian") && identical(model$family$link, "identity"))
+  if (ols && (!is.numeric(y) || is.matrix(y) || nrow(X) != length(y))) {
+    insight::format_error("`delta_method` is not available for this model.")
+  }
+  if (!ols && include_response) {
+    insight::format_error("`delta_method` is not available for models with standardized response.")
+  }
+  p <- ncol(X)
+  n <- nrow(X)
+  W <- if (ols) cbind(X, y) else X
+  n_col <- ncol(W)
+  Wc <- sweep(W, 2, colMeans(W))
+  S <- crossprod(Wc) / (n - 1)
+
+  # which columns are scaled by their SD ("posthoc" leaves factors and binary
+  # predictors unscaled). The ratio of standardized to unstandardized
+  # coefficients is `k * SD / SD(y)`, which identifies them.
+  coefs <- stats::coef(model)
+  coefs <- coefs[names(coefs) %in% colnames(X)]
+  i <- match(colnames(X), pars$Parameter)
+  if (anyNA(i) || !all(colnames(X) %in% names(coefs))) {
+    insight::format_error("`delta_method` is not available for this model.")
+  }
+  k <- if (two_sd) 2 else 1
+  sd_y <- if (include_response) sqrt(S[n_col, n_col]) else 1
+  ratio <- pars$Coefficient[i] / coefs[colnames(X)] * sd_y / k
+  sds <- sqrt(diag(S)[seq_len(p)])
+  scaled <- abs(ratio - sds) < 1e-6 * pmax(1, sds)
+  if (!all(scaled | abs(ratio - 1) < 1e-8)) {
+    insight::format_error(
+      "`delta_method` is not available for this model, e.g., because of transformed predictors."
+    )
+  }
+
+  # asymptotic covariance matrix of vech(S). The ADF estimator is the unbiased
+  # fourth-moment estimator of Browne (1984), as in `fungible::seBeta()`.
+  idx <- which(lower.tri(S, diag = TRUE), arr.ind = TRUE)
+  normal_gamma <- function(M) {
+    M[idx[, 1], idx[, 1]] * M[idx[, 2], idx[, 2]] + M[idx[, 1], idx[, 2]] * M[idx[, 2], idx[, 1]]
+  }
+  if (delta_method == "adf") {
+    Sb <- crossprod(Wc) / n
+    w <- Sb[idx]
+    Z <- Wc[, idx[, 1], drop = FALSE] * Wc[, idx[, 2], drop = FALSE]
+    c_2 <- n / ((n - 2) * (n - 3))
+    acov <- (n - 1) * c_2 * (crossprod(Z) / n - tcrossprod(w)) -
+      c_2 * (normal_gamma(Sb) - 2 / (n - 1) * tcrossprod(w))
+  } else {
+    acov <- normal_gamma(S)
+  }
+
+  # standardized coefficients as a function of vech(S) and the coefficients
+  to_cov <- function(v) {
+    S2 <- matrix(0, n_col, n_col)
+    S2[idx] <- v
+    S2 + t(S2) - diag(diag(S2), n_col)
+  }
+  beta_std <- function(v, b = NULL) {
+    S2 <- to_cov(v)
+    if (is.null(b)) {
+      b <- solve(S2[seq_len(p), seq_len(p), drop = FALSE], S2[seq_len(p), n_col])
+    }
+    s <- ifelse(scaled, sqrt(diag(S2)[seq_len(p)]), 1)
+    out <- k * b * s
+    if (include_response) {
+      out <- out / sqrt(S2[n_col, n_col])
+    }
+    out
+  }
+  v0 <- S[idx]
+  b0 <- if (ols) NULL else unname(coefs[colnames(X)])
+  jac <- vapply(
+    seq_along(v0),
+    function(j) {
+      h <- 1e-6 * max(abs(v0[j]), 1e-3)
+      up <- down <- v0
+      up[j] <- v0[j] + h
+      down[j] <- v0[j] - h
+      (beta_std(up, b0) - beta_std(down, b0)) / (2 * h)
+    },
+    numeric(p)
+  )
+  jac <- matrix(jac, nrow = p)
+  vcov_std <- jac %*% acov %*% t(jac) / n
+  if (!ols) {
+    vc <- as.matrix(insight::get_varcov(model))[colnames(X), colnames(X), drop = FALSE]
+    s0 <- ifelse(scaled, sds, 1)
+    vcov_std <- vcov_std + k^2 * diag(s0, p) %*% vc %*% diag(s0, p)
+  }
+  se <- stats::setNames(sqrt(diag(vcov_std)), colnames(X))
+
+  # Wald-type intervals; `t` critical value for linear models
+  p_crit <- 1 - (1 - ci) / 2
+  df_error <- stats::df.residual(model)
+  crit <- if (ols && is.finite(df_error) && df_error > 0) {
+    stats::qt(p_crit, df_error)
+  } else {
+    stats::qnorm(p_crit)
+  }
+  i <- match(pars$Parameter, names(se))
+  keep <- !is.na(i)
+  pars$SE[keep] <- unname(se[i[keep]])
+  pars$CI_low[keep] <- pars$Coefficient[keep] - crit * pars$SE[keep]
+  pars$CI_high[keep] <- pars$Coefficient[keep] + crit * pars$SE[keep]
+  pars
 }
 
 

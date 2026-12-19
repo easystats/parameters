@@ -1,3 +1,13 @@
+# parameters (devel)
+
+## Changes
+
+* `standardize_parameters()` gains the argument `delta_method` (`"normal"` or
+  `"adf"`). For linear models and GLMs with `method = "basic"` or `"posthoc"`, it
+  returns delta-method standard errors and confidence intervals that include
+  the uncertainty in the standard deviations of the variables (Jones & Waller,
+  2015) (#705).
+
 # parameters 0.32.0
 
 ## Changes
