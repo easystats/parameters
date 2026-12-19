@@ -1,3 +1,13 @@
+# parameters (devel)
+
+## Changes
+
+* `standardize_parameters()` gains the argument `delta_method` (`"normal"` or
+  `"adf"`). For linear models and GLMs with `method = "basic"` or `"posthoc"`, it
+  returns delta-method standard errors and confidence intervals that include
+  the uncertainty in the standard deviations of the variables (Jones & Waller,
+  2015) (#705).
+
 # parameters 0.32.0
 
 ## Changes
@@ -7,12 +17,6 @@
   (easystats/bayestestR#690).
 
 * The package license changed from GPL-3 to MIT (#368).
-
-* `standardize_parameters()` gains the argument `delta_method` (`"normal"` or
-  `"adf"`). For linear models and GLMs with `method = "basic"` or `"posthoc"`, it
-  returns delta-method standard errors and confidence intervals that include
-  the uncertainty in the standard deviations of the variables (Jones & Waller,
-  2015) (#705).
 
 * `model_parameters()` for **spaMM** models (`HLfit`) supports `effects = "random"`
   and `effects = "all"`, which report the random effects SDs and correlations.
