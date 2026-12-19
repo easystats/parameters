@@ -40,7 +40,7 @@ may be one of \code{"conditional"}, \code{"zi"}, \code{"zero-inflated"}, \code{"
 
 \item{standardize}{The method used for standardizing the parameters. Can be
 \code{NULL} (default; no standardization), \code{"refit"} (for re-fitting the model
-on standardized data) or one of \code{"basic"}, \code{"posthoc"}, \code{"smart"},
+on standardized data) or one of \code{"basic"}, \code{"posthoc"}, \code{"smart"}, \code{"exact"},
 \code{"pseudo"}. See 'Details' in \code{\link[=standardize_parameters]{standardize_parameters()}}.
 \strong{Importantly}:
 \itemize{

@@ -33,8 +33,8 @@ standardize_posteriors(
 \item{model}{A statistical model.}
 
 \item{method}{The method used for standardizing the parameters. Can be
-\code{"refit"} (default), \code{"posthoc"}, \code{"smart"}, \code{"basic"}, \code{"pseudo"} or
-\code{"sdy"}. See Details'.}
+\code{"refit"} (default), \code{"posthoc"}, \code{"smart"}, \code{"basic"}, \code{"pseudo"},
+\code{"sdy"} or \code{"exact"}. See Details'.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -117,6 +117,18 @@ intercept), B and C is entered as a predictor, the effect corresponding to B
 vs. A will be scaled by the variance of the response at the intercept only.
 As a results, the coefficients for effects of factors are similar to a Glass'
 delta.
+\item \strong{exact} (\emph{experimental; for models of class \code{lm}, \code{glm} and \code{merMod}}):
+Does not involve model refitting, but reproduces the coefficients of
+\code{method = "refit"}, including those of interactions. Standardizing the
+predictors changes the model matrix \code{X} into \verb{Z = X A}, where the matrix \code{A}
+follows from the means and SDs of the predictors. The standardized
+coefficients are then \code{solve(A, b)}, divided by the SD of the response, and
+their covariance matrix is \code{solve(A) \%*\% vcov(model) \%*\% t(solve(A))}.
+The CIs are Wald-type intervals (\code{t} distribution if the model has
+degrees of freedom, otherwise normal distribution), also for models for which
+\code{"refit"} returns profile likelihood intervals. This method needs a model
+with untransformed predictors and without weights.
+Otherwise, it reverts to \code{"smart"}.
 \item \strong{pseudo} (\emph{for 2-level (G)LMMs only}): In this (post-hoc) method, the
 response and the predictor are standardized based on the level of prediction
 (levels are detected with \code{\link[performance:check_group_variation]{performance::check_group_variation()}}): Predictors
