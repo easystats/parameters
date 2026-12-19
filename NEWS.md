@@ -1,10 +1,14 @@
-# parameters 0.32.0
+# parameters (devel)
 
 ## Changes
 
 * `model_parameters()` supports sparse contrastive PCA objects from the **scPCA**
   package. It returns the loadings in the same format as for other PCA methods
   and stores the contrast parameter and penalty in attributes (#213).
+
+# parameters 0.32.0
+
+## Changes
 
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
