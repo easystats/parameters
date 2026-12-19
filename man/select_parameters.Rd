@@ -4,6 +4,7 @@
 \alias{select_parameters}
 \alias{select_parameters.lm}
 \alias{select_parameters.merMod}
+\alias{select_parameters.stanreg}
 \alias{select_parameters.gamsel}
 \alias{select_parameters.cv.gamsel}
 \title{Automated selection of model parameters}
@@ -14,13 +15,21 @@ select_parameters(model, ...)
 
 \method{select_parameters}{merMod}(model, direction = "backward", steps = 1000, ...)
 
+\method{select_parameters}{stanreg}(
+  model,
+  method = NULL,
+  cross_validation = FALSE,
+  refit = TRUE,
+  ...
+)
+
 \method{select_parameters}{gamsel}(model, index = NULL, variable_names = NULL, ...)
 
 \method{select_parameters}{cv.gamsel}(model, lambda = "lambda.1se", variable_names = NULL, ...)
 }
 \arguments{
-\item{model}{A statistical model (of class \code{lm}, \code{glm}, \code{merMod}, \code{gamsel},
-or \code{cv.gamsel}).}
+\item{model}{A statistical model (of class \code{lm}, \code{glm}, \code{merMod}, \code{stanreg},
+\code{gamsel}, or \code{cv.gamsel}).}
 
 \item{...}{Arguments passed to or from other methods.}
 
@@ -40,6 +49,17 @@ or \code{cv.gamsel}).}
 \item{k}{The multiple of the number of degrees of freedom used for the penalty.
 Only \code{k = 2} gives the genuine AIC: \code{k = log(n)} is sometimes referred to as
 BIC or SBC.}
+
+\item{method}{The search method of the projection predictive selection. Can
+be \code{NULL} (the default of \strong{projpred}), \code{"forward"} or \code{"L1"}. See
+\code{\link[projpred:varsel]{projpred::varsel()}}.}
+
+\item{cross_validation}{Logical, if \code{TRUE}, the selection is cross-validated
+with \code{\link[projpred:cv_varsel]{projpred::cv_varsel()}}.}
+
+\item{refit}{Logical. If \code{TRUE}, the model is refitted with the selected
+predictor terms. If \code{FALSE}, the projection from \code{\link[projpred:project]{projpred::project()}}
+is returned.}
 
 \item{index}{Index of the lambda value on the regularization path of a
 \code{gamsel} model. If \code{NULL}, the last (least penalized) index is used.}
@@ -74,6 +94,19 @@ For mixed-effects models of class \code{merMod}, stepwise selection is based on
 \code{\link[cAIC4:stepcAIC]{cAIC4::stepcAIC()}}. This step function only searches the "best" model
 based on the random-effects structure, i.e. \code{select_parameters()} adds or
 excludes random-effects until the cAIC can't be improved further.
+}
+
+\section{Bayesian models}{
+
+For models of class \code{stanreg} (\strong{rstanarm}), \code{select_parameters()} uses
+a projection predictive variable selection with the \strong{projpred} package
+(\code{\link[projpred:varsel]{projpred::varsel()}} or, with \code{cross_validation = TRUE},
+\code{\link[projpred:cv_varsel]{projpred::cv_varsel()}}). The size of the submodel is chosen by
+\code{\link[projpred:suggest_size]{projpred::suggest_size()}}. By default, the model is refitted with the
+selected predictor terms. With \code{refit = FALSE}, the function returns the
+projection (\code{\link[projpred:project]{projpred::project()}}), which contains the projected posterior
+draws of the submodel. In contrast to a refit, the projected draws keep the
+uncertainty of the reference model.
 }
 
 \section{Generalized additive models (gamsel)}{
