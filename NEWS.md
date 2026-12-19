@@ -1,4 +1,4 @@
-# parameters 0.32.0
+# parameters (devel)
 
 ## Changes
 
@@ -9,6 +9,10 @@
   predictors and factors, for which `"smart"` differs from `"refit"`. It
   transforms the coefficients and their covariance matrix with the linear map
   between the original and the standardized model matrix (#708).
+
+# parameters 0.32.0
+
+## Changes
 
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
