@@ -24,6 +24,21 @@ p_value.bife <- function(model, ...) {
 model_parameters.bifeAPEs <- function(model, ci = 0.95, ...) {
   est <- model[["delta"]]
   se <- sqrt(diag(model[["vcov"]]))
+  .bifeapes_parameters(est, se, ci)
+}
+
+
+# `summary()` of a `bifeAPEs` object is a matrix with columns estimate,
+# standard error, z value and p-value, of class `summary.bifeAPEs`
+#' @export
+model_parameters.summary.bifeAPEs <- function(model, ci = 0.95, ...) {
+  est <- stats::setNames(model[, 1], rownames(model))
+  se <- model[, 2]
+  .bifeapes_parameters(est, se, ci)
+}
+
+
+.bifeapes_parameters <- function(est, se, ci = 0.95) {
   z <- est / se
   p <- 2 * stats::pnorm(-abs(z))
   nms <- names(est)

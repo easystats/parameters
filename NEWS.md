@@ -6,6 +6,10 @@
   `bife::get_APEs()`) now returns Wald confidence intervals and gains a `ci`
   argument (strengejacke/sjPlot#771).
 
+* `model_parameters()` supports `summary()` results of `bifeAPEs` objects
+  (class `summary.bifeAPEs`) and returns the same table as for the
+  `bifeAPEs` object (strengejacke/sjPlot#771).
+
 # parameters 0.32.0
 
 ## Changes
