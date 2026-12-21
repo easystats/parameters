@@ -1,4 +1,4 @@
-# parameters (devel)
+# parameters 0.32.0
 
 ## Breaking Changes
 
@@ -35,12 +35,6 @@
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
-
-* `model_parameters()` supports `inla` models (*INLA*), including their fixed
-  effects priors. It uses posterior draws from `insight::get_parameters()`.
-  `standard_error()` and `p_value()` have `inla` methods. This needs an
-  *insight* version with `inla` support. Bayes factors (`test = "bf"`) need a
-  *bayestestR* version with `inla` support (easystats/bayestestR#457).
 
 * The package license changed from GPL-3 to MIT (#368).
 
