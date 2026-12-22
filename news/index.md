@@ -2,6 +2,8 @@
 
 ## parameters 0.32.0
 
+CRAN release: 2026-12-18
+
 ### Changes
 
 - The printed output of

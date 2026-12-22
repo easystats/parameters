@@ -47,7 +47,6 @@ badge](https://easystats.r-universe.dev/badges/parameters)](https://easystats.r-
 ## Documentation
 
 [![Documentation](https://img.shields.io/badge/documentation-parameters-orange.svg?colorB=E91E63)](https://easystats.github.io/parameters/)
-[![Blog](https://img.shields.io/badge/blog-easystats-orange.svg?colorB=FF9800)](https://easystats.github.io/blog/posts/)
 [![Features](https://img.shields.io/badge/features-parameters-orange.svg?colorB=2196F3)](https://easystats.github.io/parameters/reference/index.html)
 
 Click on the buttons above to access the package
@@ -86,7 +85,10 @@ email or also file an issue.
 
 ## Model’s parameters description
 
-![](reference/figures/figure1.png)
+![Diagram in which functions from many modeling packages, such as lm,
+glm, lmer, sem and brm, feed into model_parameters(), which outputs a
+table of parameters with coefficient, statistic and
+significance.](reference/figures/figure1.png)
 
 The
 [`model_parameters()`](https://easystats.github.io/parameters/articles/model_parameters.html)
@@ -195,7 +197,7 @@ models**](https://easystats.github.io/parameters/articles/efa_cfa.html)
 [`model_parameters`](https://easystats.github.io/parameters/reference/model_parameters.md)`(``model``)`\
 `#> # Rotated loadings from Factor Analysis (oblimin-rotation)`\
 `#> `\
-`#> Variable   |   MR1 |   MR2 |   MR3 | Complexity | Uniqueness`\
+`#> Variable   |   MR3 |   MR2 |   MR1 | Complexity | Uniqueness`\
 `#> ------------------------------------------------------------`\
 `#> rating     |  0.90 | -0.07 | -0.05 |       1.02 |       0.23`\
 `#> complaints |  0.97 | -0.06 |  0.04 |       1.01 |       0.10`\
@@ -205,11 +207,14 @@ models**](https://easystats.github.io/parameters/articles/efa_cfa.html)
 `#> critical   |  0.16 |  0.17 |  0.48 |       1.46 |       0.67`\
 `#> advance    | -0.11 |  0.91 |  0.07 |       1.04 |       0.22`\
 `#> `\
-`#> The 3 latent factors (oblimin rotation) accounted for 66.60% of the total variance of the original data (MR1 = 38.19%, MR2 = 22.69%, MR3 = 5.72%).`
+`#> The 3 latent factors (oblimin rotation) accounted for 66.60% of the total variance of the original data (MR3 = 38.19%, MR2 = 22.69%, MR1 = 5.73%).`
 
 ## Variable and parameters selection
 
-![](reference/figures/figure2.png)
+![Diagram in which a table of parameters for the model y \~ x1 \* x2 \*
+x3 \* x4 goes through parameters_selection() and yields a reduced table
+with only the selected parameters x2, x4 and
+x2:x4.](reference/figures/figure2.png)
 
 [`select_parameters()`](https://easystats.github.io/parameters/articles/parameters_selection.html)
 can help you quickly select and retain the most relevant predictors
