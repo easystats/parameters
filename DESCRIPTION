@@ -218,7 +218,6 @@ Suggests:
     rstanarm,
     sampleSelection,
     sandwich,
-    scPCA,
     see (>= 0.8.1),
     serp,
     spaMM,

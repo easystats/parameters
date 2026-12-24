@@ -1,17 +1,29 @@
-skip_on_cran()
-skip_if_not_installed("scPCA")
-
 test_that("model_parameters.scpca", {
-  data("toy_df", package = "scPCA")
-  data("background_df", package = "scPCA")
-  set.seed(1)
-  fit <- scPCA::scPCA(
-    target = as.matrix(toy_df[, 1:10]),
-    background = as.matrix(background_df[, 1:10]),
-    n_centers = 2,
-    contrasts = c(1, 10),
-    penalties = c(0.1, 0.5),
-    n_eigen = 2
+  # Rounded result of `scPCA::scPCA()` for the first ten columns of
+  # `scPCA::toy_df` and `scPCA::background_df`, with five rows of the scores.
+  # The package is not in Suggests, because its dependency {BiocParallel}
+  # (1.46.0) does not compile on the Linux runners with the release version of R.
+  fit <- structure(
+    list(
+      rotation = matrix(
+        c(
+          0, 0, 0.2858, -0.504, 0, 0, 0.5771, 0.173, -0.549, 0,
+          0, 0, 0.01777, 0, -0.2102, 0, 0.1005, 0, 0.1014, -0.967
+        ),
+        ncol = 2,
+        dimnames = list(paste0("V", 1:10), c("V1", "V2"))
+      ),
+      x = matrix(
+        c(-16.13, 25.96, -4.085, 7.792, -13.83, -11.35, -7.826, -18.17, -1.4, 13.85),
+        ncol = 2,
+        dimnames = list(NULL, c("V1", "V2"))
+      ),
+      contrast = 1,
+      penalty = 0.1,
+      center = TRUE,
+      scale = FALSE
+    ),
+    class = "scpca"
   )
 
   out <- model_parameters(fit)
@@ -33,11 +45,12 @@ test_that("model_parameters.scpca", {
   zero_rows <- rowSums(abs(fit$rotation)) == 0
   expect_true(any(zero_rows))
   expect_true(all(is.na(out$Complexity[zero_rows])))
+  expect_false(any(is.nan(out$Complexity)))
   expect_false(anyNA(out$Complexity[!zero_rows]))
 
   # predict
   expect_equal(as.matrix(predict(out)), unname(fit$x), ignore_attr = TRUE)
-  expect_error(predict(out, newdata = toy_df[, 1:10]), regex = "newdata")
+  expect_error(predict(out, newdata = as.data.frame(fit$rotation)), regex = "newdata")
 
   # sort, threshold, labels
   expect_identical(nrow(model_parameters(fit, sort = TRUE)), 10L)
@@ -47,6 +60,6 @@ test_that("model_parameters.scpca", {
   expect_named(lab, c("Variable", "Label", "PC1", "PC2", "Complexity"))
 
   # print
-  expect_output(print(out), "Sparse contrastive PCA with contrast")
+  expect_output(print(out), "contrast = 1 and penalty = 0.1", fixed = TRUE)
   expect_output(print(out, labels = letters[1:10]), "Loadings from Principal Component Analysis")
 })
