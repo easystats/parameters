@@ -45,36 +45,3 @@
       Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
         using a Wald z-distribution approximation.
 
-# simulate_parameters.mblogit
-
-    Code
-      params
-    Output
-      # Medium response
-      
-      Parameter     | Coefficient |         95% CI |      p
-      -----------------------------------------------------
-      (Intercept)   |       -0.41 | [-0.75, -0.10] | 0.016 
-      InflMedium    |        0.44 | [ 0.18,  0.71] | < .001
-      InflHigh      |        0.66 | [ 0.34,  1.03] | < .001
-      TypeApartment |       -0.44 | [-0.79, -0.10] | 0.008 
-      TypeAtrium    |        0.12 | [-0.28,  0.58] | 0.582 
-      TypeTerrace   |       -0.66 | [-1.09, -0.28] | 0.004 
-      ContHigh      |        0.36 | [ 0.11,  0.61] | < .001
-      
-      # High response
-      
-      Parameter     | Coefficient |         95% CI |      p
-      -----------------------------------------------------
-      (Intercept)   |       -0.13 | [-0.43,  0.16] | 0.378 
-      InflMedium    |        0.73 | [ 0.45,  0.98] | < .001
-      InflHigh      |        1.61 | [ 1.29,  1.94] | < .001
-      TypeApartment |       -0.73 | [-1.05, -0.44] | < .001
-      TypeAtrium    |       -0.41 | [-0.82,  0.01] | 0.054 
-      TypeTerrace   |       -1.42 | [-1.81, -1.03] | < .001
-      ContHigh      |        0.47 | [ 0.22,  0.73] | < .001
-    Message
-      
-      Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
-        using a MCMC distribution approximation.
-

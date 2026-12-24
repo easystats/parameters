@@ -109,11 +109,19 @@ test_that("random effects, glmmTMB, cov-struct AR1", {
       "SD (Observations)"
     )
   )
-  # Validated against output from VarCorr()
+  # the estimates differ between platforms and versions of glmmTMB
+  vc <- glmmTMB::VarCorr(m_ar1)$cond
   expect_equal(
     out$Coefficient,
-    c(0.3425, 0.0429, 0.9105, 0.9374, 0.2499, 0.1166),
-    tolerance = 1e-3
+    c(
+      attr(vc[[1]], "stddev"),
+      attr(vc[[2]], "stddev")[1],
+      attr(vc[[1]], "correlation")[2, 1],
+      attr(vc[[2]], "correlation")[2, 1],
+      sigma(m_ar1)
+    ),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
   )
   out <- model_parameters(m_ar1, effects = "random", ci_random = FALSE, verbose = FALSE)
   expect_named(
@@ -213,20 +221,21 @@ test_that("random effects, glmmTMB, cov-struct OU", {
       "SD (Observations)"
     )
   )
-  # Validated against output from VarCorr()
-  if (tolower(Sys.info()["sysname"]) == "linux") {
-    expect_equal(
-      out$Coefficient,
-      c(0.13457, 0.5654, 0.85968, -1, 0, 0.13436),
-      tolerance = 1e-3
-    )
-  } else {
-    expect_equal(
-      out$Coefficient,
-      c(0.1346, 0.5689, 0.8597, -1, 0, 0.1186),
-      tolerance = 1e-3
-    )
-  }
+  # the estimates differ between platforms and versions of glmmTMB
+  vc <- glmmTMB::VarCorr(m_ou)$cond
+  expect_equal(
+    out$Coefficient,
+    c(
+      attr(vc$id2, "stddev")[1],
+      attr(vc$id, "stddev")[1],
+      attr(vc$id2, "stddev")[2],
+      attr(vc$id2, "correlation")[2, 1],
+      attr(vc$id, "correlation")[2, 1],
+      sigma(m_ou)
+    ),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
+  )
 })
 
 test_that("random effects, glmmTMB, cov-struct CS", {
@@ -303,11 +312,20 @@ test_that("random effects, glmmTMB, cov-struct CS", {
       "SD (Observations)"
     )
   )
-  # Validated against output from VarCorr()
+  # the estimates differ between platforms and versions of glmmTMB
+  vc <- glmmTMB::VarCorr(m_cs)$cond
   expect_equal(
     out$Coefficient,
-    c(0.2321, 0.8412, 0.9951, 1.1163, 0.0053, 0.5507, 0.9985, 0.2508, 0),
-    tolerance = 1e-3
+    c(
+      attr(vc$id2, "stddev")[1],
+      attr(vc$id, "stddev"),
+      attr(vc$id2, "stddev")[2],
+      attr(vc$id2, "correlation")[2, 1],
+      attr(vc$id, "correlation")[2, 1],
+      sigma(m_cs)
+    ),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
   )
 })
 
