@@ -44,9 +44,9 @@ a p-value for each term or parameter. Custom comparison functions can be
 supplied via \code{fn}.
 }
 \details{
-The likelihood ratio test uses maximum likelihood estimates, so
-models fitted with REML are compared via their ML log-likelihood
-(\code{\link[insight:get_loglikelihood]{insight::get_loglikelihood()}} with \code{estimator = "ML"}).
+The likelihood ratio test compares maximum likelihood (ML) fits. \code{lmer} and
+\code{glmmTMB} models fitted with REML are refitted with ML for this test. Custom
+functions in \code{fn} receive the models without this refit.
 For linear models, the LRT is an asymptotic chi-squared test and differs
 slightly from the F-test of \code{\link[stats:anova]{stats::anova()}}.
 
@@ -59,9 +59,11 @@ of predictors (e.g., centering, contrasts). Use centered numeric predictors
 and sum-to-zero contrasts for a meaningful test.
 
 The reduced models are fitted on the data returned by
-\code{\link[insight:get_data]{insight::get_data()}} and the model matrix. Models that use \code{weights},
-\code{offset} or other arguments that refer to variables outside of the formula
-may not be supported.
+\code{\link[insight:get_data]{insight::get_data()}} and the model matrix. \code{offset()} terms and the
+\code{offset} argument are kept in the reduced models. An error is shown if the
+values of the \code{offset} argument cannot be extracted from the model. Models
+that use \code{weights} or other arguments that refer to variables outside of the
+formula may not be supported.
 }
 \examples{
 data(mtcars)

@@ -22,9 +22,9 @@
 #' @param ... Currently not used.
 #'
 #' @details
-#' The likelihood ratio test uses maximum likelihood estimates, so
-#' models fitted with REML are compared via their ML log-likelihood
-#' ([`insight::get_loglikelihood()`] with `estimator = "ML"`).
+#' The likelihood ratio test compares maximum likelihood (ML) fits. `lmer` and
+#' `glmmTMB` models fitted with REML are refitted with ML for this test. Custom
+#' functions in `fn` receive the models without this refit.
 #' For linear models, the LRT is an asymptotic chi-squared test and differs
 #' slightly from the F-test of [`stats::anova()`].
 #'
@@ -37,9 +37,11 @@
 #' and sum-to-zero contrasts for a meaningful test.
 #'
 #' The reduced models are fitted on the data returned by
-#' [`insight::get_data()`] and the model matrix. Models that use `weights`,
-#' `offset` or other arguments that refer to variables outside of the formula
-#' may not be supported.
+#' [`insight::get_data()`] and the model matrix. `offset()` terms and the
+#' `offset` argument are kept in the reduced models. An error is shown if the
+#' values of the `offset` argument cannot be extracted from the model. Models
+#' that use `weights` or other arguments that refer to variables outside of the
+#' formula may not be supported.
 #'
 #' @return If `fn = NULL`, a data frame with one row per term or parameter and
 #' the columns `Term` (or `Parameter`), `Chi2`, `df` and `p`. Otherwise, a named
@@ -85,6 +87,8 @@ compare_nested <- function(
   if (is.null(mm) || is.null(attr(mm, "assign"))) {
     insight::format_error("Could not extract the model matrix with term assignments from `model`.")
   }
+  # column names are quoted again when building the reduced formulas
+  colnames(mm) <- gsub("`", "", colnames(mm), fixed = TRUE)
   has_intercept <- colnames(mm)[1] == "(Intercept)"
   if (has_intercept) {
     colnames(mm)[1] <- "Intercept"
@@ -93,6 +97,45 @@ compare_nested <- function(
   mf <- insight::get_data(model, verbose = FALSE)
   # model matrix columns replace variables of the same name
   new_dat <- cbind(mf[setdiff(colnames(mf), colnames(mm))], as.data.frame(mm))
+
+  # an `offset` argument may refer to variables that are not in `new_dat`,
+  # so its values are taken from the model frame
+  has_offset_arg <- !is.null(insight::get_call(model)$offset)
+  if (has_offset_arg) {
+    offset_values <- .safe(stats::model.frame(model)[["(offset)"]])
+    if (length(offset_values) != nrow(new_dat)) {
+      insight::format_error(
+        "Could not extract the values of the `offset` argument. Use an `offset()` term in the model formula instead."
+      )
+    }
+    new_dat$.offset_arg <- as.vector(offset_values)
+  }
+
+  # the likelihood ratio test needs ML fits
+  reml_tmb <- default_fn && inherits(model, "glmmTMB") && isTRUE(model$modelInfo$REML)
+  reml_mer <- default_fn && inherits(model, "lmerMod") && lme4::isREML(model)
+
+  refit <- function(...) {
+    cl <- stats::update(model, ..., data = new_dat, evaluate = FALSE)
+    if (has_offset_arg) {
+      cl$offset <- quote(.offset_arg)
+    }
+    if (reml_tmb) {
+      cl$REML <- FALSE
+    }
+    fit <- eval(cl)
+    if (reml_mer) {
+      fit <- lme4::refitML(fit)
+    }
+    fit
+  }
+
+  full <- model
+  if (reml_tmb) {
+    full <- refit()
+  } else if (reml_mer) {
+    full <- lme4::refitML(model)
+  }
 
   m_formula <- insight::find_formula(model, verbose = FALSE)
   assign_id <- attr(mm, "assign")
@@ -110,6 +153,14 @@ compare_nested <- function(
       character(1)
     )
   }
+
+  # `offset()` terms are no model matrix columns, but belong to all reduced models
+  model_terms <- stats::terms(m_formula$conditional)
+  offset_terms <- vapply(
+    attr(model_terms, "offset"),
+    function(i) insight::safe_deparse(attr(model_terms, "variables")[[i + 1]]),
+    character(1)
+  )
 
   if (by == "term") {
     term_labels <- attr(stats::terms(m_formula$conditional), "term.labels")
@@ -135,15 +186,11 @@ compare_nested <- function(
       "1"
     }
     reduced_formula <- stats::as.formula(
-      paste(c(paste(lhs, "~ 0 +", rhs), random_terms), collapse = " + "),
+      paste(c(paste(lhs, "~ 0 +", rhs), offset_terms, random_terms), collapse = " + "),
       env = environment(m_formula$conditional)
     )
-    reduced <- stats::update(
-      model,
-      formula = reduced_formula,
-      data = new_dat
-    )
-    res <- lapply(fn, function(f) f(model, reduced))
+    reduced <- refit(formula = reduced_formula)
+    res <- lapply(fn, function(f) f(full, reduced))
     if (default_fn || length(res) == 1L && single_fn) res[[1]] else res
   })
 
@@ -161,8 +208,9 @@ compare_nested <- function(
 
 
 .compare_nested_lrt <- function(full, reduced) {
-  ll_full <- insight::get_loglikelihood(full, estimator = "ML")
-  ll_reduced <- insight::get_loglikelihood(reduced, estimator = "ML")
+  # stats::logLik() does not need to recover the data of the refitted models
+  ll_full <- stats::logLik(full)
+  ll_reduced <- stats::logLik(reduced)
   df_diff <- attr(ll_full, "df") - attr(ll_reduced, "df")
   chi2 <- 2 * (as.numeric(ll_full) - as.numeric(ll_reduced))
   data.frame(

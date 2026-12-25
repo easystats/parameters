@@ -55,3 +55,46 @@ test_that("compare_nested() for mixed models", {
   ref <- stats::drop1(m, test = "Chisq")
   expect_equal(out$Chi2, ref$LRT[-1], tolerance = 1e-4, ignore_attr = TRUE)
 })
+
+test_that("compare_nested() compares ML fits of REML models", {
+  skip_if_not_installed("lme4")
+  set.seed(3)
+  d <- data.frame(g = gl(6, 5), x = rnorm(30))
+  d$z <- ave(rnorm(30), d$g)
+  d$y <- 0.3 * d$x + rnorm(6, 0, 2)[d$g] + rnorm(30) + d$z
+  m <- lme4::lmer(y ~ x + z + (1 | g), data = d)
+  ref <- suppressMessages(anova(m, update(m, . ~ . - z)))
+  out <- compare_nested(m)
+  expect_equal(out$Chi2[out$Term == "z"], ref$Chisq[2], tolerance = 1e-6)
+
+  skip_if_not_installed("glmmTMB")
+  m <- glmmTMB::glmmTMB(y ~ x + z + (1 | g), data = d, REML = TRUE)
+  ref <- anova(update(m, REML = FALSE), update(m, . ~ . - z, REML = FALSE))
+  out <- compare_nested(m)
+  expect_equal(out$Chi2[out$Term == "z"], ref$Chisq[2], tolerance = 1e-6)
+})
+
+test_that("compare_nested() keeps offsets", {
+  m1 <- glm(carb ~ wt + am + offset(log(qsec)), family = poisson, data = mtcars)
+  m2 <- glm(carb ~ wt + am, family = poisson, data = mtcars, offset = log(qsec))
+  ref <- stats::drop1(m1, test = "Chisq")$LRT[-1]
+  expect_equal(compare_nested(m1)$Chi2, ref, tolerance = 1e-6)
+  expect_equal(compare_nested(m2)$Chi2, ref, tolerance = 1e-6)
+
+  m <- lm(mpg ~ wt + am, data = mtcars, offset = qsec / 10)
+  ref <- stats::drop1(m, test = "Chisq")[["Pr(>Chi)"]][-1]
+  expect_equal(compare_nested(m)$p, ref, tolerance = 1e-6)
+
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(mpg ~ wt + am + (1 | cyl), data = mtcars, offset = qsec / 10)
+  ref <- suppressMessages(anova(m, update(m, . ~ . - wt)))
+  expect_equal(compare_nested(m)$Chi2[1], ref$Chisq[2], tolerance = 1e-6)
+})
+
+test_that("compare_nested() handles column names with spaces", {
+  d <- mtcars
+  names(d)[names(d) == "wt"] <- "w t"
+  m <- lm(mpg ~ `w t` + hp, data = d)
+  ref <- stats::drop1(m, test = "Chisq")[["Pr(>Chi)"]][-1]
+  expect_equal(compare_nested(m)$p, ref, tolerance = 1e-6)
+})
