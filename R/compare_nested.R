@@ -115,8 +115,11 @@ compare_nested <- function(
   reml_tmb <- default_fn && inherits(model, "glmmTMB") && isTRUE(model$modelInfo$REML)
   reml_mer <- default_fn && inherits(model, "lmerMod") && lme4::isREML(model)
 
-  refit <- function(...) {
-    cl <- stats::update(model, ..., data = new_dat, evaluate = FALSE)
+  refit <- function(formula = NULL) {
+    cl <- stats::update(model, data = new_dat, evaluate = FALSE)
+    if (!is.null(formula)) {
+      cl$formula <- formula
+    }
     if (has_offset_arg) {
       cl$offset <- quote(.offset_arg)
     }
