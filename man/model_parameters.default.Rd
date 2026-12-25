@@ -156,6 +156,8 @@ names.}
 the table keeps the raw \code{Coefficient}, \code{SE}, \code{CI}, test statistic and \code{p}
 columns and adds the columns \code{Std_Coefficient}, \code{Std_CI_low} and
 \code{Std_CI_high}. Inference (SE, \code{p}) always refers to the raw coefficients.
+\code{exponentiate} applies to the raw and the standardized columns. Several \code{ci}
+levels give one pair of columns per level, e.g. \code{Std_CI_low_0.8}.
 The confidence interval of the standardized coefficient is the one
 returned by \code{standardize_parameters()} or the refitted model. For
 \code{standardize = "refit"}, interaction terms are formed after

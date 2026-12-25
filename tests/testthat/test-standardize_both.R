@@ -40,7 +40,7 @@ test_that("standardize_both works with refit, and default output is unchanged", 
   )
 })
 
-test_that("standardize_both does not exponentiate standardized coefficients", {
+test_that("standardize_both exponentiates raw and standardized coefficients", {
   m <- glm(am ~ disp + wt, data = mtcars, family = binomial())
   out <- model_parameters(
     m,
@@ -49,9 +49,26 @@ test_that("standardize_both does not exponentiate standardized coefficients", {
     exponentiate = TRUE,
     ci_method = "wald"
   )
-  std <- model_parameters(m, standardize = "basic", ci_method = "wald")
-  expect_equal(out$Std_Coefficient, std$Std_Coefficient, tolerance = 1e-8)
+  # basic standardization by hand: slopes times SD of the predictors
+  s <- c(1, sd(mtcars$disp), sd(mtcars$wt))
+  b <- coef(summary(m))
+  z <- stats::qnorm(0.975)
+  expect_equal(out$Std_Coefficient[-1], unname(exp(b[, 1] * s))[-1], tolerance = 1e-6)
+  expect_equal(out$Std_CI_low[-1], unname(exp((b[, 1] - z * b[, 2]) * s))[-1], tolerance = 1e-6)
+  expect_equal(out$Std_CI_high[-1], unname(exp((b[, 1] + z * b[, 2]) * s))[-1], tolerance = 1e-6)
   expect_equal(out$Coefficient, exp(coef(m)), ignore_attr = TRUE, tolerance = 1e-8)
+})
+
+test_that("standardize_both keeps all intervals for several ci levels", {
+  m <- lm(mpg ~ disp + wt, data = mtcars)
+  out <- model_parameters(m, ci = c(0.8, 0.9), standardize = "refit", standardize_both = TRUE)
+  d <- as.data.frame(scale(mtcars[c("mpg", "disp", "wt")]))
+  ref <- lm(mpg ~ disp + wt, data = d)
+  for (level in c(0.8, 0.9)) {
+    ci <- stats::confint(ref, level = level)
+    expect_equal(out[[paste0("Std_CI_low_", level)]], unname(ci[, 1]), tolerance = 1e-6)
+    expect_equal(out[[paste0("Std_CI_high_", level)]], unname(ci[, 2]), tolerance = 1e-6)
+  }
 })
 
 test_that("standardize_both prints raw and standardized columns", {
