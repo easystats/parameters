@@ -74,8 +74,14 @@ test_that("bootstrap svyolr uses the survey design", {
   )
   expect_shape(boot, dim = c(100L, 4L))
   expect_equal(
-    as.matrix(boot),
-    unname(rep_fit$replicates[, c(3, 4, 1, 2)]),
+    colMeans(boot),
+    colMeans(rep_fit$replicates)[c(3, 4, 1, 2)],
+    ignore_attr = TRUE,
+    tolerance = 1e-8
+  )
+  expect_equal(
+    stats::cov(boot),
+    stats::vcov(rep_fit)[c(3, 4, 1, 2), c(3, 4, 1, 2)],
     ignore_attr = TRUE,
     tolerance = 1e-8
   )

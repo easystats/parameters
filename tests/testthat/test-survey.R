@@ -48,47 +48,37 @@ test_that("bootstrap_model and model_parameters, bootstrap svyglm", {
   expect_shape(boot, dim = c(n_boot, 4L))
   expect_named(boot, c("(Intercept)", "ell", "meals", "mobility"))
   expect_equal(
-    as.matrix(boot),
-    unname(rep_fit$replicates),
+    colMeans(boot),
+    colMeans(rep_fit$replicates),
+    ignore_attr = TRUE,
+    tolerance = 1e-8
+  )
+  # the covariance of the returned values is the replicate variance of survey
+  expect_equal(
+    stats::cov(boot),
+    stats::vcov(rep_fit),
     ignore_attr = TRUE,
     tolerance = 1e-8
   )
 
-  # replicate variance of survey::SE() uses the design scale factors
-  boot_var <- survey::svrVar(
-    as.matrix(boot),
-    rep_design$scale,
-    rep_design$rscales,
-    mse = FALSE,
-    coef = colMeans(boot)
+  # two sampling units per stratum, the scale factor is 2 / (R - 1)
+  set.seed(2)
+  d <- data.frame(h = rep(1:20, each = 20), psu = rep(1:40, each = 10), w = 1)
+  d$x <- rnorm(400)
+  d$y <- d$x + rnorm(40)[d$psu] + rnorm(400)
+  des <- survey::svydesign(id = ~psu, strata = ~h, weights = ~w, data = d)
+  m2 <- survey::svyglm(y ~ x, design = des)
+  set.seed(1)
+  rep2 <- survey::svyglm(
+    y ~ x,
+    design = survey::as.svrepdesign(des, type = "bootstrap", replicates = 500)
   )
+  set.seed(1)
+  boot2 <- bootstrap_model(m2, iterations = 500)
   expect_equal(
-    sqrt(diag(boot_var)),
-    survey::SE(rep_fit),
+    vapply(boot2, stats::sd, numeric(1)),
+    survey::SE(rep2),
     ignore_attr = TRUE,
-    tolerance = 1e-8
-  )
-
-  # without strata and fpc, the scale factor makes SE() equal to the SD
-  srs <- survey::svydesign(id = ~1, weights = ~pw, data = apistrat)
-  m_srs <- survey::svyglm(api00 ~ ell + meals, design = srs)
-  set.seed(1)
-  boot_srs <- bootstrap_model(m_srs, iterations = 200)
-  set.seed(1)
-  rep_srs <- survey::svyglm(
-    api00 ~ ell + meals,
-    design = survey::as.svrepdesign(
-      srs,
-      type = "bootstrap",
-      replicates = 200,
-      mse = FALSE
-    ),
-    return.replicates = TRUE
-  )
-  n <- nrow(apistrat)
-  expect_equal(
-    unname(apply(boot_srs, 2, stats::sd)) * sqrt(n / (n - 1)),
-    unname(survey::SE(rep_srs)),
     tolerance = 1e-8
   )
 
@@ -146,6 +136,31 @@ test_that("bootstrap_model svyglm with replicate weights", {
   m <- survey::svyglm(api00 ~ ell + meals, design = rep_design)
   boot <- bootstrap_model(m, iterations = 1000)
   expect_shape(boot, nrow = 50L)
+  expect_equal(
+    vapply(boot, stats::sd, numeric(1)),
+    survey::SE(m),
+    ignore_attr = TRUE,
+    tolerance = 1e-8
+  )
+
+  # jackknife replicates are no bootstrap samples
+  for (type in c("JKn", "BRR")) {
+    des <- suppressWarnings(survey::as.svrepdesign(
+      survey::svydesign(
+        id = ~psu,
+        strata = ~h,
+        weights = ~w,
+        data = data.frame(h = rep(1:4, each = 4), psu = rep(1:8, each = 2), w = 1)
+      ),
+      type = type
+    ))
+    des <- stats::update(des, x = seq_len(16), y = sin(seq_len(16)))
+    m_jk <- survey::svyglm(y ~ x, design = des)
+    expect_error(
+      model_parameters(m_jk, bootstrap = TRUE),
+      "not available for replicate-weights designs"
+    )
+  }
 })
 
 test_that("bootstrap svyglm, formula in a variable and footer", {

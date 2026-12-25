@@ -92,6 +92,17 @@ bootstrap_model.svyolr <- bootstrap_model.svyglm
 
   design <- model$survey.design
   if (inherits(design, "svyrep.design")) {
+    # jackknife, BRR and other replicates are no bootstrap samples, their spread
+    # does not measure the sampling variance without the design scale factors
+    if (!design$type %in% c("bootstrap", "subbootstrap", "mrbbootstrap")) {
+      insight::format_error(paste0(
+        "Bootstrapping is not available for replicate-weights designs of type `",
+        design$type,
+        "`. `model_parameters()` with `bootstrap = FALSE` already uses these replicates. ",
+        "To bootstrap, create bootstrap replicates from the original design with ",
+        "`survey::as.svrepdesign(type = \"bootstrap\")` and refit the model."
+      ))
+    }
     # replicate weights are already part of the design, use them
     if (verbose) {
       insight::format_alert(
@@ -131,6 +142,15 @@ bootstrap_model.svyolr <- bootstrap_model.svyglm
   }
 
   out <- as.data.frame(fit$replicates)
+  # the replicate variance is scale * sum(rscales * (x - mean(x))^2). The scale
+  # can differ from 1 / (R - 1), e.g. it is about 2 / (R - 1) with two sampling
+  # units per stratum. The replicates are spread around their mean accordingly,
+  # such that their SD and quantiles agree with survey::vcov().
+  spread <- sqrt(repdesign$scale * repdesign$rscales * (nrow(out) - 1))
+  out[] <- lapply(out, function(x) {
+    center <- mean(x, na.rm = TRUE)
+    center + (x - center) * spread
+  })
   out <- out[stats::complete.cases(out), , drop = FALSE]
 
   # replicates of svyolr models are ordered as coefficients, then intercepts
