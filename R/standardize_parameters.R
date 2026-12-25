@@ -13,7 +13,8 @@
 #'   2015). `"normal"` assumes multivariate normal variables, `"adf"` is
 #'   asymptotically distribution-free. Only available for models of class `lm`
 #'   or `glm` with `method = "basic"` or `"posthoc"`, and not with
-#'   `robust = TRUE`, `exponentiate = TRUE` or weights. For GLMs, only the
+#'   `robust = TRUE`, `exponentiate = TRUE`, weights, offsets, or models without
+#'   an intercept. For GLMs, only the
 #'   standard deviations of the predictors enter, because the response is not
 #'   standardized, and the coefficients keep the covariance matrix of the
 #'   model. The intervals use the critical value of the `t` distribution with
@@ -957,6 +958,17 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   if (robust || exponentiate || length(insight::get_weights(model, remove_na = TRUE))) {
     insight::format_error(
       "`delta_method` is not available for `robust = TRUE`, `exponentiate = TRUE` or weighted models."
+    )
+  }
+
+  # the slopes derived from the covariance matrix S below are those of a
+  # regression with intercept and without offset
+  if (
+    attr(stats::terms(model), "intercept") == 0 ||
+      !is.null(stats::model.offset(stats::model.frame(model)))
+  ) {
+    insight::format_error(
+      "`delta_method` is not available for models without an intercept or with an offset."
     )
   }
 

@@ -967,3 +967,19 @@ test_that("standardize_parameters, delta method does not change p-values", {
   )
   expect_false("p" %in% colnames(out))
 })
+
+test_that("standardize_parameters, delta method, no intercept or offset", {
+  models <- list(
+    lm(mpg ~ 0 + hp + wt, data = mtcars),
+    lm(mpg ~ hp + wt + offset(2 * qsec), data = mtcars),
+    lm(mpg ~ hp + wt, data = mtcars, offset = qsec),
+    glm(am ~ 0 + hp + wt, data = mtcars, family = binomial()),
+    glm(carb ~ hp + wt, data = mtcars, family = poisson(), offset = log(qsec))
+  )
+  for (m in models) {
+    expect_error(
+      standardize_parameters(m, method = "basic", delta_method = "adf"),
+      "without an intercept"
+    )
+  }
+})

@@ -64,7 +64,8 @@ uncertainty in the standard deviations of the variables (Jones & Waller,
 2015). \code{"normal"} assumes multivariate normal variables, \code{"adf"} is
 asymptotically distribution-free. Only available for models of class \code{lm}
 or \code{glm} with \code{method = "basic"} or \code{"posthoc"}, and not with
-\code{robust = TRUE}, \code{exponentiate = TRUE} or weights. For GLMs, only the
+\code{robust = TRUE}, \code{exponentiate = TRUE}, weights, offsets, or models without
+an intercept. For GLMs, only the
 standard deviations of the predictors enter, because the response is not
 standardized, and the coefficients keep the covariance matrix of the
 model. The intervals use the critical value of the \code{t} distribution with
