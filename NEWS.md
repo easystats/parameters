@@ -8,7 +8,8 @@
   interactions between continuous predictors and between continuous
   predictors and factors, for which `"smart"` differs from `"refit"`. It
   transforms the coefficients and their covariance matrix with the linear map
-  between the original and the standardized model matrix (#708).
+  between the original and the standardized model matrix (#708). Models
+  without an intercept or with an offset are refitted instead.
 
 # parameters 0.32.0
 

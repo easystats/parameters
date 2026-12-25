@@ -882,3 +882,51 @@ test_that("standardize_parameters, method exact falls back to smart", {
   )
   expect_identical(attr(out, "std_method"), "basic")
 })
+
+test_that("standardize_parameters, method exact refits without intercept or with offset", {
+  d <- mtcars
+  d$f <- factor(d$cyl)
+  d$y <- as.numeric(scale(d$mpg))
+  d$z <- as.numeric(scale(d$wt))
+
+  m <- lm(mpg ~ 0 + f + wt, data = d)
+  expect_message(
+    out <- standardize_parameters(m, method = "exact"),
+    "without an intercept"
+  )
+  expect_equal(out$Std_Coefficient, unname(coef(lm(y ~ 0 + f + z, data = d))), tolerance = 1e-6)
+  expect_silent(standardize_parameters(m, method = "exact", verbose = FALSE))
+  mp <- suppressMessages(model_parameters(m, standardize = "exact"))
+  expect_equal(mp$Coefficient, unname(coef(lm(y ~ 0 + f + z, data = d))), tolerance = 1e-6)
+
+  for (m in list(
+    lm(mpg ~ wt + offset(qsec / 5), data = d),
+    lm(mpg ~ wt, data = d, offset = qsec)
+  )) {
+    exact <- suppressMessages(standardize_parameters(m, method = "exact"))
+    refit <- suppressWarnings(standardize_parameters(m, method = "refit"))
+    expect_equal(exact$Std_Coefficient, refit$Std_Coefficient, tolerance = 1e-6)
+    expect_identical(attr(exact, "std_method"), "refit")
+  }
+})
+
+test_that("model_parameters, method exact computes statistic and p", {
+  m <- lm(mpg ~ wt * am, data = mtcars)
+  d <- as.data.frame(scale(mtcars[c("mpg", "wt", "am")]))
+  ref <- coef(summary(lm(mpg ~ wt * am, data = d)))
+  # `am` is numeric and therefore standardized
+  out <- model_parameters(m, standardize = "exact")
+  expect_equal(out$t, unname(ref[, "t value"]), tolerance = 1e-6)
+  expect_equal(out$p, unname(ref[, "Pr(>|t|)"]), tolerance = 1e-6)
+  expect_equal(out$SE, unname(ref[, "Std. Error"]), tolerance = 1e-6)
+
+  out <- model_parameters(m, standardize = "exact", p_adjust = "bonferroni")
+  expect_equal(out$p, unname(stats::p.adjust(ref[, "Pr(>|t|)"], "bonferroni")), tolerance = 1e-6)
+
+  skip_if_not_installed("sandwich")
+  ref <- sqrt(diag(sandwich::vcovHC(lm(mpg ~ wt * am, data = d), type = "HC3")))
+  out <- model_parameters(m, standardize = "exact", vcov = "HC3")
+  expect_equal(out$SE, unname(ref), tolerance = 1e-6)
+  out <- standardize_parameters(m, method = "exact", vcov = "HC3")
+  expect_equal(unname(attr(out, "standard_error")), unname(ref), tolerance = 1e-6)
+})

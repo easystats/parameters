@@ -128,7 +128,9 @@ The CIs are Wald-type intervals (\code{t} distribution if the model has
 degrees of freedom, otherwise normal distribution), also for models for which
 \code{"refit"} returns profile likelihood intervals. This method needs a model
 with untransformed predictors and without weights.
-Otherwise, it reverts to \code{"smart"}.
+Otherwise, it reverts to \code{"smart"}. Models without an intercept or with an
+offset are refitted (\code{method = "refit"}). In \code{model_parameters()}, the test
+statistics and p-values refer to the standardized coefficients.
 \item \strong{pseudo} (\emph{for 2-level (G)LMMs only}): In this (post-hoc) method, the
 response and the predictor are standardized based on the level of prediction
 (levels are detected with \code{\link[performance:check_group_variation]{performance::check_group_variation()}}): Predictors

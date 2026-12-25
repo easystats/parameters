@@ -73,7 +73,9 @@
 #' degrees of freedom, otherwise normal distribution), also for models for which
 #' `"refit"` returns profile likelihood intervals. This method needs a model
 #' with untransformed predictors and without weights.
-#' Otherwise, it reverts to `"smart"`.
+#' Otherwise, it reverts to `"smart"`. Models without an intercept or with an
+#' offset are refitted (`method = "refit"`). In `model_parameters()`, the test
+#' statistics and p-values refer to the standardized coefficients.
 #' - **pseudo** (*for 2-level (G)LMMs only*): In this (post-hoc) method, the
 #' response and the predictor are standardized based on the level of prediction
 #' (levels are detected with [`performance::check_group_variation()`]): Predictors
@@ -230,6 +232,11 @@ standardize_parameters.default <- function(
   include_response <- include_response &&
     .safe_to_standardize_response(m_info, verbose = verbose)
 
+  if (method == "exact" && .exact_needs_refit(model, verbose)) {
+    method <- "refit"
+    verbose <- FALSE
+  }
+
   if (method == "refit") {
     model <- datawizard::standardize(
       model,
@@ -255,6 +262,9 @@ standardize_parameters.default <- function(
   )
   # save attributes for later, these are lost in between
   att <- attributes(pars)
+  # method "exact" transforms the covariance matrix that the user asked for
+  attr(pars, "std_vcov") <- list(...)[["vcov"]]
+  attr(pars, "std_vcov_args") <- list(...)[["vcov_args"]]
 
   # should post hoc exponentiate?
   exponentiate <- isTRUE(eval(match.call()[["exponentiate"]], envir = parent.frame()))
@@ -971,6 +981,24 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
 }
 
 
+# The linear map of method "exact" does not cover models without an intercept or
+# with an offset. These are refitted instead.
+#' @keywords internal
+.exact_needs_refit <- function(model, verbose = TRUE) {
+  if (!inherits(model, c("lm", "glm", "merMod")) || inherits(model, c("mlm", "stanreg"))) {
+    return(FALSE)
+  }
+  refit <- attr(stats::terms(model), "intercept") == 0 ||
+    !is.null(stats::model.offset(stats::model.frame(model)))
+  if (refit && verbose) {
+    insight::format_alert(
+      "Method `exact` is not available for models without an intercept or with an offset. Using method `refit`."
+    )
+  }
+  refit
+}
+
+
 # Returns a list with the standardized coefficients and their SEs, or a
 # string that gives the reason why they cannot be computed.
 #' @keywords internal
@@ -994,6 +1022,9 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
   }
   if (length(insight::get_weights(model, remove_na = TRUE))) {
     return("weighted model")
+  }
+  if (.exact_needs_refit(model, verbose = FALSE)) {
+    return("no intercept or an offset")
   }
   # transformations other than factor() change the standardized model
   term_labels <- attr(stats::terms(stats::formula(model)), "term.labels")
@@ -1036,7 +1067,12 @@ print_html.parameters_standardized <- function(x, digits = 2, ...) {
     return("coefficient names do not match the model matrix")
   }
   b <- stats::setNames(b$Estimate, b$Parameter)
-  V <- as.matrix(insight::get_varcov(model, verbose = FALSE))
+  V <- as.matrix(insight::get_varcov(
+    model,
+    vcov = attr(pars, "std_vcov"),
+    vcov_args = attr(pars, "std_vcov_args"),
+    verbose = FALSE
+  ))
   if (!identical(dim(V), c(length(b), length(b)))) {
     return("variance-covariance matrix does not match")
   }

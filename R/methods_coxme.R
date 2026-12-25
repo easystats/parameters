@@ -98,6 +98,10 @@ model_parameters.coxme <- function(
     effects <- "fixed"
   }
 
+  if (identical(standardize, "exact") && .exact_needs_refit(model, verbose)) {
+    standardize <- "refit"
+  }
+
   # for refit, we completely refit the model, than extract parameters,
   # ci etc. as usual - therefor, we set "standardize" to NULL
   if (isTRUE(standardize == "refit")) {
