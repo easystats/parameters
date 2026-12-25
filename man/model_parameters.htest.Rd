@@ -49,10 +49,10 @@ was used in \code{TukeyHSD()}.}
 \item{ci}{Level of confidence intervals for effect size statistic. Currently
 only applies to objects from \code{chisq.test()} or \code{oneway.test()}.}
 
-\item{alternative}{A character string specifying the alternative hypothesis;
-Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
-\code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed
-(e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See section \emph{One-Sided CIs} in
+\item{alternative}{Controls the type of confidence interval. By default,
+the effect-size function chooses the interval direction. Use \code{"two.sided"}
+for a two-sided interval, or \code{"greater"} or \code{"less"} for a one-sided interval.
+Partial matching is allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}). See section \emph{One-Sided CIs} in
 the \href{https://easystats.github.io/effectsize/}{effectsize_CIs vignette}.}
 
 \item{bootstrap}{Should estimates be bootstrapped?}
@@ -163,7 +163,12 @@ with a formula, \code{Median_Group1} and \code{Median_Group2} report the medians
 of the first and second level of the grouping variable. With
 \verb{data = }, the data frame is not stored in the test object. The medians
 are reported if exactly one data frame in the calling environments
-contains both variables and reproduces the reported \code{W} statistic.
+contains both variables, and it reproduces the reported \code{W} statistic.
+The medians are those of the data that are found. Because \code{W} does not
+change under monotone transformations, they are wrong if the test used a
+transformed copy such as \code{data = transform(...)}. With \code{conf.int = TRUE},
+no medians are reported if the data do not reproduce the estimated location
+shift.
 }
 
 \section{Circular tests}{

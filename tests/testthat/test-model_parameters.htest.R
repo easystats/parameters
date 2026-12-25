@@ -104,6 +104,26 @@ test_that("Wilcoxon formula medians are omitted for ambiguous or changed data", 
 })
 
 
+test_that("Wilcoxon medians are omitted if the location shift does not match", {
+  d <- data.frame(dose_len = ToothGrowth$len, delivery = ToothGrowth$supp)
+  raw <- as.vector(tapply(d$dose_len, d$delivery, median))
+  for (exact in c(TRUE, FALSE)) {
+    test <- suppressWarnings(wilcox.test(dose_len ~ delivery, data = d, conf.int = TRUE, exact = exact))
+    out <- model_parameters(test)
+    expect_identical(c(out$Median_Group1, out$Median_Group2), raw)
+
+    # same W, but the test used log(dose_len)
+    test <- suppressWarnings(wilcox.test(
+      dose_len ~ delivery,
+      data = transform(d, dose_len = log(dose_len)),
+      conf.int = TRUE,
+      exact = exact
+    ))
+    expect_false("Median_Group1" %in% names(model_parameters(test)))
+  }
+})
+
+
 test_that("Wilcoxon vector input keeps Median_Parameter columns", {
   x <- c(1, 3, 5)
   y <- c(10, 20, 30, 40)

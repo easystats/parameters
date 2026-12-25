@@ -16,8 +16,8 @@
   when the two original input vectors are still available by name and
   reproduce the reported `W` statistic. For formula input, `Median_Group1`
   and `Median_Group2` report the medians of the two groups, and `data = `
-  is resolved when exactly one data frame in the calling environments
-  reproduces the statistic (#492).
+  is resolved when exactly one data frame in the calling environments has
+  both variables and reproduces the statistic (#492).
 
 * `model_parameters()` with `standardize = "posthoc"`, `"basic"`, `"smart"`,
   `"pseudo"` or `"sdy"` is up to 10 times faster for large models, because the

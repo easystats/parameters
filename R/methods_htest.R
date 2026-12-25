@@ -22,7 +22,12 @@
 #'   of the first and second level of the grouping variable. With
 #'   `data = `, the data frame is not stored in the test object. The medians
 #'   are reported if exactly one data frame in the calling environments
-#'   contains both variables and reproduces the reported `W` statistic.
+#'   contains both variables, and it reproduces the reported `W` statistic.
+#'   The medians are those of the data that are found. Because `W` does not
+#'   change under monotone transformations, they are wrong if the test used a
+#'   transformed copy such as `data = transform(...)`. With `conf.int = TRUE`,
+#'   no medians are reported if the data do not reproduce the estimated location
+#'   shift.
 #'
 #' @section Circular tests:
 #'   The Rayleigh, Kuiper, Watson, and Rao spacing tests from
@@ -486,9 +491,27 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     return(NULL)
   }
 
+  # W is rank based. The estimated location shift (`conf.int = TRUE`) also
+  # depends on the scale of the data.
+  if (!is.null(model$estimate) && !.is_location_shift(model$estimate[[1]], x, y)) {
+    return(NULL)
+  }
+
   out <- vapply(columns, stats::median, numeric(1), na.rm = TRUE)
   attr(out, "formula_input") <- formula_input
   out
+}
+
+
+# is `estimate` a median of all differences `x - y`? The tolerance covers the
+# root finding of the asymptotic estimate of `wilcox.test()` (`tol.root = 1e-4`).
+.is_location_shift <- function(estimate, x, y, tolerance = 2e-4) {
+  y <- sort(y)
+  half <- length(x) * length(y) / 2
+  # number of differences above and below the estimate
+  above <- sum(findInterval(x - estimate - tolerance, y, left.open = TRUE))
+  below <- sum(length(y) - findInterval(x - estimate + tolerance, y))
+  above <= half && below <= half
 }
 
 
