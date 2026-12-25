@@ -109,3 +109,26 @@ test_that("vcov = 'IJ' for brms models", {
   expect_identical(attr(out, "vcov_type"), "IJ")
   expect_error(model_parameters(m, vcov = "HC0"), regex = "must be")
 })
+
+test_that("vcov = 'IJ' accepts a cluster variable that is not in the model", {
+  skip_if_not_installed("rstanarm")
+  d <- mtcars
+  d$wt[c(2, 7)] <- NA
+  m <- suppressWarnings(rstanarm::stan_glm(
+    mpg ~ wt,
+    data = d,
+    subset = carb < 8,
+    refresh = 0,
+    chains = 1,
+    iter = 1000,
+    seed = 1
+  ))
+  out <- model_parameters(m, vcov = "IJ", vcov_args = list(cluster = ~gear), verbose = FALSE)
+  used <- !is.na(d$wt) & d$carb < 8
+  ref <- model_parameters(m, vcov = "IJ", vcov_args = list(cluster = d$gear[used]), verbose = FALSE)
+  expect_identical(attr(out, "ij_vcov"), attr(ref, "ij_vcov"))
+  expect_error(
+    model_parameters(m, vcov = "IJ", vcov_args = list(cluster = ~nothing)),
+    "Could not evaluate"
+  )
+})

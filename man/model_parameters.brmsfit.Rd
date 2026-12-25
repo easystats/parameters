@@ -233,8 +233,10 @@ combined with \code{standardize}, Bayes factors or support intervals. See
 
 \item{vcov_args}{\code{NULL} or a list with the element \code{cluster}, a vector with
 one value per observation or a one-sided formula (such as \code{~group}) that is
-evaluated in the model data. With \code{cluster}, the IJ is computed for
-cluster-level contributions. Only used if \code{vcov = "IJ"}.}
+evaluated in the model data. A formula can use variables that are not part of
+the model only for \strong{rstanarm} models fitted with a \code{data} argument,
+otherwise pass a vector. With \code{cluster}, the IJ is computed for cluster-level
+contributions. Only used if \code{vcov = "IJ"}.}
 }
 \value{
 A data frame of indices related to the model's parameters.

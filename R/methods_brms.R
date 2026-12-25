@@ -46,8 +46,10 @@
 #' 'Robust covariance for Bayesian models'.
 #' @param vcov_args `NULL` or a list with the element `cluster`, a vector with
 #' one value per observation or a one-sided formula (such as `~group`) that is
-#' evaluated in the model data. With `cluster`, the IJ is computed for
-#' cluster-level contributions. Only used if `vcov = "IJ"`.
+#' evaluated in the model data. A formula can use variables that are not part of
+#' the model only for **rstanarm** models fitted with a `data` argument,
+#' otherwise pass a vector. With `cluster`, the IJ is computed for cluster-level
+#' contributions. Only used if `vcov = "IJ"`.
 #' @inheritParams model_parameters.default
 #' @inheritParams bayestestR::describe_posterior
 #' @inheritParams insight::get_parameters

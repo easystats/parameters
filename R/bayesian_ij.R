@@ -56,8 +56,7 @@
 
   cluster <- vcov_args$cluster
   if (inherits(cluster, "formula")) {
-    dat <- insight::get_data(model, verbose = FALSE)
-    cluster <- eval(cluster[[2]], dat, environment(cluster))
+    cluster <- .bayes_ij_cluster(model, cluster)
   }
   if (is.null(cluster) && isTRUE(verbose) && isTRUE(insight::model_info(model, verbose = FALSE)$is_mixed)) {
     insight::format_alert(
@@ -68,6 +67,29 @@
     )
   }
   list(cluster = cluster)
+}
+
+
+# Evaluate a `cluster` formula. The cluster variable is often not part of the
+# model. In this case, the data of the model call is used (stored in
+# `stanreg` objects), restricted to the rows of the model frame.
+.bayes_ij_cluster <- function(model, cluster) {
+  dat <- insight::get_data(model, verbose = FALSE)
+  if (!all(all.vars(cluster) %in% colnames(dat)) && is.data.frame(model$data)) {
+    rows <- match(rownames(stats::model.frame(model)), rownames(model$data))
+    if (!anyNA(rows)) {
+      dat <- model$data[rows, , drop = FALSE]
+    }
+  }
+  tryCatch(
+    eval(cluster[[2]], dat, environment(cluster)),
+    error = function(e) {
+      insight::format_error(paste0(
+        "Could not evaluate the `cluster` formula (", conditionMessage(e), "). ",
+        "Pass a vector with one value per observation in `vcov_args$cluster` instead."
+      ))
+    }
+  )
 }
 
 
