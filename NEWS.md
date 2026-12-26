@@ -71,6 +71,12 @@
 
 ## Bug fixes
 
+* `model_parameters()` for `htest` objects no longer returns duplicated `CI_low`
+  and `CI_high` columns for some effect sizes, such as `es_type = "cohens_w"`,
+  `"tschuprows_t"`, `"fei"`, `"oddsratio"` or `"f"`. The interval of the effect
+  size now has its own columns, for example `Cohens_w_CI_low` and
+  `Cohens_w_CI_high`.
+
 * `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
   explicitly. `model_parameters()` now uses robust standard errors, confidence
   intervals, and p-values for these models, where it previously ignored `vcov`

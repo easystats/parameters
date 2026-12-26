@@ -914,7 +914,10 @@ model_parameters.svytable <- function(model, verbose = TRUE, ...) {
     kendalls_w = "W_",
     omega = "Omega2_",
     eta = "Eta2_",
-    epsilon = "Epsilon2_"
+    epsilon = "Epsilon2_",
+    # all other effect sizes use the name of their column, because the names
+    # `CI_low` and `CI_high` are reserved for the interval of the test
+    paste0(sub("_adjusted$", "", effectsize::get_effectsize_name(colnames(es))[1]), "_")
   )
 
   # Rename CI columns from the effectsize package to include the prefix
