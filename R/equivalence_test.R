@@ -436,6 +436,20 @@ equivalence_test.estimate_means <- function(
     out$p <- .add_p_to_equitest(x, ci, range, vcov = vcov, vcov_args = vcov_args, ...)
   }
 
+  # columns that identify a row (set by bayestestR/modelbased) are kept, so
+  # rows can still be identified when there is more than one focal term
+  idvars <- attr(params, "idvars", exact = TRUE)
+  if (is.null(idvars)) {
+    idvars <- attr(x, "idvars", exact = TRUE)
+  }
+  idvars <- intersect(idvars, colnames(x))
+  if (length(idvars)) {
+    out <- cbind(
+      as.data.frame(x)[idvars],
+      out[setdiff(colnames(out), c(idvars, "Parameter"))]
+    )
+    attr(out, "idvars") <- idvars
+  }
   attr(out, "rope") <- range
   attr(out, "object_name") <- insight::safe_deparse_symbol(substitute(x))
   attr(out, "rule") <- rule
