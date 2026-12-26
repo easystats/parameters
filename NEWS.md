@@ -2,6 +2,15 @@
 
 ## Changes
 
+* `model_parameters()` for `lme` models (package *nlme*) returns the
+  correlation of random effects with full precision. Before, it was rounded to
+  three digits.
+
+* `model_parameters(group_level = TRUE)` works for `lme` models and returns
+  the estimates of the group-level effects. Before, it failed with an error.
+  Standard errors and confidence intervals are `NA`, because *nlme* returns no
+  conditional variances.
+
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
