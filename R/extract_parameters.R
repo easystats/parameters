@@ -48,6 +48,10 @@
 
   # ==== for refit, we completely refit the model, than extract parameters, ci etc. as usual
 
+  if (identical(standardize, "exact") && .exact_needs_refit(model, verbose)) {
+    standardize <- "refit"
+  }
+
   if (isTRUE(standardize == "refit")) {
     fun_args <- c(list(model, verbose = FALSE), dots)
     # argument name conflict with deprecated `robust`
@@ -303,6 +307,8 @@
     class(temp_pars) <- c("parameters_model", class(temp_pars))
     attr(temp_pars, "ci") <- ci
     attr(temp_pars, "object_name") <- model # pass the model as is (this is a cheat - teehee!)
+    attr(temp_pars, "std_vcov") <- vcov
+    attr(temp_pars, "std_vcov_args") <- vcov_args
 
     std_parms <- standardize_parameters(temp_pars, method = standardize)
     parameters$Std_Coefficient <- std_parms$Std_Coefficient
@@ -313,7 +319,11 @@
       parameters$CI_high <- std_parms$CI_high
     }
 
-    parameters <- .NA_inferential_cols(parameters)
+    if (identical(attr(std_parms, "std_method"), "exact")) {
+      parameters <- .std_exact_inference(parameters, p_adjust, model, verbose)
+    } else {
+      parameters <- .NA_inferential_cols(parameters)
+    }
 
     coef_col <- "Std_Coefficient"
   }
@@ -683,6 +693,8 @@
     class(temp_pars) <- c("parameters_model", class(temp_pars))
     attr(temp_pars, "ci") <- ci
     attr(temp_pars, "object_name") <- model # pass the model as is (this is a cheat - teehee!)
+    attr(temp_pars, "std_vcov") <- vcov
+    attr(temp_pars, "std_vcov_args") <- vcov_args
 
     std_parms <- standardize_parameters(temp_pars, method = standardize)
     parameters$Std_Coefficient <- std_parms$Std_Coefficient
@@ -693,7 +705,11 @@
       parameters$CI_high <- std_parms$CI_high
     }
 
-    parameters <- .NA_inferential_cols(parameters)
+    if (identical(attr(std_parms, "std_method"), "exact")) {
+      parameters <- .std_exact_inference(parameters, p_adjust, model, verbose)
+    } else {
+      parameters <- .NA_inferential_cols(parameters)
+    }
 
     coef_col <- "Std_Coefficient"
   }
@@ -1104,6 +1120,28 @@
 
 
 # tools -------------------------
+
+# Method "exact" standardizes all coefficients, including the intercept, and
+# their SEs. The test statistics and p-values must refer to these values.
+.std_exact_inference <- function(parameters, p_adjust, model, verbose = TRUE) {
+  statistic <- intersect(c("t", "z", "Statistic"), colnames(parameters))
+  if (length(statistic)) {
+    parameters[[statistic[1]]] <- parameters$Std_Coefficient / parameters$SE
+    df_error <- parameters$df_error
+    if (is.null(df_error)) {
+      df_error <- rep(Inf, nrow(parameters))
+    }
+    df_error[is.na(df_error)] <- Inf
+    if ("p" %in% colnames(parameters)) {
+      parameters$p <- 2 * stats::pt(-abs(parameters[[statistic[1]]]), df = df_error)
+      if (!is.null(p_adjust)) {
+        parameters <- .p_adjust(parameters, p_adjust, model, verbose)
+      }
+    }
+  }
+  parameters
+}
+
 
 .check_rank_deficiency <- function(model, p, verbose = TRUE) {
   # for cox-panel models, we have non-linear parameters with NA coefficient,

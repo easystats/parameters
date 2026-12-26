@@ -831,3 +831,102 @@ test_that("model stored as object_name attribute is returned directly", {
   x <- structure(list(), object_name = m)
   expect_identical(parameters:::.get_object(x), m)
 })
+
+test_that("standardize_parameters, method exact reproduces refit", {
+  m <- lm(mpg ~ hp * wt + factor(cyl) * disp + am, data = mtcars)
+  refit <- standardize_parameters(m, method = "refit")
+  exact <- standardize_parameters(m, method = "exact")
+  expect_equal(exact$Std_Coefficient, refit$Std_Coefficient, tolerance = 1e-6)
+  expect_equal(exact$CI_low, refit$CI_low, tolerance = 1e-6)
+  expect_equal(exact$CI_high, refit$CI_high, tolerance = 1e-6)
+  expect_equal(attr(exact, "standard_error"), attr(refit, "standard_error"), tolerance = 1e-6)
+  # smart differs for interactions
+  smart <- standardize_parameters(m, method = "smart")
+  expect_false(isTRUE(all.equal(smart$Std_Coefficient, refit$Std_Coefficient)))
+
+  # options and model_parameters()
+  m <- lm(mpg ~ hp * wt + am, data = mtcars)
+  for (args in list(list(two_sd = TRUE), list(robust = TRUE), list(include_response = FALSE))) {
+    refit <- do.call(standardize_parameters, c(list(m, method = "refit"), args))
+    exact <- do.call(standardize_parameters, c(list(m, method = "exact"), args))
+    expect_equal(exact$Std_Coefficient, refit$Std_Coefficient, tolerance = 1e-6)
+  }
+  mp <- model_parameters(m, standardize = "exact")
+  expect_equal(
+    mp$Std_Coefficient,
+    standardize_parameters(m, method = "refit")$Std_Coefficient,
+    tolerance = 1e-6
+  )
+
+  # glm and mixed models
+  m <- glm(am ~ hp * wt, data = mtcars, family = binomial())
+  expect_equal(
+    standardize_parameters(m, method = "exact")$Std_Coefficient,
+    standardize_parameters(m, method = "refit")$Std_Coefficient,
+    tolerance = 1e-6
+  )
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(mpg ~ hp * wt + (1 | cyl), data = mtcars)
+  expect_equal(
+    standardize_parameters(m, method = "exact", ci_method = "wald")$Std_Coefficient,
+    standardize_parameters(m, method = "refit", ci_method = "wald")$Std_Coefficient,
+    tolerance = 1e-4
+  )
+})
+
+test_that("standardize_parameters, method exact falls back to smart", {
+  m <- lm(mpg ~ log(hp) + wt, data = mtcars)
+  expect_message(
+    out <- standardize_parameters(m, method = "exact"),
+    regexp = "exact"
+  )
+  expect_identical(attr(out, "std_method"), "basic")
+})
+
+test_that("standardize_parameters, method exact refits without intercept or with offset", {
+  d <- mtcars
+  d$f <- factor(d$cyl)
+  d$y <- as.numeric(scale(d$mpg))
+  d$z <- as.numeric(scale(d$wt))
+
+  m <- lm(mpg ~ 0 + f + wt, data = d)
+  expect_message(
+    out <- standardize_parameters(m, method = "exact"),
+    "without an intercept"
+  )
+  expect_equal(out$Std_Coefficient, unname(coef(lm(y ~ 0 + f + z, data = d))), tolerance = 1e-6)
+  expect_silent(standardize_parameters(m, method = "exact", verbose = FALSE))
+  mp <- suppressMessages(model_parameters(m, standardize = "exact"))
+  expect_equal(mp$Coefficient, unname(coef(lm(y ~ 0 + f + z, data = d))), tolerance = 1e-6)
+
+  for (m in list(
+    lm(mpg ~ wt + offset(qsec / 5), data = d),
+    lm(mpg ~ wt, data = d, offset = qsec)
+  )) {
+    exact <- suppressMessages(standardize_parameters(m, method = "exact"))
+    refit <- suppressWarnings(standardize_parameters(m, method = "refit"))
+    expect_equal(exact$Std_Coefficient, refit$Std_Coefficient, tolerance = 1e-6)
+    expect_identical(attr(exact, "std_method"), "refit")
+  }
+})
+
+test_that("model_parameters, method exact computes statistic and p", {
+  m <- lm(mpg ~ wt * am, data = mtcars)
+  d <- as.data.frame(scale(mtcars[c("mpg", "wt", "am")]))
+  ref <- coef(summary(lm(mpg ~ wt * am, data = d)))
+  # `am` is numeric and therefore standardized
+  out <- model_parameters(m, standardize = "exact")
+  expect_equal(out$t, unname(ref[, "t value"]), tolerance = 1e-6)
+  expect_equal(out$p, unname(ref[, "Pr(>|t|)"]), tolerance = 1e-6)
+  expect_equal(out$SE, unname(ref[, "Std. Error"]), tolerance = 1e-6)
+
+  out <- model_parameters(m, standardize = "exact", p_adjust = "bonferroni")
+  expect_equal(out$p, unname(stats::p.adjust(ref[, "Pr(>|t|)"], "bonferroni")), tolerance = 1e-6)
+
+  skip_if_not_installed("sandwich")
+  ref <- sqrt(diag(sandwich::vcovHC(lm(mpg ~ wt * am, data = d), type = "HC3")))
+  out <- model_parameters(m, standardize = "exact", vcov = "HC3")
+  expect_equal(out$SE, unname(ref), tolerance = 1e-6)
+  out <- standardize_parameters(m, method = "exact", vcov = "HC3")
+  expect_equal(unname(attr(out, "standard_error")), unname(ref), tolerance = 1e-6)
+})
