@@ -158,7 +158,17 @@ functions, for the full range of options they provide.}
 For tests called with two vectors, \code{Median_Parameter1} and
 \code{Median_Parameter2} report the group medians when the original vectors
 are still available by name and reproduce the reported \code{W} statistic.
-This includes qualified columns such as \code{data$score}.
+This includes qualified columns such as \code{data$score}. For tests called
+with a formula, \code{Median_Group1} and \code{Median_Group2} report the medians
+of the first and second level of the grouping variable. With
+\verb{data = }, the data frame is not stored in the test object. The medians
+are reported if exactly one data frame in the calling environments
+contains both variables, and it reproduces the reported \code{W} statistic.
+The medians are those of the data that are found. Because \code{W} does not
+change under monotone transformations, they are wrong if the test used a
+transformed copy such as \code{data = transform(...)}. With \code{conf.int = TRUE},
+no medians are reported if the data do not reproduce the estimated location
+shift.
 }
 
 \section{Circular tests}{
