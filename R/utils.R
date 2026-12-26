@@ -115,19 +115,22 @@
   if (!is.null(obj_name) && !is.character(obj_name)) {
     return(obj_name)
   }
-  model <- NULL
+  # note: don't name the accumulator after a plausible model-variable name (e.g.
+  # `model`). `.dynGet()` below walks the call stack starting from this frame, so
+  # a local binding that matches `obj_name` would shadow the object we search for.
+  .the_object <- NULL
   if (!is.null(obj_name)) {
-    model <- .safe(get(obj_name, envir = parent.frame()))
+    .the_object <- .safe(get(obj_name, envir = parent.frame()))
     # prevent self reference
-    if (is.null(model) || inherits(model, "parameters_model")) {
-      model <- .safe(get(obj_name, envir = globalenv()))
+    if (is.null(.the_object) || inherits(.the_object, "parameters_model")) {
+      .the_object <- .safe(get(obj_name, envir = globalenv()))
     }
     # prevent self reference
-    if (is.null(model) || inherits(model, "parameters_model")) {
-      model <- .safe(.dynGet(obj_name))
+    if (is.null(.the_object) || inherits(.the_object, "parameters_model")) {
+      .the_object <- .safe(.dynGet(obj_name))
     }
   }
-  model
+  .the_object
 }
 
 
