@@ -173,6 +173,8 @@ The functions \code{principal_components()} and \code{factor_analysis()} can be 
 perform a principal component analysis (PCA) or a factor analysis (FA). They
 return the loadings as a data frame, and various methods and functions are
 available to access / display other information (see the 'Details' section).
+Objects from other packages, e.g. \strong{psych}, \strong{FactoMineR} or sparse contrastive
+PCA from \strong{scPCA}, are supported by \code{\link[=model_parameters.principal]{model_parameters()}}.
 }
 \details{
 \subsection{Methods and Utilities}{

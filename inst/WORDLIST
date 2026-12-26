@@ -171,6 +171,7 @@ Statist
 SBC
 SDs
 SEM
+scPCA
 SEs
 SGPV
 Sadana
@@ -245,6 +246,7 @@ cmprsk
 codecov
 countreg
 clm
+contrastive
 coxme
 cplm
 datanovia

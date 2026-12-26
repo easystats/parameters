@@ -1,7 +1,7 @@
 #' Parameters from PCA, FA, CFA, SEM
 #'
-#' Format structural models from the **psych**, **FactoMineR** or **glmpca**
-#' packages. There
+#' Format structural models from the **psych**, **FactoMineR**, **glmpca** or
+#' **scPCA** packages. There
 #' is a `summary()` method for the returned output from `model_parameters()`, to
 #' show further information. See 'Examples'.
 #'
