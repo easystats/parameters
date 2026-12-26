@@ -65,7 +65,8 @@ p_value_kenward <- function(model, dof = NULL) {
     "scale",
     "smooth_terms",
     "full",
-    "marginal"
+    "marginal",
+    "delta"
   ),
   effects = c("fixed", "random", "all"),
   verbose = TRUE,
