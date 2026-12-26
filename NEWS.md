@@ -52,6 +52,11 @@
   response level. This requires the corresponding change in **insight**
   (#1277).
 
+* `format_parameters()` and the table output of `model_parameters()` use factor
+  levels in coefficient labels for treatment contrasts with index-based column
+  names, such as `contr.treatment(3, 1)`. For example, the label is
+  `drug [placebo]` (strengejacke/sjPlot#711).
+
 * `model_parameters()` for *lme4* `glmer()` models with `ci_random = TRUE` now
   reports a message when the family is neither binomial nor Poisson, since
   these families are not supported by *merDeriv* (#890).
