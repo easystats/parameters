@@ -1,3 +1,8 @@
+# parameters (devel)
+
+* GLM results with profile confidence intervals now use the appropriate t or z
+  distribution for p-values (#1384).
+
 # parameters 0.32.0
 
 ## Changes
