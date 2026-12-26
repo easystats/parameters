@@ -2,6 +2,15 @@
 
 ## Changes
 
+* `model_parameters()` for *metafor* `rma.uni()` models reports the
+  heterogeneity estimates `tau2`, `tau`, `I2` and `H2` with confidence
+  intervals from `confint()` as random effects. For models with moderators,
+  they describe the residual heterogeneity (easystats/insight#726).
+
+* `model_parameters()` for *metafor* `rma()` models with a continuous moderator
+  no longer fails with an error about differing numbers of rows. Fitted
+  moderator coefficients are retained when `include_studies = FALSE`.
+
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
