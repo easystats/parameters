@@ -20,6 +20,8 @@ All package vignettes are available at
   Analyses](https://easystats.github.io/parameters/articles/model_parameters_mice.html)
 - [Analysing Longitudinal or Panel
   Data](https://easystats.github.io/parameters/articles/demean.html)
+- [Moving from broom.mixed to
+  parameters](https://easystats.github.io/parameters/articles/broom_mixed.html)
 
 ## Formatting, Printing and Plotting
 

@@ -11,6 +11,11 @@ CRAN release: 2026-12-18
   for `mediate` objects adds a note whenever the proportion mediated or
   its interval is outside 0% to 100% (easystats/bayestestR#690).
 
+- New article “Moving from broom.mixed to parameters” maps common
+  *broom.mixed* calls to *parameters* and lists features that
+  *parameters* lacks
+  ([\#1095](https://github.com/easystats/parameters/issues/1095)).
+
 - The package license changed from GPL-3 to MIT
   ([\#368](https://github.com/easystats/parameters/issues/368)).
 

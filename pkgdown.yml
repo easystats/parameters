@@ -2,6 +2,7 @@ pandoc: '3.15'
 pkgdown: 2.2.1.9000
 pkgdown_sha: f69b62a7e74b58b42170284b6f3f56c674e7a3f8
 articles:
+  broom_mixed: broom_mixed.html
   clustering: clustering.html
   demean: demean.html
   efa_cfa: efa_cfa.html
@@ -14,7 +15,7 @@ articles:
   parameters_reduction: parameters_reduction.html
   parameters_selection: parameters_selection.html
   standardize_parameters_effsize: standardize_parameters_effsize.html
-last_built: 2026-12-26T13:20Z
+last_built: 2026-12-26T13:31Z
 urls:
   reference: https://easystats.github.io/parameters/reference
   article: https://easystats.github.io/parameters/articles

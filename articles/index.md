@@ -17,6 +17,8 @@
   Analyses](https://easystats.github.io/parameters/articles/model_parameters_mice.md):
 - [Analysing Longitudinal or Panel
   Data](https://easystats.github.io/parameters/articles/demean.md):
+- [Moving from broom.mixed to
+  parameters](https://easystats.github.io/parameters/articles/broom_mixed.md):
 
 ### Formatting and Printing
 
