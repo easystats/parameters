@@ -50,6 +50,19 @@
 #' cluster bootstrap has few independent units to resample, and its standard
 #' errors can be too small.
 #'
+#' Models from **survey** (`svyglm()` and `svyolr()`) are not bootstrapped by
+#' resampling cases, because this ignores the survey design. Instead, the design
+#' is converted to a bootstrap replicate-weights design with
+#' `survey::as.svrepdesign(type = "bootstrap", replicates = iterations)` (the
+#' bootstrap of Canty and Davison, 1999, see the **survey** documentation), and
+#' the model is refitted once per set of replicate weights.
+#' The returned data frame contains the replicate coefficients, rescaled around
+#' their mean with the scale factors of the design, such that their covariance
+#' equals the replicate variance of `survey::vcov()`. If the design already has
+#' bootstrap replicate weights, these are used and `iterations` is ignored.
+#' Other replicate-weights designs (e.g. jackknife or BRR) are not supported.
+#' Arguments like `type` or `parallel` do not apply.
+#'
 #' @section Using with **emmeans**:
 #' The output can be passed directly to the various functions from the
 #' **emmeans** package, to obtain bootstrapped estimates, contrasts, simple
