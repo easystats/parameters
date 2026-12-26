@@ -47,6 +47,20 @@
   class needs so that `model_parameters()` works through its default method, and
   the generics for special cases (easystats/easystats#73).
 
+* `model_parameters()` has exported methods for the classes `aareg`, `Arima`,
+  `clm`, `coxph`, `crr`, `drc`, `ergm`, `felm`, `garch`, `glmRob`, `ivreg`, `lm`,
+  `lm.beta`, `lmRob`, `lmrob`, `mlogit`, `nlrq`, `nls`, `plm`, `rlm`, `rq`,
+  `Sarlm`, `speedglm`, `speedlm`, `summary.lm`, `survreg` and `tobit`. They call
+  the default method, so the output is unchanged, and the classes appear in
+  `methods(model_parameters)` (#746).
+
+## Bug fixes
+
+* `model_parameters()`, `ci()`, `standard_error()` and `p_value()` for *lme4*
+  linear mixed models showed the hint to set `ci_method = "satterthwaite"`
+  even when `ci_method` (or `method`) was set, or when `verbose = FALSE`.
+  Internal calls no longer show the hint.
+
 * `model_parameters()` returns a `Response` column for **brms** models with
   `categorical()` or `multinomial()` family, and `print()` groups the table by
   response level. This requires the corresponding change in **insight**
@@ -68,8 +82,6 @@
 
 * ANOVA and hypothesis-test tables identify one-sided effect-size confidence
   intervals using the direction and bounds of the computed intervals (#584).
-
-## Bug fixes
 
 * `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
   explicitly. `model_parameters()` now uses robust standard errors, confidence
