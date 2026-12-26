@@ -71,6 +71,11 @@
 
 ## Bug fixes
 
+* `equivalence_test()` computed the `SGPV` for `rule = "classic"` and
+  `rule = "cet"` with the 95% critical value for the 90% interval, which
+  overstated the `SGPV`. The `SGPV` now uses the level of the interval that is
+  reported and no longer depends on `rule` (#849).
+
 * `standard_error()` and `ci()` for *pgmm* models accept `vcov` and `vcov_args`
   explicitly. `model_parameters()` now uses robust standard errors, confidence
   intervals, and p-values for these models, where it previously ignored `vcov`
