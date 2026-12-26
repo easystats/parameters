@@ -12,6 +12,7 @@ dominance_analysis(
   complete = TRUE,
   quote_args = NULL,
   contrasts = model$contrasts,
+  r2_type = NULL,
   ...
 )
 }
@@ -54,6 +55,11 @@ predictors in the output when the model creates indicator codes for factor
 variables using \code{\link[insight:get_modelmatrix]{insight::get_modelmatrix()}}. By default, the \code{contrast}
 element from the model object submitted is used. If the model object does
 not have a \code{contrast} element the user can supply this named list.}
+
+\item{r2_type}{Name of the R2 value to decompose, one of
+\code{names(performance::r2(model))}. For example, \code{"R2_adjusted"} decomposes
+the adjusted R2 of a linear model. If \code{NULL} (default), the first value
+returned by \code{performance::r2()} is used.}
 
 \item{...}{Not used at current.}
 }
@@ -121,7 +127,8 @@ is_multivariate", "is_zero_inflated",
 or "is_hurdle" are not supported at current.
 
 When \code{performance::r2()} returns multiple values, only the first is used
-by default.
+by default. Use \code{r2_type} to decompose another value, such as the adjusted
+R2 of a linear model.
 }
 \examples{
 \dontshow{if (require("domir") && require("performance")) withAutoprint(\{ # examplesIf}
@@ -140,6 +147,10 @@ model_wt <- glm(vs ~ cyl + carb + mpg,
 )
 
 dominance_analysis(model_wt, quote_args = "weights")
+
+# Dominance Analysis of the adjusted R2 of a linear model
+model_lm <- lm(mpg ~ cyl + carb + am, data = mtcars)
+dominance_analysis(model_lm, r2_type = "R2_adjusted")
 \dontshow{\}) # examplesIf}
 }
 \references{

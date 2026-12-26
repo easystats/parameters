@@ -2,6 +2,10 @@
 
 ## Changes
 
+* `dominance_analysis()` gains an `r2_type` argument to decompose an R2 value
+  other than the first one returned by `performance::r2()`, such as the
+  adjusted R2 of linear models (easystats/performance#379).
+
 * The printed output of `model_parameters()` for `mediate` objects adds a note
   whenever the proportion mediated or its interval is outside 0% to 100%
   (easystats/bayestestR#690).
