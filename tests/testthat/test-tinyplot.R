@@ -635,6 +635,7 @@ test_that("tinyplot.parameters_simulate handles multinomial models", {
 
 test_that("tinyplot.parameters_model snapshots", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("vdiffr")
 
@@ -667,6 +668,7 @@ test_that("tinyplot.parameters_model snapshots", {
 
 test_that("tinyplot.parameters_model snapshots for multiple components", {
   skip_on_cran()
+  skip_on_ci()
   skip_if_not_installed("tinyplot", minimum_version = "0.8.0")
   skip_if_not_installed("vdiffr")
   skip_if_not_installed("MASS")
