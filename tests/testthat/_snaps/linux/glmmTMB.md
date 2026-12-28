@@ -1,4 +1,4 @@
-# print-model_parameters glmmTMB
+# print-model_parameters glmmTMB, fixed-conditional
 
     Code
       out[-5]
