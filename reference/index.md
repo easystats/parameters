@@ -41,6 +41,11 @@
 
   Forest plot of model parameters using `tinyplot`
 
+- [`tinyplot(`*`<parameters_simulate>`*`)`](https://easystats.github.io/parameters/reference/tinyplot.parameters_simulate.md)
+  :
+
+  Plot simulated model parameters using `tinyplot`
+
 ## Documentation of Specific Class Objects
 
 - [`model_parameters(`*`<aov>`*`)`](https://easystats.github.io/parameters/reference/model_parameters.aov.md)

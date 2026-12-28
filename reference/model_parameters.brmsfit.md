@@ -573,21 +573,21 @@ model <- suppressWarnings(stan_glm(
 model_parameters(model)
 #> Parameter                      | Median |         95% CI |     pd |  Rhat
 #> -------------------------------------------------------------------------
-#> (Intercept)                    |   4.13 | [ 3.34,  4.79] |   100% | 1.018
-#> Petal.Length                   |   0.59 | [ 0.15,  1.13] | 99.40% | 1.018
-#> Speciesversicolor              |  -1.70 | [-2.79, -0.67] | 99.90% | 1.010
-#> Speciesvirginica               |  -2.99 | [-4.18, -1.83] |   100% | 1.021
-#> Petal.Length:Speciesversicolor |   0.23 | [-0.31,  0.72] | 79.20% | 1.017
-#> Petal.Length:Speciesvirginica  |   0.38 | [-0.15,  0.86] | 91.60% | 1.025
+#> (Intercept)                    |   4.12 | [ 3.45,  4.82] |   100% | 1.016
+#> Petal.Length                   |   0.61 | [ 0.14,  1.07] | 99.70% | 1.017
+#> Speciesversicolor              |  -1.68 | [-2.68, -0.60] |   100% | 1.012
+#> Speciesvirginica               |  -3.04 | [-4.22, -1.92] |   100% | 0.999
+#> Petal.Length:Speciesversicolor |   0.21 | [-0.29,  0.71] | 79.50% | 1.018
+#> Petal.Length:Speciesvirginica  |   0.39 | [-0.09,  0.86] | 93.50% | 1.011
 #> 
 #> Parameter                      | ESS (tail) |                 Prior
 #> -------------------------------------------------------------------
-#> (Intercept)                    |        371 | Normal (5.84 +- 2.07)
-#> Petal.Length                   |        366 | Normal (0.00 +- 1.17)
-#> Speciesversicolor              |        670 | Normal (0.00 +- 4.38)
-#> Speciesvirginica               |        367 | Normal (0.00 +- 4.38)
-#> Petal.Length:Speciesversicolor |        404 | Normal (0.00 +- 1.02)
-#> Petal.Length:Speciesvirginica  |        263 | Normal (0.00 +- 0.78)
+#> (Intercept)                    |        362 | Normal (5.84 +- 2.07)
+#> Petal.Length                   |        356 | Normal (0.00 +- 1.17)
+#> Speciesversicolor              |        484 | Normal (0.00 +- 4.38)
+#> Speciesvirginica               |        420 | Normal (0.00 +- 4.38)
+#> Petal.Length:Speciesversicolor |        435 | Normal (0.00 +- 1.02)
+#> Petal.Length:Speciesvirginica  |        419 | Normal (0.00 +- 0.78)
 #> 
 #> Uncertainty intervals (equal-tailed) computed using a MCMC
 #>   distribution approximation.

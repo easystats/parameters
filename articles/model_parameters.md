@@ -327,10 +327,10 @@ also works with Bayesian models from the **rstanarm** package:
 `  `[`parameters`](https://easystats.github.io/parameters/reference/model_parameters.md)`(``)`\
 `#> Parameter   | Median |          95% CI |     pd |  Rhat | ESS (tail) |                   Prior`\
 `#> ----------------------------------------------------------------------------------------------`\
-`#> (Intercept) |  52.86 | [ 40.98, 63.96] |   100% | 1.003 |       1410 | Normal (20.09 +- 15.07)`\
-`#> wt          |  -8.09 | [-12.44, -3.72] | 99.88% | 1.002 |       1549 |  Normal (0.00 +- 15.40)`\
-`#> cyl         |  -3.58 | [ -5.47, -1.63] | 99.98% | 1.002 |       1279 |   Normal (0.00 +- 8.44)`\
-`#> wt:cyl      |   0.73 | [  0.11,  1.33] | 98.58% | 1.003 |       1464 |   Normal (0.00 +- 1.36)`
+`#> (Intercept) |  52.92 | [ 40.29, 65.46] |   100% | 1.001 |       1336 | Normal (20.09 +- 15.07)`\
+`#> wt          |  -8.11 | [-12.83, -3.21] | 99.88% | 1.001 |       1315 |  Normal (0.00 +- 15.40)`\
+`#> cyl         |  -3.61 | [ -5.58, -1.51] | 99.98% | 1.000 |       1641 |   Normal (0.00 +- 8.44)`\
+`#> wt:cyl      |   0.73 | [  0.05,  1.40] | 98.17% | 1.001 |       1226 |   Normal (0.00 +- 1.36)`
 
 Additionally, it also works for models from the **brms** package.
 
