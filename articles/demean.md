@@ -121,7 +121,7 @@ A FE model is a classical linear model, where
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_y6svfvr5iu5wtga7fptf .table .tinytable
+Model Summary {#tinytable_lq8jmdv1mb5tlvclup92 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -139,7 +139,7 @@ quarto-disable-processing="true"}
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_uqkj694fiuhzh3ujh1iw .table .tinytable
+Model Summary {#tinytable_1b59nxee9uspgro5vztb .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -157,7 +157,7 @@ quarto-disable-processing="true"}
 | time      | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4      | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_eh2bq2c4qqau1nuab68m .table .tinytable
+Model Summary {#tinytable_610gkblcuwguiz0c33ht .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -231,7 +231,7 @@ between-version of `phq4`.
 | SD (Intercept: ID) | 9.88        | 0.80 | (8.43, 11.58)  |        |         |
 | SD (Residual)      | 12.37       | 0.45 | (11.51, 13.28) |        |         |
 
-Model Summary {#tinytable_sqo7qj4orlfjig16d4nv .table .tinytable
+Model Summary {#tinytable_iyao7h8l0pfu8t07q613 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -244,7 +244,7 @@ quarto-disable-processing="true"}
 | time        | 1.09        | 0.64 | (-0.17, 2.34)  | 1.70   | 0.089   |
 | phq4 within | -3.66       | 0.41 | (-4.46, -2.86) | -8.95  | \< .001 |
 
-Model Summary {#tinytable_jio8hn7836qoyauloryj .table .tinytable
+Model Summary {#tinytable_yawsiqtgp480wdrrz1rl .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -280,7 +280,7 @@ fixed effects and including time-constant fixed effects.
 | education (mid)  | 5.01        | 2.35 | (0.40, 9.62)   | 2.14   | 0.033   |
 | education (high) | 5.52        | 2.75 | (0.11, 10.93)  | 2.00   | 0.046   |
 
-Model Summary {#tinytable_kkvf2ed3vxvvltpibmdp .table .tinytable
+Model Summary {#tinytable_sk6itnxvfcxx4wz8fpfc .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -350,7 +350,7 @@ group-level predictors…
 | education (mid)  | 4.95        | 2.35 | (0.34, 9.56)      | 2.11   | 0.035   |
 | education (high) | 5.62        | 2.76 | (0.20, 11.04)     | 2.04   | 0.042   |
 
-Model Summary {#tinytable_i39dulpb8c2akgyesgrh .table .tinytable
+Model Summary {#tinytable_qlum1fw7eo19w7a8eghj .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -476,7 +476,7 @@ of `-1.92`.
 | (Intercept) | 30.20       | 1.42 | (27.39, 33.00) | 21.34  | \< .001 |
 | x           | -1.92       | 0.18 | (-2.27, -1.56) | -10.69 | \< .001 |
 
-Model Summary {#tinytable_yrqrtmmap2vnp538ywd5 .table .tinytable
+Model Summary {#tinytable_t7etukvburx48ikmdokv .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -512,7 +512,7 @@ the variation *between* subjects into account, thus resulting in
 |-----------|-------------|------|--------------|-------|---------|
 | x within  | 1.20        | 0.07 | (1.06, 1.35) | 16.08 | \< .001 |
 
-Model Summary {#tinytable_3kbz3w7zsie1muximpr5 .table .tinytable
+Model Summary {#tinytable_cf6ncqw9c87rpzso8a7v .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -538,7 +538,7 @@ the `-1.92` estimated in the model `m1`.
 | (Intercept) | 37.83       | 0.62 | (36.59, 39.06) | 60.79  | \< .001 |
 | x between   | -2.93       | 0.08 | (-3.09, -2.78) | -36.76 | \< .001 |
 
-Model Summary {#tinytable_nusf0oy5oh44dwygfk2e .table .tinytable
+Model Summary {#tinytable_bi7tn40wdix5d1dtljed .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -571,7 +571,7 @@ accurately taken into account).
 | SD (Intercept: grp) | 0.00        |      |                |        |         |
 | SD (Residual)       | 0.92        |      |                |        |         |
 
-Model Summary {#tinytable_v2lgi5pzrdv4bi9x2jhr .table .tinytable
+Model Summary {#tinytable_rtkrpw6gw95a9lf6cvqd .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -598,7 +598,7 @@ subjects, we get larger standard errors for the within-effect.
 | Cor (Intercept\~x_within: grp) | -1.00 | 2.18 | (-1.00, ) |  |  |
 | SD (Residual) | 0.90 | 0.07 | (0.78, 1.04) |  |  |
 
-Model Summary {#tinytable_g3iba941mo77xp7zf9wn .table .tinytable
+Model Summary {#tinytable_xera69yfl3t8rw1tgyag .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -673,7 +673,7 @@ improves the estimates.
 | (Intercept) | 38.32       | 1.33 | (35.69, 40.95) | 28.87  | \< .001 |
 | x between   | -2.81       | 0.16 | (-3.13, -2.49) | -17.47 | \< .001 |
 
-Model Summary {#tinytable_4s28602c4474bwdkkyju .table .tinytable
+Model Summary {#tinytable_3x9hqdnd9ynkc1l4bbf5 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -691,7 +691,7 @@ quarto-disable-processing="true"}
 | SD (Intercept: grp) | 1.54        | 0.77 | (0.58, 4.09)   |        |         |
 | SD (Residual)       | 2.98        | 0.21 | (2.60, 3.42)   |        |         |
 
-Model Summary {#tinytable_n3uo3oefb8t9waiwoikb .table .tinytable
+Model Summary {#tinytable_m0hnkulqlzf1viasbces .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
