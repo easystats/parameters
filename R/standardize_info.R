@@ -415,7 +415,7 @@ standardize_info.default <- function(
           std_info_reference[[parent_var]] <- .compute_std_info(
             response = response[at_intercept],
             robust = robust,
-            weights = if (length(w)) w[at_intercept]
+            weights = if (length(w) > 0L) w[at_intercept]
           )
         }
         std_info <- std_info_reference[[parent_var]]
