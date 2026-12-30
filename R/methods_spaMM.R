@@ -1,5 +1,31 @@
 #' @export
-model_parameters.HLfit <- model_parameters.default
+model_parameters.HLfit <- function(model, ci = 0.95, effects = "fixed", ...) {
+  effects <- insight::validate_argument(effects, c("fixed", "random", "all"))
+  # fixed effects use the default method
+  if (effects == "fixed") {
+    return(model_parameters.default(model, ci = ci, effects = "fixed", ...))
+  }
+  params_variance <- .extract_random_variances(model, ci = ci, effects = effects)
+  if (effects == "random") {
+    params <- params_variance
+    class(params) <- c("parameters_model", "see_parameters_model", class(params))
+    attr(params, "ci") <- ci
+    attr(params, "object_name") <- insight::safe_deparse_symbol(substitute(model))
+    return(params)
+  }
+  params <- model_parameters.default(model, ci = ci, effects = "fixed", ...)
+  att <- attributes(params)
+  params$Effects <- "fixed"
+  params$Level <- NA
+  params$Group <- ""
+  params <- params[match(colnames(params_variance), colnames(params))]
+  params <- rbind(params, params_variance)
+  if (all(is.na(params$Level))) {
+    params$Level <- NULL
+  }
+  attributes(params) <- utils::modifyList(att, attributes(params))
+  params
+}
 
 
 #' @export

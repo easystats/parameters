@@ -21,10 +21,8 @@ options(knitr.kable.NA = "")
 options(digits = 2)
 knitr::opts_chunk$set(comment = "#>")
 
-if (!requireNamespace("mice", quietly = TRUE) ||
-  !requireNamespace("GLMMadaptive", quietly = TRUE) ||
-  !requireNamespace("glmmTMB", quietly = TRUE) ||
-  !requireNamespace("lme4", quietly = TRUE)) {
+pkgs <- c("GLMMadaptive", "glmmTMB", "lme4", "mice")
+if (!all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   knitr::opts_chunk$set(eval = FALSE)
 }
 

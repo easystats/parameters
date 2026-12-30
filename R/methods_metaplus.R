@@ -1,21 +1,21 @@
 # metaplus
 
-
 ###### .metaplus -------------------
 
-
 #' @export
-model_parameters.metaplus <- function(model,
-                                      ci = 0.95,
-                                      bootstrap = FALSE,
-                                      iterations = 1000,
-                                      standardize = NULL,
-                                      exponentiate = FALSE,
-                                      include_studies = TRUE,
-                                      keep = NULL,
-                                      drop = NULL,
-                                      verbose = TRUE,
-                                      ...) {
+model_parameters.metaplus <- function(
+  model,
+  ci = 0.95,
+  bootstrap = FALSE,
+  iterations = 1000,
+  standardize = NULL,
+  exponentiate = FALSE,
+  include_studies = TRUE,
+  keep = NULL,
+  drop = NULL,
+  verbose = TRUE,
+  ...
+) {
   if (!missing(ci)) {
     if (isTRUE(verbose)) {
       insight::format_alert(
@@ -144,15 +144,16 @@ ci.metaplus <- function(x, ...) {
 
 ###### .meta_random -------------------
 
-
 #' @export
-model_parameters.meta_random <- function(model,
-                                         ci = 0.95,
-                                         ci_method = "eti",
-                                         exponentiate = FALSE,
-                                         include_studies = TRUE,
-                                         verbose = TRUE,
-                                         ...) {
+model_parameters.meta_random <- function(
+  model,
+  ci = 0.95,
+  ci_method = "eti",
+  exponentiate = FALSE,
+  include_studies = TRUE,
+  verbose = TRUE,
+  ...
+) {
   # process arguments
   params <- as.data.frame(model$estimates)
   ci_method <- match.arg(ci_method, choices = c("hdi", "eti", "quantile"))
@@ -298,15 +299,16 @@ ci.meta_fixed <- ci.meta_random
 
 ###### .meta_bma -------------------
 
-
 #' @export
-model_parameters.meta_bma <- function(model,
-                                      ci = 0.95,
-                                      ci_method = "eti",
-                                      exponentiate = FALSE,
-                                      include_studies = TRUE,
-                                      verbose = TRUE,
-                                      ...) {
+model_parameters.meta_bma <- function(
+  model,
+  ci = 0.95,
+  ci_method = "eti",
+  exponentiate = FALSE,
+  include_studies = TRUE,
+  verbose = TRUE,
+  ...
+) {
   # process arguments
   params <- as.data.frame(model$estimates)
   ci_method <- insight::validate_argument(ci_method, c("hdi", "eti", "quantile"))
@@ -396,7 +398,6 @@ ci.meta_bma <- ci.meta_random
 
 # helper ------
 
-
 .meta_bma_extract_ci <- function(params) {
   hpd_col <- colnames(params)[grepl("hpd(\\d+)_lower", colnames(params))]
   as.numeric(gsub("hpd(\\d+)_lower", "\\1", hpd_col)) / 100
@@ -404,7 +405,8 @@ ci.meta_bma <- ci.meta_random
 
 
 .metabma_ci_columns <- function(ci_method, ci) {
-  switch(toupper(ci_method),
+  switch(
+    toupper(ci_method),
     HDI = sprintf(c("hpd%i_lower", "hpd%i_upper"), 100 * ci),
     c(sprintf("%g%%", (100 * (1 - ci)) / 2), sprintf("%g%%", 100 - (100 * (1 - ci)) / 2))
   )

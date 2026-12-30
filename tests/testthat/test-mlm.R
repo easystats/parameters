@@ -11,8 +11,16 @@ test_that("model_parameters,mlm", {
   expect_equal(
     colnames(mp),
     c(
-      "Parameter", "Coefficient", "SE", "CI", "CI_low", "CI_high", "t",
-      "df_error", "p", "Response"
+      "Parameter",
+      "Coefficient",
+      "SE",
+      "CI",
+      "CI_low",
+      "CI_high",
+      "t",
+      "df_error",
+      "p",
+      "Response"
     )
   )
   expect_equal(mp$Response, c("mpg", "mpg", "disp", "disp"))
@@ -31,26 +39,68 @@ test_that("model_parameters,mlm", {
   expect_equal(
     colnames(mp),
     c(
-      "Parameter", "Coefficient", "SE", "CI", "CI_low", "CI_high", "t",
-      "df_error", "p", "Response"
+      "Parameter",
+      "Coefficient",
+      "SE",
+      "CI",
+      "CI_low",
+      "CI_high",
+      "t",
+      "df_error",
+      "p",
+      "Response"
     )
   )
   expect_equal(mp$Response, c("mpg", "mpg", "mpg", "mpg", "hp", "hp", "hp", "hp"))
-  expect_equal(mp$Parameter, c("(Intercept)", "cyl", "disp", "cyl:disp", "(Intercept)", "cyl", "disp", "cyl:disp"))
+  expect_equal(
+    mp$Parameter,
+    c("(Intercept)", "cyl", "disp", "cyl:disp", "(Intercept)", "cyl", "disp", "cyl:disp")
+  )
 })
 
 test_that("model_parameters,mlm,standardize", {
   model <- lm(cbind(mpg, wt) ~ hp + factor(cyl), data = mtcars)
+  m_mpg <- lm(mpg ~ hp + factor(cyl), data = mtcars)
+  m_wt <- lm(wt ~ hp + factor(cyl), data = mtcars)
 
-  for (method in c("posthoc", "basic", "smart", "pseudo", "sdy")) {
-    expect_error(
-      model_parameters(model, standardize = method),
-      regexp = "Cannot post-hoc standardize"
+  # each response is standardized with its own SD
+  for (method in c("posthoc", "basic", "smart")) {
+    mp <- model_parameters(model, standardize = method)
+    expect_identical(mp$Response, rep(c("mpg", "wt"), each = 4))
+    ref <- list(
+      suppressMessages(model_parameters(m_mpg, standardize = method)),
+      suppressMessages(model_parameters(m_wt, standardize = method))
     )
+    expect_equal(
+      mp$Coefficient,
+      c(ref[[1]]$Coefficient, ref[[2]]$Coefficient),
+      tolerance = 1e-8
+    )
+    expect_equal(mp$CI_low, c(ref[[1]]$CI_low, ref[[2]]$CI_low), tolerance = 1e-8)
   }
   expect_error(
-    standardize_parameters(model, method = "posthoc"),
-    regexp = "Cannot post-hoc standardize"
+    standardize_parameters(model, method = "sdy"),
+    regexp = "only applicable to logistic"
+  )
+
+  # post hoc standardization equals refitting for continuous predictors
+  sp <- standardize_parameters(model, method = "posthoc")
+  expect_equal(
+    sp$Std_Coefficient[sp$Parameter == "hp"],
+    c(
+      coef(lm(scale(mpg) ~ scale(hp) + factor(cyl), data = mtcars))[["scale(hp)"]],
+      coef(lm(scale(wt) ~ scale(hp) + factor(cyl), data = mtcars))[["scale(hp)"]]
+    ),
+    tolerance = 1e-3
+  )
+
+  # without response standardization
+  sp <- standardize_parameters(model, method = "posthoc", include_response = FALSE)
+  expect_equal(
+    sp$Std_Coefficient[sp$Parameter == "hp"],
+    coef(model)["hp", ] * sd(mtcars$hp),
+    ignore_attr = TRUE,
+    tolerance = 1e-8
   )
 
   mp <- model_parameters(model, standardize = "refit")
@@ -81,7 +131,6 @@ test_that("sandwich standard errors", {
   expect_equal(se2$Parameter, sapply(lab, function(x) x[2]))
   expect_equal(se2$Response, sapply(lab, function(x) x[1]))
 
-
   p1 <- parameters(mod)
   p2 <- parameters(mod, vcov = "HC3")
   expect_true(all(p1$Coefficient == p2$Coefficient))
@@ -90,7 +139,7 @@ test_that("sandwich standard errors", {
   expect_true(all(p1$p != p2$p))
   expect_true(all(p1$CI_low != p2$CI_low))
   expect_true(all(p1$CI_high != p2$CI_high))
-  lt <- lmtest::coeftest(mod, vcov = sandwich::vcovHC)
+  lt <- suppressWarnings(lmtest::coeftest(mod, vcov = sandwich::vcovHC))
   ci <- stats::confint(lt)
   expect_equal(p2$Coefficient, lt[, "Estimate"], ignore_attr = TRUE)
   expect_equal(p2$SE, lt[, "Std. Error"], ignore_attr = TRUE)

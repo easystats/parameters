@@ -17,6 +17,7 @@ reference:
       - standardize_parameters
       - standardize_info
       - tinyplot.parameters_model
+      - tinyplot.parameters_simulate
 
   - title: "Documentation of Specific Class Objects"
     contents:
@@ -131,6 +132,7 @@ articles:
       - model_parameters_robust
       - model_parameters_mice
       - demean
+      - broom_mixed
       - model_parameters_nested
 
   - title: Formatting and Printing

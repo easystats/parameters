@@ -2,7 +2,6 @@ skip_if_not_installed("lmerTest")
 skip_if_not_installed("pbkrtest")
 skip_if_not_installed("lme4")
 skip_if_not_installed("glmmTMB", minimum_version = "1.1.13")
-skip_if_not_installed("insight", minimum_version = "1.4.3")
 
 mtcars$cyl <- as.factor(mtcars$cyl)
 model <- suppressMessages(lme4::lmer(
@@ -190,5 +189,5 @@ test_that("model_parameters, Kenward-Roger compare", {
 model <- lm(mpg ~ as.factor(gear) * hp + as.factor(am) + wt, data = mtcars)
 test_that("model_parameters, ci_method-lm", {
   expect_s3_class(model_parameters(model), "parameters_model")
-  expect_message(model_parameters(model, ci_method = "kenward"))
+  expect_message(model_parameters(model, ci_method = "kenward"), regexp = "betwithin")
 })

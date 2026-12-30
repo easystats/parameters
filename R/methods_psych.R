@@ -1,6 +1,7 @@
 #' Parameters from PCA, FA, CFA, SEM
 #'
-#' Format structural models from the **psych** or **FactoMineR** packages. There
+#' Format structural models from the **psych**, **FactoMineR** or **glmpca**
+#' packages. There
 #' is a `summary()` method for the returned output from `model_parameters()`, to
 #' show further information. See 'Examples'.
 #'
@@ -47,6 +48,18 @@
 #'    whether there is enough data for each factor give reliable results for the
 #'    PCA. The value should be > 0.6, and desirable values are > 0.8
 #'    (\cite{Tabachnick and Fidell, 2013}).
+#'
+#' @section GLM-PCA:
+#' For models from [`glmpca::glmpca()`], the loadings and factors are identified
+#' only up to an invertible linear transformation. `model_parameters()` therefore
+#' orthogonalizes the solution with a singular value decomposition of the latent
+#' term `U V'` (loadings times factors) on the link scale. The returned loadings
+#' are the left singular vectors scaled by the component standard deviations, as
+#' for a PCA. The `"scores"` attribute holds the observation scores. The
+#' variance of a component is the mean square of its contribution to the latent
+#' term across observations. Covariates (`X`, `Z`) and offsets are not part of
+#' the latent term. The variance therefore does not refer to the variance of
+#' the original counts. The signs of the components are arbitrary.
 #'
 #' @examplesIf all(insight::check_if_installed(c("psych", "lavaan"), quietly = TRUE))
 #' library(parameters)
