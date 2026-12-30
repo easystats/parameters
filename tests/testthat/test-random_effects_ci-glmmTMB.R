@@ -341,9 +341,11 @@ test_that("random effects CIs, categorical slope-2", {
 
 
 test_that("random effects CIs, double slope", {
+  # the standard deviation of `Months` is about zero. The limits of this
+  # standard deviation and of its correlations depend on the glmmTMB version.
   expect_equal(
-    mp5$CI_low,
-    c(238.40606, 7.52296, 15.0171, 3.80547, NaN, -0.48781, NaN, NaN, 22.80045),
+    mp5$CI_low[c(1:4, 6, 9)],
+    c(238.40606, 7.52296, 15.0171, 3.80547, -0.48781, 22.80045),
     tolerance = 1e-2,
     ignore_attr = TRUE
   )
