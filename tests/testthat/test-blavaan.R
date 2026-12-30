@@ -168,7 +168,11 @@ test_that("model_parameters, blavaan, std.nox warning", {
   expect_length(w, 1)
   expect_match(gsub("\\s+", " ", w), "fit with `fixed.x = FALSE`", fixed = TRUE)
 
-  expect_no_condition(model_parameters(m_single, standardize = "std.nox", verbose = FALSE))
+  expect_no_condition(model_parameters(
+    m_single,
+    standardize = "std.nox",
+    verbose = FALSE
+  ))
 })
 
 
@@ -290,7 +294,11 @@ test_that("model_parameters, blavaan, standardized, print footer", {
   out <- model_parameters(m_single, standardize = "latent")
   expect_true(.has_footer(out, " (type: std.lv)."))
   expect_false(.has_footer(model_parameters(m_single)))
-  expect_false(.has_footer(model_parameters(m_single, standardize = TRUE, verbose = FALSE)))
+  expect_false(.has_footer(model_parameters(
+    m_single,
+    standardize = TRUE,
+    verbose = FALSE
+  )))
 })
 
 
