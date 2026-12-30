@@ -354,7 +354,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     )
   })
 
-  test_that("model_parameters.mixed-ran_pars", {
+  test_that("model_parameters.mixed-ran_pars-2", {
     params <- model_parameters(m1, effects = "random")
     expect_identical(c(nrow(params), ncol(params)), c(2L, 9L))
     expect_named(
@@ -429,7 +429,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     )
   })
 
-  test_that("model_parameters.mixed-all", {
+  test_that("model_parameters.mixed-all-1", {
     params <- model_parameters(m1, effects = "all", group_level = TRUE)
     expect_identical(c(nrow(params), ncol(params)), c(14L, 13L))
     expect_named(
@@ -512,7 +512,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
 
   data(mtcars)
   mdisp <- glmmTMB::glmmTMB(hp ~ 0 + wt / mpg, mtcars)
-  test_that("model_parameters, dispersion", {
+  test_that("model_parameters, dispersion-1", {
     mp <- model_parameters(mdisp)
     expect_equal(mp$Coefficient, c(59.50992, -0.80396, 48.97731), tolerance = 1e-2)
     expect_identical(mp$Parameter, c("wt", "wt:mpg", "(Intercept)"))
@@ -520,7 +520,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
   })
 
   mdisp <- glmmTMB::glmmTMB(hp ~ 0 + wt / mpg + (1 | gear), mtcars)
-  test_that("model_parameters, dispersion", {
+  test_that("model_parameters, dispersion-2", {
     mp <- model_parameters(mdisp)
     expect_equal(
       mp$Coefficient,
@@ -573,7 +573,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     family = poisson()
   ))
 
-  test_that("model_parameters.mixed-ran_pars", {
+  test_that("model_parameters.mixed-ran_pars-1", {
     expect_message(
       {
         params <- model_parameters(m4, effects = "random")
@@ -675,7 +675,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
 
   # proper printing ---------------------
 
-  test_that("print-model_parameters glmmTMB", {
+  test_that("print-model_parameters glmmTMB, fixed-conditional", {
     skip_on_os(c("mac", "solaris"))
     skip_if_not(getRversion() >= "4.3.3")
 
@@ -721,10 +721,15 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
       switch(
         snapshot_variant(),
         windows = c(1.1599, 0.5946, NaN),
-        c(1.12106, 0.63094, NaN)
+        c(1.23142, 0.57536, NaN)
       ),
       tolerance = 1e-3
     )
+  })
+
+  test_that("print-model_parameters glmmTMB, fixed-zero_inflated", {
+    skip_on_os(c("mac", "solaris"))
+    skip_if_not(getRversion() >= "4.3.3")
 
     mp <- suppressWarnings(model_parameters(
       m4,
@@ -755,10 +760,15 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
       switch(
         snapshot_variant(),
         windows = c(-4.4415, -5.3849, -4.8295),
-        c(-4.41256, -5.38401, NaN)
+        c(-4.41451, -5.38419, -4.82926)
       ),
       tolerance = 1e-3
     )
+  })
+
+  test_that("print-model_parameters glmmTMB, random-zero_inflated", {
+    skip_on_os(c("mac", "solaris"))
+    skip_if_not(getRversion() >= "4.3.3")
 
     mp <- model_parameters(
       m4,
@@ -794,10 +804,15 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
       switch(
         snapshot_variant(),
         windows = c(3.8307, 10.9496, NaN),
-        c(4.23757, 11.33107, 0.9776)
+        c(3.57918, 10.91381, NaN)
       ),
       tolerance = 1e-3
     )
+  })
+
+  test_that("print-model_parameters glmmTMB, all-conditional", {
+    skip_on_os(c("mac", "solaris"))
+    skip_if_not(getRversion() >= "4.3.3")
 
     mp <- suppressWarnings(model_parameters(
       m4,
@@ -844,9 +859,9 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
           "",
           "Parameter   | Log-Mean |   SE ",
           "------------------------------",
-          "(Intercept) |     1.67 | 0.63 ",
+          "(Intercept) |     1.67 | 0.58 ",
           "child       |    -1.04 | 0.09 ",
-          "camper [1]  |     0.27 | 0.09 ",
+          "camper [1]  |     0.27 | 0.10 ",
           "",
           "# Random Effects",
           "",
@@ -868,10 +883,15 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
       switch(
         snapshot_variant(),
         windows = c(0.38839, -1.21878, 0.08262, 1.1599, 0.59457, NaN),
-        c(0.43958, -1.21879, 0.09893, 1.12106, 0.63094, NaN)
+        c(0.5277, -1.21885, 0.08208, 1.23142, 0.57536, NaN)
       ),
       tolerance = 1e-3
     )
+  })
+
+  test_that("print-model_parameters glmmTMB, all-zero_inflated", {
+    skip_on_os(c("mac", "solaris"))
+    skip_if_not(getRversion() >= "4.3.3")
 
     mp <- suppressWarnings(model_parameters(
       m4,
@@ -916,11 +936,11 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
         c(
           "# Fixed Effects (Zero-Inflatio",
           "",
-          "Parameter   | Log-Mean |   SE ",
+          "Parameter   | Log-Mean |      ",
           "------------------------------",
-          "(Intercept) |    -4.04 | 0.19 ",
-          "child       |    -1.37 | 2.05 ",
-          "camper [1]  |    -4.83 |      ",
+          "(Intercept) |    -4.04 |     0",
+          "child       |    -1.37 |     2",
+          "camper [1]  |    -4.83 | 1.01e",
           "",
           "# Random Effects (Zero-Inflati",
           "",
@@ -942,10 +962,15 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
       switch(
         snapshot_variant(),
         windows = c(-4.4415, -5.3849, -4.8295, 3.8307, 10.9496, NaN),
-        c(-4.41256, -5.38401, NaN, 4.23757, 11.33107, 0.9776)
+        c(-4.41451, -5.38419, -4.82926, 3.57918, 10.91381, NaN)
       ),
       tolerance = 1e-3
     )
+  })
+
+  test_that("print-model_parameters glmmTMB, all-all", {
+    skip_on_os(c("mac", "solaris"))
+    skip_if_not(getRversion() >= "4.3.3")
 
     mp <- suppressWarnings(model_parameters(
       m4,
@@ -1014,17 +1039,17 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
           "",
           "Parameter   | Log-Mean |   SE ",
           "------------------------------",
-          "(Intercept) |     1.67 | 0.63 ",
+          "(Intercept) |     1.67 | 0.58 ",
           "child       |    -1.04 | 0.09 ",
-          "camper [1]  |     0.27 | 0.09 ",
+          "camper [1]  |     0.27 | 0.10 ",
           "",
           "# Fixed Effects (Zero-Inflatio",
           "",
-          "Parameter   | Log-Odds |   SE ",
+          "Parameter   | Log-Odds |      ",
           "------------------------------",
-          "(Intercept) |    -4.04 | 0.19 ",
-          "child       |    -1.37 | 2.05 ",
-          "camper [1]  |    -4.83 |      ",
+          "(Intercept) |    -4.04 |     0",
+          "child       |    -1.37 |     2",
+          "camper [1]  |    -4.83 | 1.01e",
           "",
           "# Random Effects Variances",
           "",
@@ -1063,8 +1088,8 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
           1.1599, 0.5946, NaN, 3.8307, 10.9496, NaN
         ),
         c(
-          0.43958, -1.21879, 0.09893, -4.41256, -5.38401, NaN, 1.12106,
-          0.63094, NaN, 4.23757, 11.33107, 0.9776
+          0.5277, -1.21885, 0.08208, -4.41451, -5.38419, -4.82926, 1.23142,
+          0.57536, NaN, 3.57918, 10.91381, NaN
         )
       )
       ,
@@ -1137,7 +1162,7 @@ withr::with_options(list(parameters_exponentiate = FALSE), {
     expect_snapshot(print(mp), variant = snapshot_variant())
   })
 
-  test_that("model_parameters.mixed-all", {
+  test_that("model_parameters.mixed-all-2", {
     skip_on_os(c("mac", "solaris"))
     skip_if_not(getRversion() >= "4.3.3")
 
