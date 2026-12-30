@@ -119,3 +119,39 @@ test_that("model_parameters.mediate-3", {
     )
   )
 })
+
+
+test_that("model_parameters.mediate, note for proportion mediated outside 0-100%", {
+  note <- "outside 0% to 100%"
+  printed <- function(x) paste(capture.output(print(model_parameters(x))), collapse = " ")
+  # direct effect of x on y: direct; effect of x on m: 1; effect of m on y: 1
+  fit <- function(direct) {
+    x <- rep(0:1, each = 1000)
+    m <- x + rnorm(2000)
+    d <- data.frame(x = factor(x), m = m, y = direct * x + m + rnorm(2000))
+    mediation::mediate(
+      lm(m ~ x, d),
+      lm(y ~ x + m, d),
+      treat = "x",
+      mediator = "m",
+      sims = 100
+    )
+  }
+  set.seed(111)
+
+  # proportion mediated 0.5, narrow interval
+  m_in <- fit(1)
+  expect_equal(model_parameters(m_in)$Estimate[4], 0.5, tolerance = 0.1)
+  expect_no_match(printed(m_in), note, fixed = TRUE)
+
+  # suppression: indirect effect 1, direct effect -0.5, proportion mediated 2
+  m_sup <- fit(-0.5)
+  expect_gt(model_parameters(m_sup)$Estimate[4], 1)
+  expect_match(printed(m_sup), note, fixed = TRUE)
+
+  # estimate within 0-100%, interval outside
+  expect_gt(model_parameters(m1)$Estimate[4], 0)
+  expect_lt(model_parameters(m1)$Estimate[4], 1)
+  expect_true(model_parameters(m1)$CI_low[4] < 0)
+  expect_match(printed(m1), note, fixed = TRUE)
+})

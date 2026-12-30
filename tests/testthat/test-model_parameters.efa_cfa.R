@@ -42,7 +42,7 @@ test_that("efa-cfa", {
   params <- parameters::model_parameters(m1)
   expect_identical(c(nrow(params), ncol(params)), c(10L, 10L))
 
-  expect_message(parameters::model_parameters(m1, ci = c(0.8, 0.9)))
+  expect_message(parameters::model_parameters(m1, ci = c(0.8, 0.9)), regexp = "lavaan models")
 
   params <- parameters::model_parameters(m1, standardize = TRUE, component = "all")
   expect_identical(c(nrow(params), ncol(params)), c(20L, 10L))
@@ -62,8 +62,8 @@ test_that("FactoMineR", {
   ))
   expect_identical(c(ncol(x), nrow(x)), c(5L, 11L))
 
-  # x <- suppressWarnings(model_parameters(FactoMineR::FAMD(iris, ncp = 3, graph = FALSE), threshold = 0.2, sort = TRUE))
-  # expect_identical(c(ncol(x), nrow(x)), c(5L, 5L))
+  x <- suppressWarnings(model_parameters(FactoMineR::FAMD(iris, ncp = 3, graph = FALSE), threshold = 0.2, sort = TRUE))
+  expect_identical(c(ncol(x), nrow(x)), c(5L, 5L))
 })
 
 test_that("BayesFM", {

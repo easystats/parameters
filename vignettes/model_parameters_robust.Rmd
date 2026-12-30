@@ -29,14 +29,12 @@ knitr::opts_chunk$set(
   out.width = "100%"
 )
 
-if (!requireNamespace("poorman", quietly = TRUE) ||
-  !requireNamespace("clubSandwich", quietly = TRUE) ||
-  !requireNamespace("sandwich", quietly = TRUE) ||
-  !requireNamespace("lme4", quietly = TRUE)) {
-  knitr::opts_chunk$set(eval = FALSE)
-} else {
+pkgs <- c("clubSandwich", "lme4", "poorman", "sandwich")
+if (all(vapply(pkgs, requireNamespace, FUN.VALUE = logical(1L), quietly = TRUE))) {
   library(parameters)
   library(poorman)
+} else {
+  knitr::opts_chunk$set(eval = FALSE)
 }
 
 set.seed(333)

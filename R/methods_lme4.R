@@ -226,8 +226,8 @@ p_value.lmerMod <- function(
   ci_random,
   effects,
   group_level,
-  verbose = TRUE,
   iterations = 500,
+  verbose = TRUE,
   ...
 ) {
   params_random <- params_variance <- NULL
