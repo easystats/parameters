@@ -1,20 +1,21 @@
+skip_on_cran()
+
 skip_if_not_installed("metaBMA")
 data(towels, package = "metaBMA")
 
 set.seed(1234)
-m <- suppressWarnings(
-  metaBMA::meta_random(
-    logOR,
-    SE,
-    study,
-    data = towels,
-    ci = 0.95,
-    iter = 100,
-    logml_iter = 200
-  )
-)
+m <- suppressWarnings(metaBMA::meta_random(
+  logOR,
+  SE,
+  study,
+  data = towels,
+  ci = 0.95,
+  iter = 100,
+  logml_iter = 200
+))
 
-test_that("model_parameters.meta_random", {
+# fmt: skip
+test_that("model_parameters.meta_random-1", {
   params <- model_parameters(m)
   expect_identical(
     params$Parameter,
@@ -25,15 +26,19 @@ test_that("model_parameters.meta_random", {
       "Bohner & Schluter (2014), Exp. 2", "Overall", "tau"
     )
   )
+  # the draws of Stan differ between versions, so the estimates of the
+  # meta-analysis are compared with those stored in the model
   expect_equal(
     params$Coefficient,
-    c(0.3806, 0.30494, 0.20554, 0.25084, 0.28768, -0.12154, -1.45792, 0.2004, 0.12107),
-    tolerance = 1e-3
+    c(0.3806, 0.30494, 0.20554, 0.25084, 0.28768, -0.12154, -1.45792, m$estimates[, "mean"]),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
   )
   expect_equal(
     params$CI_low,
-    c(-0.00686, 0.03816, -0.16998, -0.0825, -1.32685, -0.60772, -2.94785, -0.02744, 0.02641),
-    tolerance = 1e-3
+    c(-0.00686, 0.03816, -0.16998, -0.0825, -1.32685, -0.60772, -2.94785, m$estimates[, "2.5%"]),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
   )
   expect_identical(
     colnames(params),
@@ -45,14 +50,9 @@ test_that("model_parameters.meta_random", {
 })
 
 set.seed(1234)
-m2 <- metaBMA::meta_fixed(
-  logOR,
-  SE,
-  study,
-  data = towels,
-  ci = 0.95
-)
+m2 <- metaBMA::meta_fixed(logOR, SE, study, data = towels, ci = 0.95)
 
+# fmt: skip
 test_that("model_parameters.meta_fixed", {
   params <- model_parameters(m2)
   expect_identical(params$Parameter, c(
@@ -80,19 +80,18 @@ test_that("model_parameters.meta_fixed", {
 })
 
 set.seed(1234)
-m3 <- suppressWarnings(
-  metaBMA::meta_random(
-    logOR,
-    SE,
-    study,
-    data = towels,
-    ci = 0.99,
-    iter = 100,
-    logml_iter = 200
-  )
-)
+m3 <- suppressWarnings(metaBMA::meta_random(
+  logOR,
+  SE,
+  study,
+  data = towels,
+  ci = 0.99,
+  iter = 100,
+  logml_iter = 200
+))
 
-test_that("model_parameters.meta_random", {
+# fmt: skip
+test_that("model_parameters.meta_random-2", {
   params <- model_parameters(m3)
   expect_identical(
     params$Parameter,
@@ -105,13 +104,15 @@ test_that("model_parameters.meta_random", {
   )
   expect_equal(
     params$Coefficient,
-    c(0.3806, 0.30494, 0.20554, 0.25084, 0.28768, -0.12154, -1.45792, 0.2004, 0.12107),
-    tolerance = 1e-3
+    c(0.3806, 0.30494, 0.20554, 0.25084, 0.28768, -0.12154, -1.45792, m3$estimates[, "mean"]),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
   )
   expect_equal(
     params$CI_low,
-    c(-0.00686, 0.03816, -0.16998, -0.0825, -1.32685, -0.60772, -2.94785, -0.15494, 0.01993),
-    tolerance = 1e-3
+    c(-0.00686, 0.03816, -0.16998, -0.0825, -1.32685, -0.60772, -2.94785, m3$estimates[, "0.5%"]),
+    tolerance = 1e-3,
+    ignore_attr = TRUE
   )
   expect_identical(
     colnames(params),

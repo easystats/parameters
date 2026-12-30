@@ -29,14 +29,12 @@ test_that("p_value", {
   expect_s3_class(p_value(m1, vcov = NULL), "data.frame")
 
   ## TODO package sandwich errors for these...
-  # expect_s3_class(p_value(m1, vcov = "HC"), "data.frame")
-  # expect_s3_class(p_value(m1, method = "robust", vcov = "HC"), "data.frame")
 })
 
 test_that("model_parameters", {
   expect_equal(
     model_parameters(m1)$Coefficient,
-    as.vector(coef(m1)),
+    suppressWarnings(as.vector(coef(m1))),
     tolerance = 1e-4
   )
 })
@@ -46,9 +44,10 @@ m2 <- pscl::zeroinfl(formula = art ~ . | 1, data = bioChemists, dist = "negbin")
 test_that("model_parameters", {
   expect_equal(
     model_parameters(m2)$Coefficient,
-    as.vector(coef(m2)),
+    suppressWarnings(as.vector(coef(m2))),
     tolerance = 1e-4
   )
+  # fmt: skip
   expect_equal(
     model_parameters(m2)$Component,
     c(
@@ -63,12 +62,13 @@ m3 <- pscl::zeroinfl(art ~ mar + kid5 * fem + ment | kid5 * fem + phd, data = bi
 test_that("model_parameters", {
   expect_equal(
     model_parameters(m3)$Coefficient,
-    as.vector(coef(m3)),
+    suppressWarnings(as.vector(coef(m3))),
     tolerance = 1e-4
   )
 })
 
 test_that("parameters_type", {
+  # fmt: skip
   expect_equal(
     parameters_type(m3)$Type,
     c(
@@ -80,6 +80,7 @@ test_that("parameters_type", {
 })
 
 test_that("parameters_type", {
+  # fmt: skip
   expect_equal(
     parameters_type(m3)$Link,
     c(

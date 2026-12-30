@@ -73,6 +73,11 @@ p_value.default <- function(
     method <- "robust"
   }
 
+  # GLM profile intervals can accompany t or z tests, depending on dispersion.
+  if (identical(method, "profile") && inherits(model, "glm")) {
+    method <- "wald"
+  }
+
   # default p-value method for profiled or uniroot CI
   if (method %in% c("uniroot", "profile", "likelihood", "boot")) {
     method <- "normal"
@@ -88,7 +93,7 @@ p_value.default <- function(
 
   if (method %in% c("residual", "wald", "normal", "satterthwaite", "kenward", "kr")) {
     if (is.null(dof)) {
-      dof <- insight::get_df(x = model, type = method, verbose = FALSE)
+      dof <- .get_df_type(model, method)
     }
     return(.p_value_dof(
       model,

@@ -133,9 +133,8 @@ format.parameters_model <- function(
       } else {
         x$Proportion <- insight::format_value(x[[est_cols]], as_percent = TRUE)
       }
-      if (!is.null(x$Difference)) {
-        x$Difference <- insight::format_value(x$Difference, as_percent = TRUE)
-      }
+      # The difference is not formatted as percentage, because its CI is
+      # printed as proportions.
       x[est_cols] <- NULL
       x <- x[c("Proportion", setdiff(colnames(x), "Proportion"))]
     }

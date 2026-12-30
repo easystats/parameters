@@ -6,7 +6,7 @@ skip_if_not_installed("glmmTMB")
 skip_if_not_installed("betareg")
 
 withr::with_options(
-  list(na.action = "na.fail"),
+  list(na.action = "na.fail", parameters_warning_exponentiate = TRUE),
   test_that("MuMIn link functions", {
     library(MuMIn) # nolint
     set.seed(1234)
@@ -30,6 +30,7 @@ withr::with_options(
 )
 
 test_that("ggpredict, glmmTMB averaging", {
+  withr::local_options(parameters_warning_exponentiate = FALSE)
   library(MuMIn) # nolint
   data(FoodExpenditure, package = "betareg")
   m <- glmmTMB::glmmTMB(
