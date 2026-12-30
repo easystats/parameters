@@ -18,6 +18,14 @@ withr::with_environment(
       method = "nested"
     )
     mp <- model_parameters(m)
-    expect_snapshot(print(mp), variant = snapshot_variant())
+    fixed <- mp[mp$Effects == "fixed", ]
+    expect_identical(fixed$Parameter, names(coef(m)))
+    # the estimates differ between platforms and versions of svylme
+    expect_equal(fixed$Coefficient, coef(m), tolerance = 1e-6, ignore_attr = TRUE)
+    expect_equal(fixed$SE, sqrt(diag(vcov(m))), tolerance = 1e-6, ignore_attr = TRUE)
+    out <- capture.output(print(mp))
+    expect_true("# Fixed Effects" %in% out)
+    expect_true("# Random Effects" %in% out)
+    expect_true(any(startsWith(out, "SD (Residual)")))
   })
 )
