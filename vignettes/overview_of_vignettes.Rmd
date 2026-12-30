@@ -35,6 +35,7 @@ All package vignettes are available at [https://easystats.github.io/parameters/]
 * [Robust Estimation of Standard Errors, Confidence Intervals, and p-values](https://easystats.github.io/parameters/articles/model_parameters_robust.html)
 * [Model Parameters for Multiply Imputed Repeated Analyses](https://easystats.github.io/parameters/articles/model_parameters_mice.html)
 * [Analysing Longitudinal or Panel Data](https://easystats.github.io/parameters/articles/demean.html)
+* [Moving from broom.mixed to parameters](https://easystats.github.io/parameters/articles/broom_mixed.html)
 
 ## Formatting, Printing and Plotting
 

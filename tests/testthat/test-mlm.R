@@ -11,8 +11,16 @@ test_that("model_parameters,mlm", {
   expect_equal(
     colnames(mp),
     c(
-      "Parameter", "Coefficient", "SE", "CI", "CI_low", "CI_high", "t",
-      "df_error", "p", "Response"
+      "Parameter",
+      "Coefficient",
+      "SE",
+      "CI",
+      "CI_low",
+      "CI_high",
+      "t",
+      "df_error",
+      "p",
+      "Response"
     )
   )
   expect_equal(mp$Response, c("mpg", "mpg", "disp", "disp"))
@@ -31,12 +39,23 @@ test_that("model_parameters,mlm", {
   expect_equal(
     colnames(mp),
     c(
-      "Parameter", "Coefficient", "SE", "CI", "CI_low", "CI_high", "t",
-      "df_error", "p", "Response"
+      "Parameter",
+      "Coefficient",
+      "SE",
+      "CI",
+      "CI_low",
+      "CI_high",
+      "t",
+      "df_error",
+      "p",
+      "Response"
     )
   )
   expect_equal(mp$Response, c("mpg", "mpg", "mpg", "mpg", "hp", "hp", "hp", "hp"))
-  expect_equal(mp$Parameter, c("(Intercept)", "cyl", "disp", "cyl:disp", "(Intercept)", "cyl", "disp", "cyl:disp"))
+  expect_equal(
+    mp$Parameter,
+    c("(Intercept)", "cyl", "disp", "cyl:disp", "(Intercept)", "cyl", "disp", "cyl:disp")
+  )
 })
 
 test_that("model_parameters,mlm,standardize", {
@@ -57,11 +76,7 @@ test_that("model_parameters,mlm,standardize", {
       c(ref[[1]]$Coefficient, ref[[2]]$Coefficient),
       tolerance = 1e-8
     )
-    expect_equal(
-      mp$CI_low,
-      c(ref[[1]]$CI_low, ref[[2]]$CI_low),
-      tolerance = 1e-8
-    )
+    expect_equal(mp$CI_low, c(ref[[1]]$CI_low, ref[[2]]$CI_low), tolerance = 1e-8)
   }
   expect_error(
     standardize_parameters(model, method = "sdy"),
@@ -116,7 +131,6 @@ test_that("sandwich standard errors", {
   expect_equal(se2$Parameter, sapply(lab, function(x) x[2]))
   expect_equal(se2$Response, sapply(lab, function(x) x[1]))
 
-
   p1 <- parameters(mod)
   p2 <- parameters(mod, vcov = "HC3")
   expect_true(all(p1$Coefficient == p2$Coefficient))
@@ -125,7 +139,7 @@ test_that("sandwich standard errors", {
   expect_true(all(p1$p != p2$p))
   expect_true(all(p1$CI_low != p2$CI_low))
   expect_true(all(p1$CI_high != p2$CI_high))
-  lt <- lmtest::coeftest(mod, vcov = sandwich::vcovHC)
+  lt <- suppressWarnings(lmtest::coeftest(mod, vcov = sandwich::vcovHC))
   ci <- stats::confint(lt)
   expect_equal(p2$Coefficient, lt[, "Estimate"], ignore_attr = TRUE)
   expect_equal(p2$SE, lt[, "Std. Error"], ignore_attr = TRUE)
