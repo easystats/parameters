@@ -49,7 +49,7 @@ test_that("standardized-lv", {
 
 test_that("standardized-nox", {
   mp <- model_parameters(m, standardize = "no_exogenous")
-  ml <- lavaan::standardizedSolution(m, type = "std.nox", se = TRUE)
+  ml <- suppressWarnings(lavaan::standardizedSolution(m, type = "std.nox", se = TRUE))
   ml <- ml[(ml$lhs != ml$rhs) & (ml$op != "~1"), ]
 
   expect_equal(mp$Coefficient, ml$est, tolerance = 1e-3)
@@ -66,7 +66,6 @@ test_that("simulate_model and equivalence_test work for lavaan", {
   skip_on_cran()
   skip_if_not_installed("bayestestR", minimum_version = "0.19.0.2")
   skip_if_not_installed("lavaan")
-  skip_if_not_installed("insight", minimum_version = "1.5.2")
 
   # Create simple example data
   set.seed(123)

@@ -1051,7 +1051,7 @@
     dots <- dots[names(dots) %in% valid]
     fun_args <- c(list(model, se = TRUE, level = ci, type = type), dots)
     f <- utils::getFromNamespace("standardizedsolution", "lavaan")
-    sem_data <- do.call("f", fun_args)
+    sem_data <- suppressWarnings(do.call("f", fun_args))
     names(sem_data)[names(sem_data) == "est.std"] <- "est"
   }
 
