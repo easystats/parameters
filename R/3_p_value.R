@@ -73,6 +73,11 @@ p_value.default <- function(
     method <- "robust"
   }
 
+  # GLM profile intervals can accompany t or z tests, depending on dispersion.
+  if (identical(method, "profile") && inherits(model, "glm")) {
+    method <- "wald"
+  }
+
   # default p-value method for profiled or uniroot CI
   if (method %in% c("uniroot", "profile", "likelihood", "boot")) {
     method <- "normal"

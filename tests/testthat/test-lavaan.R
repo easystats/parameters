@@ -49,7 +49,7 @@ test_that("standardized-lv", {
 
 test_that("standardized-nox", {
   mp <- model_parameters(m, standardize = "no_exogenous")
-  ml <- lavaan::standardizedSolution(m, type = "std.nox", se = TRUE)
+  ml <- suppressWarnings(lavaan::standardizedSolution(m, type = "std.nox", se = TRUE))
   ml <- ml[(ml$lhs != ml$rhs) & (ml$op != "~1"), ]
 
   expect_equal(mp$Coefficient, ml$est, tolerance = 1e-3)

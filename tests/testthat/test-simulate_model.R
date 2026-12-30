@@ -36,15 +36,11 @@ test_that("simulate_model, glmmTMB", {
     colnames(s),
     c("(Intercept)", "child", "camper1", "(Intercept)_zi", "child_zi", "camper1_zi")
   )
-  expect_equal(
-    head(s$child),
-    switch(
-      snapshot_variant(),
-      windows = c(-1.32181, -1.20023, -1.14522, -1.19874, -1.18592, -1.11841),
-      c(-1.21946, -1.23724, -1.10968, -1.14867, -1.04882, -1.11192)
-    ),
-    tolerance = 1e-2
-  )
+  # Single draws depend on the signs of the eigenvectors, which differ between
+  # versions of LAPACK. The draws must have the mean and the SD of the estimate.
+  estimate <- summary(mod)$coefficients$cond["child", ]
+  expect_lt(abs(mean(s$child) - estimate[["Estimate"]]), 4 * estimate[["Std. Error"]] / sqrt(100))
+  expect_equal(sd(s$child), estimate[["Std. Error"]], tolerance = 0.25)
   expect_equal(mean(s$camper1), 0.7308158, tolerance = 1e-1)
 })
 
@@ -53,14 +49,10 @@ test_that("simulate_model, glmmTMB, conditional only", {
   s <- simulate_model(mod, component = "conditional", iterations = 100)
   expect_identical(dim(s), c(100L, 3L))
   expect_identical(colnames(s), c("(Intercept)", "child", "camper1"))
-  expect_equal(
-    head(s$child),
-    switch(
-      snapshot_variant(),
-      windows = c(-1.32181, -1.20023, -1.14522, -1.19874, -1.18592, -1.11841),
-      c(-1.21946, -1.23724, -1.10968, -1.14867, -1.04882, -1.11192)
-    ),
-    tolerance = 1e-2
-  )
+  # Single draws depend on the signs of the eigenvectors, which differ between
+  # versions of LAPACK. The draws must have the mean and the SD of the estimate.
+  estimate <- summary(mod)$coefficients$cond["child", ]
+  expect_lt(abs(mean(s$child) - estimate[["Estimate"]]), 4 * estimate[["Std. Error"]] / sqrt(100))
+  expect_equal(sd(s$child), estimate[["Std. Error"]], tolerance = 0.25)
   expect_equal(mean(s$camper1), 0.717259, tolerance = 1e-1)
 })
