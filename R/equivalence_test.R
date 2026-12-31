@@ -443,7 +443,7 @@ equivalence_test.estimate_means <- function(
     idvars <- attr(x, "idvars", exact = TRUE)
   }
   idvars <- intersect(idvars, colnames(x))
-  if (length(idvars)) {
+  if (length(idvars) > 0L) {
     out <- cbind(
       as.data.frame(x)[idvars],
       out[setdiff(colnames(out), c(idvars, "Parameter"))]

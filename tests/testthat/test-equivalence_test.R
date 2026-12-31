@@ -171,7 +171,7 @@ test_that("equivalence_test.estimate_means() keeps idvars columns", {
   expect_identical(attr(out, "idvars"), c("cyl", "am"))
   expect_identical(colnames(out)[1:2], c("cyl", "am"))
   expect_identical(out$am, as.data.frame(em)$am)
-  expect_identical(nrow(out), nrow(em))
+  expect_length(out$am, nrow(em))
 
   # attribute survives formatting
   fmt <- format(out)
