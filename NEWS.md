@@ -1,5 +1,10 @@
 # parameters (devel)
 
+* `model_parameters()`, `standard_error()` and `ci()` for models from package
+  *apollo* printed the output of `summary()` to the console. Standard errors
+  now come from `insight::get_varcov()`, which uses the robust matrix by
+  default, as `summary()` of *apollo* does (strengejacke/sjPlot#539).
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 

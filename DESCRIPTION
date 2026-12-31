@@ -94,6 +94,7 @@ Suggests:
     AER,
     afex,
     aod,
+    apollo,
     BayesFactor (>= 0.9.12-4.7),
     BayesFM,
     bbmle,
