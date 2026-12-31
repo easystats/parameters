@@ -183,7 +183,7 @@ compare_nested <- function(
   out <- lapply(groups, function(drop_cols) {
     keep_cols <- setdiff(colnames(mm), drop_cols)
     lhs <- insight::safe_deparse(m_formula$conditional[[2]])
-    rhs <- if (length(keep_cols)) {
+    rhs <- if (length(keep_cols) > 0L) {
       paste0("`", keep_cols, "`", collapse = " + ")
     } else {
       "1"
