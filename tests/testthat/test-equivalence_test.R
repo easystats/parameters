@@ -47,10 +47,9 @@ test_that("equivalence_test, robust", {
 test_that("equivalence_test, SGPV does not depend on the rule", {
   data(qol_cancer)
   m <- lm(QoL ~ time + age + education, data = qol_cancer)
-  sgpv <- lapply(
-    c("bayes", "classic", "cet"),
-    function(r) equivalence_test(m, rule = r)$SGPV
-  )
+  sgpv <- lapply(c("bayes", "classic", "cet"), function(r) {
+    equivalence_test(m, rule = r)$SGPV
+  })
   expect_equal(sgpv[[2]], sgpv[[1]], tolerance = 0.01)
   expect_equal(sgpv[[3]], sgpv[[1]], tolerance = 0.01)
   expect_equal(sgpv[[1]][2], 0.863, tolerance = 0.01)
