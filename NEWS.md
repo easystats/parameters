@@ -10,6 +10,15 @@
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
+* `model_parameters()` for *metafor* `rma.uni()` models reports the
+  heterogeneity estimates `tau2`, `tau`, `I2` and `H2` with confidence
+  intervals from `confint()` as random effects. For models with moderators,
+  they describe the residual heterogeneity (easystats/insight#726).
+
+* `model_parameters()` for *metafor* `rma()` models with a continuous moderator
+  no longer fails with an error about differing numbers of rows. Fitted
+  moderator coefficients are retained when `include_studies = FALSE`.
+
 * `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
   `"posthoc"` or `"smart"`, are faster for models with factors that have many
   levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
