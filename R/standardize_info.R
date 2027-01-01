@@ -388,6 +388,9 @@ standardize_info.default <- function(
 
     type_names <- .remove_brms_prefix(types$Parameter, model)
     means <- deviations <- rep(NA_real_, length = length(names(model_matrix)))
+    std_info_all <- .compute_std_info(response = response, robust = robust, weights = w)
+    # all levels of a factor have the same reference level
+    std_info_reference <- list()
     for (i in seq_along(names(model_matrix))) {
       variable <- names(model_matrix)[i]
       is_variable <- type_names == variable
@@ -400,28 +403,24 @@ standardize_info.default <- function(
       # `Link` is `NA` for terms of unknown type, e.g., `lm(y$a ~ x$b)`
       if (any(is_variable) && isTRUE(types$Link[is_variable] == "Difference")) {
         parent_var <- types$Variable[is_variable]
-        factor_columns <- type_names[which(
-          types$Variable == parent_var & types$Type %in% c("factor", "logical")
-        )]
-        at_intercept <- .smart_at_reference(
-          data[[parent_var]],
-          model_matrix,
-          factor_columns
-        )
-        response_at_intercept <- response[at_intercept]
-        weights_at_intercept <- if (length(w)) {
-          w[at_intercept]
-        } else {
-          NULL
+        if (is.null(std_info_reference[[parent_var]])) {
+          factor_columns <- type_names[which(
+            types$Variable == parent_var & types$Type %in% c("factor", "logical")
+          )]
+          at_intercept <- .smart_at_reference(
+            data[[parent_var]],
+            model_matrix,
+            factor_columns
+          )
+          std_info_reference[[parent_var]] <- .compute_std_info(
+            response = response[at_intercept],
+            robust = robust,
+            weights = if (length(w) > 0L) w[at_intercept]
+          )
         }
-
-        std_info <- .compute_std_info(
-          response = response_at_intercept,
-          robust = robust,
-          weights = weights_at_intercept
-        )
+        std_info <- std_info_reference[[parent_var]]
       } else {
-        std_info <- .compute_std_info(response = response, robust = robust, weights = w)
+        std_info <- std_info_all
       }
       deviations[i] <- std_info$sd
       means[i] <- std_info$mean
