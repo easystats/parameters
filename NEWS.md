@@ -1,5 +1,12 @@
 # parameters (devel)
 
+* `model_parameters()` has exported methods for the classes `aareg`, `Arima`,
+  `clm`, `coxph`, `crr`, `drc`, `ergm`, `felm`, `garch`, `glmRob`, `ivreg`, `lm`,
+  `lm.beta`, `lmRob`, `lmrob`, `mlogit`, `nlrq`, `nls`, `plm`, `rlm`, `rq`,
+  `Sarlm`, `speedglm`, `speedlm`, `summary.lm`, `survreg` and `tobit`. They call
+  the default method, so the output is unchanged, and the classes appear in
+  `methods(model_parameters)` (#746).
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
