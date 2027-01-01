@@ -4,7 +4,10 @@ ci.parameters_standardized <- function(x, ci = 0.95, verbose = TRUE, ...) {
 
   if (is.null(se)) {
     if (isTRUE(verbose)) {
-      insight::print_color("\nCould not extract standard errors of standardized coefficients.\n", "red")
+      insight::print_color(
+        "\nCould not extract standard errors of standardized coefficients.\n",
+        "red"
+      )
     }
     return(NULL)
   }
@@ -43,11 +46,3 @@ ci.parameters_standardized <- function(x, ci = 0.95, verbose = TRUE, ...) {
 
   insight::text_remove_backticks(do.call(rbind, out), verbose = FALSE)
 }
-
-
-#' @export
-ci.effectsize_table <- ci.parameters_standardized
-
-
-#' @export
-standard_error.effectsize_table <- standard_error.parameters_standardized
