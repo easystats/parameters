@@ -3,6 +3,11 @@
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
+* `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
+  `"posthoc"` or `"smart"`, are faster for models with factors that have many
+  levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
+  seconds.
+
 # parameters 0.32.0
 
 ## Breaking Changes
