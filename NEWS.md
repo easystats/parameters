@@ -1,13 +1,25 @@
 # parameters (devel)
 
+* `print()`, `format()` and related methods keep the columns named in the
+  `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
+  in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
+  `equivalence_test()` for **modelbased** objects keeps the `"idvars"` attribute
+  and the columns it names. Row identification by several columns requires
+  insight#1369 (#1023).
+
+* GLM results with profile confidence intervals now use the appropriate t or z
+  distribution for p-values (#1384).
+
+* `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
+  `"posthoc"` or `"smart"`, are faster for models with factors that have many
+  levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
+  seconds.
+
 * `model_parameters()` for **rstanarm** and **brms** models gains the arguments
   `vcov` and `vcov_args`. With `vcov = "IJ"`, the posterior draws of the
   population-level coefficients are adjusted to the infinitesimal jackknife
   covariance, a model-robust (sandwich-type) covariance. `vcov_args = list(cluster = ~group)`
   gives a cluster-robust version (#615).
-
-* GLM results with profile confidence intervals now use the appropriate t or z
-  distribution for p-values (#1384).
 
 # parameters 0.32.0
 
