@@ -776,9 +776,10 @@
     }
 
     # Ensure mandatory grouping/identification columns are never dropped
+    # (including columns marked as identifiers via the "idvars" attribute)
     select <- union(
       select,
-      c("Parameter", "Component", "Effects", "Response", "Subgroup")
+      c("Parameter", "Component", "Effects", "Response", "Subgroup", attributes(x)$idvars)
     )
     # for emmGrid objects, we save specific parameter names as attribute
     parameter_names <- attributes(x)$parameter_names
@@ -793,7 +794,9 @@
   to_remove <- vapply(
     colnames(x),
     function(col) {
-      all(is.na(x[[col]]) | is.infinite(x[[col]])) & !grepl("CI_", col, fixed = TRUE)
+      all(is.na(x[[col]]) | is.infinite(x[[col]])) &&
+        !grepl("CI_", col, fixed = TRUE) &&
+        !col %in% attributes(x)$idvars
     },
     TRUE
   )
