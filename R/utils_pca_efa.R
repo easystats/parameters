@@ -452,10 +452,7 @@ print.parameters_omega_summary <- function(x, ...) {
       .text_components_variance
     }
     footer <- c(
-      footer_fun(
-        x,
-        sep = ifelse(format %in% c("markdown", "html"), "", "\n")
-      ),
+      footer_fun(x, sep = ifelse(format %in% c("markdown", "html"), "", "\n")),
       "yellow"
     )
   }

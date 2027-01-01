@@ -7,8 +7,26 @@ test_that("model_parameters.scpca", {
     list(
       rotation = matrix(
         c(
-          0, 0, 0.2858, -0.504, 0, 0, 0.5771, 0.173, -0.549, 0,
-          0, 0, 0.01777, 0, -0.2102, 0, 0.1005, 0, 0.1014, -0.967
+          0,
+          0,
+          0.2858,
+          -0.504,
+          0,
+          0,
+          0.5771,
+          0.173,
+          -0.549,
+          0,
+          0,
+          0,
+          0.01777,
+          0,
+          -0.2102,
+          0,
+          0.1005,
+          0,
+          0.1014,
+          -0.967
         ),
         ncol = 2,
         dimnames = list(paste0("V", 1:10), c("V1", "V2"))
@@ -61,5 +79,8 @@ test_that("model_parameters.scpca", {
 
   # print
   expect_output(print(out), "contrast = 1 and penalty = 0.1", fixed = TRUE)
-  expect_output(print(out, labels = letters[1:10]), "Loadings from Principal Component Analysis")
+  expect_output(
+    print(out, labels = letters[1:10]),
+    "Loadings from Principal Component Analysis"
+  )
 })

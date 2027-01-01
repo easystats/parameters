@@ -13,12 +13,14 @@
 #' scores. Scores for `newdata` are not available, because **scPCA** does not
 #' store the centers and scales of the variables.
 #' @export
-model_parameters.scpca <- function(model,
-                                   sort = FALSE,
-                                   threshold = NULL,
-                                   labels = NULL,
-                                   verbose = TRUE,
-                                   ...) {
+model_parameters.scpca <- function(
+  model,
+  sort = FALSE,
+  threshold = NULL,
+  labels = NULL,
+  verbose = TRUE,
+  ...
+) {
   rotation <- as.matrix(model$rotation)
   scores <- as.data.frame(model$x)
   n <- ncol(rotation)
@@ -32,7 +34,8 @@ model_parameters.scpca <- function(model,
     Variance = NA_real_,
     Variance_Cumulative = NA_real_
   )
-  data_summary$Variance_Proportion <- data_summary$Eigenvalues / sum(data_summary$Eigenvalues)
+  data_summary$Variance_Proportion <- data_summary$Eigenvalues /
+    sum(data_summary$Eigenvalues)
 
   # Format
   loadings <- as.data.frame(rotation)
@@ -47,13 +50,19 @@ model_parameters.scpca <- function(model,
   # Labels
   if (!is.null(labels)) {
     loadings$Label <- labels
-    loadings <- loadings[c("Variable", "Label", names(loadings)[!names(loadings) %in% c("Variable", "Label")])]
+    loadings <- loadings[c(
+      "Variable",
+      "Label",
+      names(loadings)[!names(loadings) %in% c("Variable", "Label")]
+    )]
     loading_cols <- 3:(n + 2)
   } else {
     loading_cols <- 2:(n + 1)
   }
 
-  loadings$Complexity <- (apply(loadings[, loading_cols, drop = FALSE], 1, function(x) sum(x^2)))^2 /
+  loadings$Complexity <- (apply(loadings[, loading_cols, drop = FALSE], 1, function(x) {
+    sum(x^2)
+  }))^2 /
     apply(loadings[, loading_cols, drop = FALSE], 1, function(x) sum(x^4))
   # complexity is undefined for variables with zero loadings on all components
   loadings$Complexity[is.nan(loadings$Complexity)] <- NA
@@ -84,7 +93,11 @@ model_parameters.scpca <- function(model,
   }
 
   # Add some more attributes
-  attr(loadings, "loadings_long") <- .long_loadings(loadings, threshold = threshold, loadings_columns = loading_cols)
+  attr(loadings, "loadings_long") <- .long_loadings(
+    loadings,
+    threshold = threshold,
+    loadings_columns = loading_cols
+  )
 
   class(loadings) <- unique(c("parameters_pca", "see_parameters_pca", class(loadings)))
   loadings
