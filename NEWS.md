@@ -1,5 +1,15 @@
 # parameters (devel)
 
+* `print()`, `format()` and related methods keep the columns named in the
+  `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
+  in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
+  `equivalence_test()` for **modelbased** objects keeps the `"idvars"` attribute
+  and the columns it names. Row identification by several columns requires
+  insight#1369 (#1023).
+
+* GLM results with profile confidence intervals now use the appropriate t or z
+  distribution for p-values (#1384).
+
 * `model_parameters()` for *metafor* `rma.uni()` models reports the
   heterogeneity estimates `tau2`, `tau`, `I2` and `H2` with confidence
   intervals from `confint()` as random effects. For models with moderators,
@@ -9,8 +19,10 @@
   no longer fails with an error about differing numbers of rows. Fitted
   moderator coefficients are retained when `include_studies = FALSE`.
 
-* GLM results with profile confidence intervals now use the appropriate t or z
-  distribution for p-values (#1384).
+* `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
+  `"posthoc"` or `"smart"`, are faster for models with factors that have many
+  levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
+  seconds.
 
 # parameters 0.32.0
 
