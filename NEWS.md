@@ -15,6 +15,12 @@
   levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
   seconds.
 
+* `model_parameters()` for **rstanarm** and **brms** models gains the arguments
+  `vcov` and `vcov_args`. With `vcov = "IJ"`, the posterior draws of the
+  population-level coefficients are adjusted to the infinitesimal jackknife
+  covariance, a model-robust (sandwich-type) covariance. `vcov_args = list(cluster = ~group)`
+  gives a cluster-robust version (#615).
+
 # parameters 0.32.0
 
 ## Breaking Changes

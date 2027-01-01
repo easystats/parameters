@@ -801,6 +801,7 @@
   keep_parameters = NULL,
   drop_parameters = NULL,
   verbose = TRUE,
+  ij = NULL,
   ...
 ) {
   if (
@@ -873,6 +874,21 @@
       ...
     )
   }
+
+  # infinitesimal jackknife: summarize adjusted draws of fixed effects
+  parameters <- .bayes_ij_replace(
+    parameters,
+    model,
+    ij,
+    centrality = centrality,
+    dispersion = dispersion,
+    ci = ci,
+    ci_method = ci_method,
+    test = test,
+    rope_range = rope_range,
+    rope_ci = rope_ci,
+    verbose = verbose
+  )
 
   if (!is.null(standardize)) {
     # give minimal attributes required for standardization
