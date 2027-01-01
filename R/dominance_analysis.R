@@ -142,10 +142,17 @@
 #' model_lm <- lm(mpg ~ cyl + carb + am, data = mtcars)
 #' dominance_analysis(model_lm, r2_type = "R2_adjusted")
 #' @export
-dominance_analysis <- function(model, sets = NULL, all = NULL,
-                               conditional = TRUE, complete = TRUE,
-                               quote_args = NULL, contrasts = model$contrasts,
-                               r2_type = NULL, ...) {
+dominance_analysis <- function(
+  model,
+  sets = NULL,
+  all = NULL,
+  conditional = TRUE,
+  complete = TRUE,
+  quote_args = NULL,
+  contrasts = model$contrasts,
+  r2_type = NULL,
+  ...
+) {
   # Exit Conditions ----
   insight::check_if_installed("domir")
   insight::check_if_installed("performance")
@@ -178,7 +185,9 @@ dominance_analysis <- function(model, sets = NULL, all = NULL,
     r2_names <- names(performance::r2(model))
     if (!is.character(r2_type) || length(r2_type) != 1L || !r2_type %in% r2_names) {
       insight::format_error(paste0(
-        "`r2_type` must be one of ", toString(paste0("`", r2_names, "`")), "."
+        "`r2_type` must be one of ",
+        toString(paste0("`", r2_names, "`")),
+        "."
       ))
     }
     r2_selected <- r2_type
