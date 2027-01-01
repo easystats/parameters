@@ -1,7 +1,7 @@
 Type: Package
 Package: parameters
 Title: Processing of Model Parameters
-Version: 0.32.0.4
+Version: 0.32.0.5
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -85,7 +85,7 @@ Depends:
 Imports:
     bayestestR (>= 0.20.0),
     datawizard (>= 1.5.0),
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     graphics,
     methods,
     stats,
