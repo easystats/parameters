@@ -62,3 +62,30 @@ test_that("effect-size footnotes preserve hypothesis-test alternatives", {
     attr(model_parameters(wilcoxon), "text_alternative")
   )
 })
+
+test_that("the CI of each effect size has its own columns", {
+  skip_if_not_installed("effectsize")
+  tab <- table(mtcars$am, mtcars$vs)
+  chi2 <- chisq.test(tab, correct = FALSE)
+  goodness <- chisq.test(table(mtcars$cyl))
+  welch <- oneway.test(mpg ~ cyl, mtcars, var.equal = TRUE)
+  tests <- list(
+    list(chi2, "cohens_w", "Cohens_w"),
+    list(chi2, "tschuprows_t", "Tschuprows_t"),
+    list(chi2, "cohens_h", "Cohens_h"),
+    list(chi2, "oddsratio", "Odds_ratio"),
+    list(chi2, "riskratio", "Risk_ratio"),
+    list(goodness, "fei", "Fei"),
+    list(welch, "f", "Cohens_f")
+  )
+
+  for (i in tests) {
+    result <- model_parameters(i[[1]], es_type = i[[2]])
+    es <- effectsize::effectsize(i[[1]], type = i[[2]])
+    ci_columns <- paste0(i[[3]], c("_CI_low", "_CI_high"))
+    expect_true(all(ci_columns %in% names(result)), info = i[[2]])
+    expect_false(any(c("CI_low", "CI_high", "CI_low.1") %in% names(result)), info = i[[2]])
+    expect_identical(result[[ci_columns[1]]], es$CI_low, info = i[[2]])
+    expect_identical(result[[ci_columns[2]]], es$CI_high, info = i[[2]])
+  }
+})

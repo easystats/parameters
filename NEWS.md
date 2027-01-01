@@ -1,5 +1,11 @@
 # parameters (devel)
 
+* `model_parameters()` for `htest` objects no longer returns duplicated `CI_low`
+  and `CI_high` columns for some effect sizes, such as `es_type = "cohens_w"`,
+  `"tschuprows_t"`, `"fei"`, `"oddsratio"` or `"f"`. The interval of the effect
+  size now has its own columns, for example `Cohens_w_CI_low` and
+  `Cohens_w_CI_high`.
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
