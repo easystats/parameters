@@ -35,14 +35,12 @@ test_that("compare_nested() with custom functions", {
   m <- lm(mpg ~ wt + hp, data = mtcars)
   out <- compare_nested(m, fn = function(full, reduced) AIC(reduced) - AIC(full))
   expect_named(out, c("wt", "hp"))
-  expect_equal(
-    out$wt,
-    AIC(lm(mpg ~ hp, data = mtcars)) - AIC(m),
-    tolerance = 1e-8
-  )
+  expect_equal(out$wt, AIC(lm(mpg ~ hp, data = mtcars)) - AIC(m), tolerance = 1e-8)
   out <- compare_nested(
     m,
-    fn = list(aic = function(full, reduced) AIC(reduced), bic = function(full, reduced) BIC(reduced))
+    fn = list(aic = function(full, reduced) AIC(reduced), bic = function(full, reduced) {
+      BIC(reduced)
+    })
   )
   expect_named(out$wt, c("aic", "bic"))
   expect_error(compare_nested(m, fn = "a"), "must be")

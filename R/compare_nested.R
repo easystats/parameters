@@ -85,7 +85,9 @@ compare_nested <- function(
 
   mm <- insight::get_modelmatrix(model)
   if (is.null(mm) || is.null(attr(mm, "assign"))) {
-    insight::format_error("Could not extract the model matrix with term assignments from `model`.")
+    insight::format_error(
+      "Could not extract the model matrix with term assignments from `model`."
+    )
   }
   # column names are quoted again when building the reduced formulas
   colnames(mm) <- gsub("`", "", colnames(mm), fixed = TRUE)
