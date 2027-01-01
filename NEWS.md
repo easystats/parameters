@@ -1,11 +1,23 @@
 # parameters (devel)
 
+* `print()`, `format()` and related methods keep the columns named in the
+  `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
+  in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
+  `equivalence_test()` for **modelbased** objects keeps the `"idvars"` attribute
+  and the columns it names. Row identification by several columns requires
+  insight#1369 (#1023).
+
+* GLM results with profile confidence intervals now use the appropriate t or z
+  distribution for p-values (#1384).
+
 * `model_parameters()` includes the alternative-specific constants of *gmnl*
   models. `standard_error()` and `p_value()` use the same term names as
   `insight::get_parameters()` and `insight::get_statistic()`.
 
-* GLM results with profile confidence intervals now use the appropriate t or z
-  distribution for p-values (#1384).
+* `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
+  `"posthoc"` or `"smart"`, are faster for models with factors that have many
+  levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
+  seconds.
 
 # parameters 0.32.0
 
