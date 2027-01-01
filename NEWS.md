@@ -7,6 +7,12 @@
   and the columns it names. Row identification by several columns requires
   insight#1369 (#1023).
 
+* `standardize_parameters()` gains the argument `delta_method` (`"normal"` or
+  `"adf"`). For linear models and GLMs with `method = "basic"` or `"posthoc"`, it
+  returns delta-method standard errors and confidence intervals that include
+  the uncertainty in the standard deviations of the variables (Jones & Waller,
+  2015) (#705).
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
