@@ -1,5 +1,14 @@
 # parameters (devel)
 
+* `model_parameters()` for `lme` models (package *nlme*) returns the
+  correlation of random effects with full precision. Before, it was rounded to
+  three digits.
+
+* `model_parameters(group_level = TRUE)` works for `lme` models and returns
+  the estimates of the group-level effects. Before, it failed with an error.
+  Standard errors and confidence intervals are `NA`, because *nlme* returns no
+  conditional variances.
+
 * `print()`, `format()` and related methods keep the columns named in the
   `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
   in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
