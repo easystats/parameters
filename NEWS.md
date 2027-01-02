@@ -1,5 +1,10 @@
 # parameters (devel)
 
+* `model_parameters()` gets the argument `standardize_both` for the default and
+  `glm` methods. With `standardize_both = TRUE` and a `standardize` method, the
+  table keeps the raw `Coefficient`, `SE`, CI, statistic and `p` columns and adds
+  `Std_Coefficient`, `Std_CI_low` and `Std_CI_high` (#655).
+
 * `model_parameters()` no longer errors for *ordinal* `clm` models with
   non-estimable coefficients (#1391).
 
