@@ -5,6 +5,9 @@
   table keeps the raw `Coefficient`, `SE`, CI, statistic and `p` columns and adds
   `Std_Coefficient`, `Std_CI_low` and `Std_CI_high` (#655).
 
+* `model_parameters()` no longer errors for *ordinal* `clm` models with
+  non-estimable coefficients (#1391).
+
 * `print()`, `format()` and related methods keep the columns named in the
   `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
   in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
