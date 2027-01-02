@@ -21,6 +21,17 @@
 #'   `"promax"`, `"oblimin"`, `"simplimax"`, or `"cluster"` (and more). See
 #'   [`psych::fa()`] for details. The default is `"none"` for PCA, and
 #'   `"oblimin"` for FA.
+#' @param rotation_starts Number of starting values for the rotation. The
+#'   default `1` uses the rotation procedure from **psych**, including its
+#'   `n.rotations` setting. Larger values rotate from the identity matrix and
+#'   from `rotation_starts - 1` random orthonormal starts, and keep the solution
+#'   with the lowest criterion among those starts. Available for `rotation` values
+#'   `"oblimin"`, `"quartimin"`, `"quartimax"`, `"geominQ"`, `"bentlerQ"`,
+#'   `"geominT"` and `"bentlerT"` (PCA: `"oblimin"` and `"quartimax"`), and
+#'   requires the **GPArotation** package. The starts are random, so call
+#'   [`set.seed()`] first for reproducible results. `rotation_starts` selects
+#'   by the criterion value. For values above `1`, omit `n.rotations` from `...`.
+#'   **psych** uses the hyperplane count to select among its own starts.
 #' @param factor_method The factoring method to be used. Passed to the `fm`
 #'   argument in `psych::fa()`. Defaults to `"minres"` (minimum residual). Other
 #'   options include `"uls"`, `"ols"`, `"wls"`, `"gls"`, `"ml"`, `"minchi"`,
@@ -231,6 +242,10 @@
 #' set.seed(123)
 #' principal_components(mtcars[, 1:7], n = 3, rotation = "oblimin", n.rotations = 20)
 #'
+#' # Keep the rotation with the lowest criterion value out of 20 starts
+#' set.seed(123)
+#' principal_components(mtcars[, 1:7], n = 3, rotation = "oblimin", rotation_starts = 20)
+#'
 #' pca <- principal_components(mtcars[, 1:5], n = 2, rotation = "varimax")
 #' pca # Print loadings
 #' summary(pca) # Print information about the factors
@@ -301,6 +316,7 @@ principal_components.data.frame <- function(x,
                                             sort = FALSE,
                                             threshold = NULL,
                                             standardize = TRUE,
+                                            rotation_starts = 1,
                                             ...) {
   # save name of data set
   data_name <- insight::safe_deparse_symbol(substitute(x))
@@ -330,6 +346,7 @@ principal_components.data.frame <- function(x,
       sort = sort,
       threshold = threshold,
       original_data = original_data,
+      rotation_starts = rotation_starts,
       ...
     )
 
@@ -497,6 +514,7 @@ principal_components.data.frame <- function(x,
                         sort = FALSE,
                         threshold = NULL,
                         original_data = NULL,
+                        rotation_starts = 1,
                         ...) {
   rotation <- insight::validate_argument(
     rotation,
@@ -514,7 +532,14 @@ principal_components.data.frame <- function(x,
   # rotate loadings
   insight::check_if_installed("psych", reason = sprintf("`%s`-rotation.", rotation))
 
-  pca <- psych::principal(x, nfactors = n, rotate = rotation, ...)
+  .check_rotation_starts(rotation_starts)
+  if (rotation_starts > 1) {
+    unrotated <- psych::principal(x, nfactors = n, rotate = "none")
+    start_matrix <- .rotation_best_start(unrotated$loadings, rotation, rotation_starts, ...)$start
+    pca <- psych::principal(x, nfactors = n, rotate = rotation, n.rotations = 1, Tmat = start_matrix, ...)
+  } else {
+    pca <- psych::principal(x, nfactors = n, rotate = rotation, ...)
+  }
   msa <- psych::KMO(x)
 
   attr(pca, "MSA") <- msa$MSAi
