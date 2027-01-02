@@ -103,7 +103,9 @@ ci(m)
 find_statistic.toy <- function(x, ...) "t-statistic"
 
 standard_error(m)
+```
 
+```{r error=TRUE}
 model_parameters(m)
 ```
 
