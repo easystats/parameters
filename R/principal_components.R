@@ -4,6 +4,8 @@
 #' perform a principal component analysis (PCA) or a factor analysis (FA). They
 #' return the loadings as a data frame, and various methods and functions are
 #' available to access / display other information (see the 'Details' section).
+#' Objects from other packages, e.g. **psych**, **FactoMineR** or sparse contrastive
+#' PCA from **scPCA**, are supported by [`model_parameters()`][model_parameters.principal].
 #'
 #' @param x A data frame or a statistical model. For `closest_component()`, the
 #'   output of the `principal_components()` function.

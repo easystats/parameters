@@ -10,6 +10,10 @@
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
+* `model_parameters()` supports sparse contrastive PCA objects from the **scPCA**
+  package. It returns the loadings in the same format as for other PCA methods
+  and stores the contrast parameter and penalty in attributes (#213).
+
 * `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
   `"posthoc"` or `"smart"`, are faster for models with factors that have many
   levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
