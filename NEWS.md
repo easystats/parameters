@@ -7,6 +7,14 @@
   and the columns it names. Row identification by several columns requires
   insight#1369 (#1023).
 
+* `model_parameters()` for `bifeAPEs` objects (average partial effects from
+  `bife::get_APEs()`) now returns Wald confidence intervals and gains a `ci`
+  argument (strengejacke/sjPlot#771).
+
+* `model_parameters()` supports `summary()` results of `bifeAPEs` objects
+  (class `summary.bifeAPEs`) and returns the same table as for the
+  `bifeAPEs` object (strengejacke/sjPlot#771).
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
