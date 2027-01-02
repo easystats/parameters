@@ -1,7 +1,7 @@
 Type: Package
 Package: parameters
 Title: Processing of Model Parameters
-Version: 0.32.0
+Version: 0.32.0.8
 Authors@R:
     c(person(given = "Daniel",
              family = "Lüdecke",
@@ -85,7 +85,7 @@ Depends:
 Imports:
     bayestestR (>= 0.20.0),
     datawizard (>= 1.5.0),
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     graphics,
     methods,
     stats,
@@ -227,7 +227,7 @@ Suggests:
     svylme,
     testthat (>= 3.2.1),
     tidyselect,
-    tinyplot (>= 0.7.0),
+    tinyplot (>= 0.8.0),
     tinytable (>= 0.13.0),
     TMB,
     truncreg,
@@ -247,3 +247,4 @@ Config/Needs/website: easystats/easystatstemplate
 Config/Needs/check: stan-dev/cmdstanr
 Config/rcmdcheck/ignore-inconsequential-notes: true
 Config/roxygen2/version: 8.1.2
+Remotes: grantmcdermott/tinyplot, easystats/insight, easystats/performance
