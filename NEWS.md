@@ -15,6 +15,14 @@
   levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
   seconds.
 
+* `model_parameters()` and `bootstrap_model()` support `bootstrap = TRUE` for
+  `survey::svyglm()` and `survey::svyolr()` models. The survey design is
+  converted to a bootstrap replicate-weights design with
+  `survey::as.svrepdesign(type = "bootstrap")`, and the model is refitted with
+  each set of replicate weights. Designs that already have replicate weights
+  are only supported if these are bootstrap replicates. Previously, `bootstrap` was ignored for
+  `svyglm()` models, and `svyolr()` models failed (#918).
+
 # parameters 0.32.0
 
 ## Breaking Changes
