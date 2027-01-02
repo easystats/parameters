@@ -133,6 +133,7 @@ articles:
       - model_parameters_mice
       - demean
       - broom_mixed
+      - model_parameters_nested
 
   - title: Formatting and Printing
     navbar: ~
