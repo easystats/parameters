@@ -10,9 +10,9 @@
       Parameter   |         90% CI |   SGPV | Equivalence |      p
       ------------------------------------------------------------
       (Intercept) | [26.52, 46.86] | < .001 |    Rejected | > .999
-      gear        | [-1.34,  2.07] | 0.475  |   Undecided | 0.578 
-      wt          | [-4.47, -1.57] | < .001 |    Rejected | 0.996 
-      cyl         | [-1.94,  0.32] | 0.351  |   Undecided | 0.644 
+      gear        | [-1.34,  2.07] | 0.416  |   Undecided | 0.578 
+      wt          | [-4.47, -1.57] | 0.003  |    Rejected | 0.996 
+      cyl         | [-1.94,  0.32] | 0.360  |   Undecided | 0.644 
       hp          | [-0.05,  0.01] | > .999 |    Accepted | < .001
 
 # equivalence_test, robust
@@ -27,8 +27,8 @@
       Parameter   |         90% CI |   SGPV | Equivalence |      p
       ------------------------------------------------------------
       (Intercept) | [23.10, 50.28] | < .001 |    Rejected | > .999
-      gear        | [-1.63,  2.36] | 0.421  |   Undecided | 0.628 
-      wt          | [-4.59, -1.45] | 0.001  |    Rejected | 0.993 
-      cyl         | [-2.24,  0.62] | 0.361  |   Undecided | 0.649 
+      gear        | [-1.63,  2.36] | 0.365  |   Undecided | 0.628 
+      wt          | [-4.59, -1.45] | 0.005  |    Rejected | 0.993 
+      cyl         | [-2.24,  0.62] | 0.353  |   Undecided | 0.649 
       hp          | [-0.05,  0.01] | > .999 |    Accepted | < .001
 

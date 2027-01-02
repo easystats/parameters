@@ -755,6 +755,8 @@ equivalence_test.parameters_model <- function(
   verbose
 ) {
   final_ci <- NULL
+  # level of the interval that is used for the SGPV, see `final_ci`
+  final_level <- ci
 
   # ==== HDI+ROPE decision rule, by Kruschke ====
 
@@ -773,6 +775,7 @@ equivalence_test.parameters_model <- function(
 
   if (rule == "classic") {
     final_ci <- ci_narrow
+    final_level <- ci - (1 - ci)
     if (all(ci_narrow < max(range_rope)) && all(ci_narrow > min(range_rope))) {
       # narrow CI is fully inside ROPE - always accept
       decision <- "Accepted"
@@ -788,6 +791,7 @@ equivalence_test.parameters_model <- function(
 
   if (rule == "cet") {
     final_ci <- ci_narrow
+    final_level <- ci - (1 - ci)
     # significant result?
     if (min(ci_wide) > 0 || max(ci_wide) < 0) {
       decision <- "Rejected"
@@ -802,7 +806,7 @@ equivalence_test.parameters_model <- function(
   data.frame(
     CI_low = final_ci[1],
     CI_high = final_ci[2],
-    SGPV = .rope_coverage(ci = ci, range_rope, ci_range = final_ci, dof = dof),
+    SGPV = .rope_coverage(ci = final_level, range_rope, ci_range = final_ci, dof = dof),
     ROPE_low = range_rope[1],
     ROPE_high = range_rope[2],
     ROPE_Equivalence = decision,

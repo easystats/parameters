@@ -7,6 +7,11 @@
   and the columns it names. Row identification by several columns requires
   insight#1369 (#1023).
 
+* `equivalence_test()` computed the `SGPV` for `rule = "classic"` and
+  `rule = "cet"` with the 95% critical value for the 90% interval, which
+  overstated the `SGPV`. The `SGPV` now uses the level of the interval that is
+  reported and no longer depends on `rule` (#849).
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
