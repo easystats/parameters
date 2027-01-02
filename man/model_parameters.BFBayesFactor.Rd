@@ -57,9 +57,10 @@ proportion of HDI, to use for the percentage in ROPE.}
 
 \item{priors}{Add the prior used for each parameter.}
 
-\item{es_type}{The effect size of interest. Not that possibly not all
-effect sizes are applicable to the model object. See 'Details'. For Anova
-models, can also be a character vector with multiple effect size names.}
+\item{es_type}{The effect size of interest, passed as \code{type} to
+\code{\link[effectsize:effectsize]{effectsize::effectsize()}}. The default, \code{NULL}, computes no effect
+size. \code{"default"} computes Cohen's \emph{d} for t-tests and Cramer's \emph{V} for
+contingency tables, and adds no effect size for other models.}
 
 \item{include_proportions}{Logical that decides whether to include posterior
 cell proportions/counts for Bayesian contingency table analysis (from
