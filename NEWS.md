@@ -1,5 +1,14 @@
 # parameters (devel)
 
+* `standardize_parameters()` and `model_parameters(standardize = )` gain the
+  method `"exact"` for models of class `lm`, `glm` and `merMod`. It reproduces
+  the coefficients of `method = "refit"` without refitting the model, also for
+  interactions between continuous predictors and between continuous
+  predictors and factors, for which `"smart"` differs from `"refit"`. It
+  transforms the coefficients and their covariance matrix with the linear map
+  between the original and the standardized model matrix (#708). Models
+  without an intercept or with an offset are refitted instead.
+
 * `model_parameters()` no longer errors for *ordinal* `clm` models with
   non-estimable coefficients (#1391).
 
