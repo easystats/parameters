@@ -8,13 +8,6 @@ standard_error.gmnl <- function(model, ...) {
     SE = as.vector(se)
   )
 
-  # rename intercepts
-  intercepts <- grepl(":(intercept)", pv$Parameter, fixed = TRUE)
-  pv$Parameter[intercepts] <- sprintf(
-    "(Intercept: %s)",
-    sub(":(intercept)", replacement = "", pv$Parameter[intercepts], fixed = TRUE)
-  )
-
   pv
 }
 
@@ -28,13 +21,6 @@ p_value.gmnl <- function(model, ...) {
   pv <- .data_frame(
     Parameter = .remove_backticks_from_string(rownames(cs)),
     p = as.vector(p)
-  )
-
-  # rename intercepts
-  intercepts <- grepl(":(intercept)", pv$Parameter, fixed = TRUE)
-  pv$Parameter[intercepts] <- sprintf(
-    "(Intercept: %s)",
-    sub(":(intercept)", replacement = "", pv$Parameter[intercepts], fixed = TRUE)
   )
 
   pv

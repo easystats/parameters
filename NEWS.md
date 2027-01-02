@@ -10,6 +10,10 @@
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
+* `model_parameters()` includes the alternative-specific constants of *gmnl*
+  models. `standard_error()` and `p_value()` use the same term names as
+  `insight::get_parameters()` and `insight::get_statistic()`.
+
 * `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
   `"posthoc"` or `"smart"`, are faster for models with factors that have many
   levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
