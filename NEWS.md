@@ -1,5 +1,10 @@
 # parameters (devel)
 
+* `select_parameters()` gets a method for `stanreg` models. It uses the
+  projection predictive variable selection of **projpred** (current API) and
+  refits the model with the selected terms, or returns the projection with the
+  projected posterior draws when `refit = FALSE` (#688).
+
 * `model_parameters()` no longer errors for *ordinal* `clm` models with
   non-estimable coefficients (#1391).
 
