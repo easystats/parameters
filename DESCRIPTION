@@ -118,6 +118,7 @@ Suggests:
     cluster,
     cobalt,
     coda,
+    complmrob,
     correlation (>= 0.8.8),
     complmrob,
     coxme,
