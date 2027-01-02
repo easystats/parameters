@@ -7,6 +7,10 @@
   and the columns it names. Row identification by several columns requires
   insight#1369 (#1023).
 
+* `dominance_analysis()` gains an `r2_type` argument to decompose an R2 value
+  other than the first one returned by `performance::r2()`, such as the
+  adjusted R2 of linear models (easystats/performance#379).
+
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
