@@ -5,6 +5,9 @@
   refits the model with the selected terms, or returns the projection with the
   projected posterior draws when `refit = FALSE` (#688).
 
+* `model_parameters()` no longer errors for *ordinal* `clm` models with
+  non-estimable coefficients (#1391).
+
 * `print()`, `format()` and related methods keep the columns named in the
   `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
   in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.
