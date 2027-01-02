@@ -13,6 +13,11 @@
 * GLM results with profile confidence intervals now use the appropriate t or z
   distribution for p-values (#1384).
 
+* New function `compare_nested()` refits a model without each term (or each
+  parameter) of its fixed effects and compares the reduced models with the full
+  model. By default, it returns likelihood ratio tests and p-values per term.
+  Custom comparison functions are supported (#602).
+
 * `standardize_info()`, and `standardize_parameters()` with `method = "basic"`,
   `"posthoc"` or `"smart"`, are faster for models with factors that have many
   levels. For a factor with 200 levels, the time decreased from 1.8 to 0.2
