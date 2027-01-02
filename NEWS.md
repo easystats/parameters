@@ -9,6 +9,9 @@
   between the original and the standardized model matrix (#708). Models
   without an intercept or with an offset are refitted instead.
 
+* `model_parameters()` no longer errors for *ordinal* `clm` models with
+  non-estimable coefficients (#1391).
+
 * `print()`, `format()` and related methods keep the columns named in the
   `"idvars"` attribute of a `parameters_model` data frame when `select` is used,
   in addition to `Parameter`, `Component`, `Effects`, `Response` and `Subgroup`.

@@ -95,6 +95,20 @@ test_that("model_parameters.clm", {
   expect_snapshot(print(mp), variant = snapshot_variant())
 })
 
+test_that("model_parameters.clm drops non-estimable coefficients", {
+  set.seed(1)
+  dat <- expand.grid(trial = 1:20, ui = c("x", "y"), cond = c("a", "b", "c"))
+  dat$rating <- factor(sample.int(5, 120, replace = TRUE), ordered = TRUE)
+  dat <- dat[!(dat$cond == "c" & dat$ui == "y"), ]
+
+  model <- ordinal::clm(rating ~ cond * ui, data = dat)
+  mp <- model_parameters(model)
+
+  expect_identical(nrow(mp), 8L)
+  expect_false(anyNA(mp$Coefficient))
+  expect_identical(mp$Component, c(rep("intercept", 4), rep("location", 4)))
+})
+
 test_that("model_parameters.clm2", {
   mp <- model_parameters(m2)
   expect_equal(

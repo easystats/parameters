@@ -98,7 +98,11 @@
   } else if (inherits(model, "clm") && !is.null(model$alpha)) {
     intercept_groups <- rep(
       c("intercept", "location", "scale"),
-      lengths(model[c("alpha", "beta", "zeta")])
+      vapply(
+        model[c("alpha", "beta", "zeta")],
+        function(x) sum(!is.na(x)),
+        integer(1)
+      )
     )
   } else if (inherits(model, "clm2") && !is.null(model$Alpha)) {
     intercept_groups <- rep(
